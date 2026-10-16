@@ -1,0 +1,9 @@
+{
+  "url": "https://public-api.justworks.com/v1/docs?format=yaml",
+  "retrieved_at": "2026-10-16",
+  "version": "1.36.3",
+  "sha256": "46b710e6aee644d0d664db0eee078618d76aa3322d334ca486b7a9e3cb084bf6",
+  "operations": 29,
+  "generator": "github.com/oapi-codegen/oapi-codegen/v2@v2.8.0",
+  "policy": "tools/main.go: explicit implicit additionalProperties; native resource/iterator facade"
+}

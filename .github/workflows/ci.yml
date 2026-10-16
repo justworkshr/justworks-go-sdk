@@ -1,0 +1,56 @@
+name: CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            go: '1.26.x'
+          - os: ubuntu-latest
+            go: '1.27.x'
+          - os: macos-latest
+            go: '1.27.x'
+          - os: windows-latest
+            go: '1.27.x'
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version: ${{ matrix.go }}
+          cache-dependency-path: |
+            go.sum
+            tools/go.sum
+      - name: Test and race detection (synthetic credentials only)
+        run: go test -race ./...
+      - name: Vet and build consumers
+        run: |
+          go vet ./...
+          go build ./...
+      - name: Deterministic generation and formatting
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -z "$(gofmt -l *.go examples cmd tools)"
+          go generate ./...
+          git diff --exit-code
+      - name: Clean consumer and source module zip
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./scripts/check-consumer.sh
+          go -C tools run ./cmd/checkzip "$GITHUB_WORKSPACE"
+      - name: Vulnerability scan (runtime and generator)
+        shell: bash
+        run: |
+          set -euo pipefail
+          go run golang.org/x/vuln/cmd/govulncheck@v1.9.0 ./...
+          go -C tools run golang.org/x/vuln/cmd/govulncheck@v1.9.0 ./...

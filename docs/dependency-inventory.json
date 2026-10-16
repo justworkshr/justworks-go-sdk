@@ -1,0 +1,356 @@
+{
+  "generated_at": "2026-10-16",
+  "scope": "Compiled runtime dependencies across darwin/linux/windows; compiled generator dependencies on darwin. Does not inventory dependency-test-only modules, Go toolchain, or one-off audit tools. Review before release.",
+  "modules": [
+    {
+      "area": "generator",
+      "module": "github.com/dprotaso/go-yit",
+      "version": "v0.0.0-20220510233725-9ba8df137936",
+      "platforms": [
+        "darwin"
+      ],
+      "license_files": [
+        {
+          "name": "LICENSE",
+          "sha256": "eaebde6329c077a94afd957ab0f0352810f500419accc6f13c2f9c34a957129f"
+        }
+      ]
+    },
+    {
+      "area": "generator",
+      "module": "github.com/getkin/kin-openapi",
+      "version": "v0.144.0",
+      "platforms": [
+        "darwin"
+      ],
+      "license_files": [
+        {
+          "name": "LICENSE",
+          "sha256": "612a11e78c07e12765d9cf3866e3edc5f8212c541602721b14e465311afb3aa6"
+        }
+      ]
+    },
+    {
+      "area": "generator",
+      "module": "github.com/go-openapi/jsonpointer",
+      "version": "v0.23.1",
+      "platforms": [
+        "darwin"
+      ],
+      "license_files": [
+        {
+          "name": "LICENSE",
+          "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+        },
+        {
+          "name": "NOTICE",
+          "sha256": "05b8a1ce6ce54812980d27a99019687af7e40d6ad2e1ea70c1d537d682a90188"
+        }
+      ]
+    },
+    {
+      "area": "generator",
+      "module": "github.com/go-openapi/swag/jsonname",
+      "version": "v0.26.0",
+      "platforms": [
+        "darwin"
+      ],
+      "license_files": [
+        {
+          "name": "LICENSE",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        }
+      ]
+    },
+    {
+      "area": "generator",
+      "module": "github.com/oapi-codegen/oapi-codegen/v2",
+      "version": "v2.8.0",
+      "platforms": [
+        "darwin"
+      ],
+      "license_files": [
+        {
+          "name": "LICENSE",
+          "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+        }
+      ]
+    },
+    {
+      "area": "generator",
+      "module": "github.com/oasdiff/yaml",
+      "version": "v0.1.1",
+      "platforms": [
+        "darwin"
+      ],
+      "license_files": [
+        {
+          "name": "LICENSE",
+          "sha256": "24653fd8a39354396da1a265d68316399edc39b1df48c5866d55f9f06484fa9a"
+        }
+      ]
+    },
+    {
+      "area": "generator",
+      "module": "github.com/oasdiff/yaml3",
+      "version": "v0.0.14",
+      "platforms": [
+        "darwin"
+      ],
+      "license_files": [
+        {
+          "name": "LICENSE",
+          "sha256": "d18f6323b71b0b768bb5e9616e36da390fbd39369a81807cca352de4e4e6aa0b"
+        },
+        {
+          "name": "NOTICE",
+          "sha256": "f6c2dd3a67b576eafb89b80200b8b1627230bf3821a0c14cb99a22ac19107d00"
+        }
+      ]
+    },
+    {
+      "area": "generator",
+      "module": "github.com/santhosh-tekuri/jsonschema/v6",
+      "version": "v6.0.2",
+      "platforms": [
+        "darwin"
+      ],
+      "license_files": [
+        {
+          "name": "LICENSE",
+          "sha256": "c8858a5a76440bbca484e134cf7df46385d090dd18b2c58e650f939258802e5b"
+        }
+      ]
+    },
+    {
+      "area": "generator",
+      "module": "github.com/speakeasy-api/jsonpath",
+      "version": "v0.6.3",
+      "platforms": [
+        "darwin"
+      ],
+      "license_files": [
+        {
+          "name": "LICENSE",
+          "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+        }
+      ]
+    },
+    {
+      "area": "generator",
+      "module": "github.com/speakeasy-api/openapi",
+      "version": "v1.24.0",
+      "platforms": [
+        "darwin"
+      ],
+      "license_files": [
+        {
+          "name": "LICENSE",
+          "sha256": "8d6e3346ae1fb5ac8bde2175abca509281c3f32dbb1865c2f1ed1d7d2660870c"
+        }
+      ]
+    },
+    {
+      "area": "generator",
+      "module": "github.com/vmware-labs/yaml-jsonpath",
+      "version": "v0.3.2",
+      "platforms": [
+        "darwin"
+      ],
+      "license_files": [
+        {
+          "name": "LICENSE",
+          "sha256": "804025845e9906e8a03f483c20804b2a70383f94cdee157198cf1984915f6ec3"
+        },
+        {
+          "name": "NOTICE",
+          "sha256": "404968fc1dbdb1f94f6a7868f2149a9ab63fe242783d7c7ab1ac71ad7b365913"
+        }
+      ]
+    },
+    {
+      "area": "generator",
+      "module": "go.yaml.in/yaml/v3",
+      "version": "v3.0.4",
+      "platforms": [
+        "darwin"
+      ],
+      "license_files": [
+        {
+          "name": "LICENSE",
+          "sha256": "d18f6323b71b0b768bb5e9616e36da390fbd39369a81807cca352de4e4e6aa0b"
+        },
+        {
+          "name": "NOTICE",
+          "sha256": "f6c2dd3a67b576eafb89b80200b8b1627230bf3821a0c14cb99a22ac19107d00"
+        }
+      ]
+    },
+    {
+      "area": "generator",
+      "module": "golang.org/x/mod",
+      "version": "v0.42.0",
+      "platforms": [
+        "darwin"
+      ],
+      "license_files": [
+        {
+          "name": "LICENSE",
+          "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
+        }
+      ]
+    },
+    {
+      "area": "generator",
+      "module": "golang.org/x/sync",
+      "version": "v0.24.0",
+      "platforms": [
+        "darwin"
+      ],
+      "license_files": [
+        {
+          "name": "LICENSE",
+          "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
+        }
+      ]
+    },
+    {
+      "area": "generator",
+      "module": "golang.org/x/text",
+      "version": "v0.43.0",
+      "platforms": [
+        "darwin"
+      ],
+      "license_files": [
+        {
+          "name": "LICENSE",
+          "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
+        }
+      ]
+    },
+    {
+      "area": "generator",
+      "module": "golang.org/x/tools",
+      "version": "v0.51.0",
+      "platforms": [
+        "darwin"
+      ],
+      "license_files": [
+        {
+          "name": "LICENSE",
+          "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
+        }
+      ]
+    },
+    {
+      "area": "generator",
+      "module": "gopkg.in/yaml.v3",
+      "version": "v3.0.1",
+      "platforms": [
+        "darwin"
+      ],
+      "license_files": [
+        {
+          "name": "LICENSE",
+          "sha256": "d18f6323b71b0b768bb5e9616e36da390fbd39369a81807cca352de4e4e6aa0b"
+        },
+        {
+          "name": "NOTICE",
+          "sha256": "f6c2dd3a67b576eafb89b80200b8b1627230bf3821a0c14cb99a22ac19107d00"
+        }
+      ]
+    },
+    {
+      "area": "runtime",
+      "module": "github.com/danieljoos/wincred",
+      "version": "v1.2.3",
+      "platforms": [
+        "windows"
+      ],
+      "license_files": [
+        {
+          "name": "LICENSE",
+          "sha256": "1702a813fa31858c0d6c7788216fa3dd202472265716998024654c252fc7bb41"
+        }
+      ]
+    },
+    {
+      "area": "runtime",
+      "module": "github.com/godbus/dbus/v5",
+      "version": "v5.2.4",
+      "platforms": [
+        "linux"
+      ],
+      "license_files": [
+        {
+          "name": "LICENSE",
+          "sha256": "e4646a82a976369d7ae8f6ed5c11d35dc0af18433a8ccc24c85b459ad8b95128"
+        }
+      ]
+    },
+    {
+      "area": "runtime",
+      "module": "github.com/gofrs/flock",
+      "version": "v0.13.1",
+      "platforms": [
+        "darwin",
+        "linux",
+        "windows"
+      ],
+      "license_files": [
+        {
+          "name": "LICENSE",
+          "sha256": "f4c7b0fbdba9660126feab6388ceed10ff744b2c772a63132f64f9ab2ee5fa29"
+        }
+      ]
+    },
+    {
+      "area": "runtime",
+      "module": "github.com/oapi-codegen/nullable",
+      "version": "v1.2.0",
+      "platforms": [
+        "darwin",
+        "linux",
+        "windows"
+      ],
+      "license_files": [
+        {
+          "name": "LICENSE",
+          "sha256": "d41218ff141de28756b85f79958bc33e077e9bfa6bd695b5e2b8736b779f5a9d"
+        }
+      ]
+    },
+    {
+      "area": "runtime",
+      "module": "github.com/zalando/go-keyring",
+      "version": "v0.2.8",
+      "platforms": [
+        "darwin",
+        "linux",
+        "windows"
+      ],
+      "license_files": [
+        {
+          "name": "LICENSE",
+          "sha256": "14bc00f1a298eb6af250216b9e60027a4386c8a84fa2c7ddc2b5c10908e06d0d"
+        }
+      ]
+    },
+    {
+      "area": "runtime",
+      "module": "golang.org/x/sys",
+      "version": "v0.49.0",
+      "platforms": [
+        "darwin",
+        "linux",
+        "windows"
+      ],
+      "license_files": [
+        {
+          "name": "LICENSE",
+          "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
+        }
+      ]
+    }
+  ]
+}

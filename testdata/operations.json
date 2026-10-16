@@ -1,0 +1,730 @@
+[
+  {
+    "Binary": true,
+    "ID": "getOAuthApplicationImageByClientID",
+    "Method": "GET",
+    "MethodName": "ApplicationImage",
+    "Path": "/images/oauth/applications/{client_id}/{image_name}",
+    "PathNames": [
+      "client_id",
+      "image_name"
+    ],
+    "Service": "OAuth",
+    "Status": 200
+  },
+  {
+    "Body": {
+      "client_id": "fixture",
+      "grant_type": "authorization_code"
+    },
+    "ContentType": "application/x-www-form-urlencoded",
+    "ID": "OAuthToken",
+    "Method": "POST",
+    "MethodName": "Token",
+    "Path": "/oauth/token",
+    "PathNames": [],
+    "Response": {
+      "access_token": "fixture",
+      "expires_at": "2026-11-01T00:00:00Z",
+      "scope": "fixture",
+      "token_type": "fixture"
+    },
+    "Service": "OAuth",
+    "Status": 200
+  },
+  {
+    "ID": "getCompany",
+    "Method": "GET",
+    "MethodName": "Get",
+    "Path": "/v1/company",
+    "PathNames": [],
+    "Response": {
+      "addresses": [
+        {
+          "city": "fixture",
+          "country_code": "fixture",
+          "line1": "fixture",
+          "line2": "fixture",
+          "postal_code": "fixture",
+          "type": "home",
+          "zone_code": "fixture"
+        }
+      ],
+      "country_data": {},
+      "created_at": "2026-11-01T00:00:00Z",
+      "departments": [
+        {
+          "id": "fixture",
+          "name": "fixture"
+        }
+      ],
+      "display_name": "fixture",
+      "id": "fixture",
+      "offices": [
+        {
+          "id": "fixture",
+          "name": "fixture"
+        }
+      ],
+      "phones": [
+        {
+          "phone": "fixture",
+          "type": "home"
+        }
+      ],
+      "updated_at": "2026-11-01T00:00:00Z"
+    },
+    "Service": "Company",
+    "Status": 200
+  },
+  {
+    "ID": "getCompanyBankAccount",
+    "Method": "GET",
+    "MethodName": "BankAccount",
+    "Path": "/v1/company/bank-account",
+    "PathNames": [],
+    "Response": {},
+    "Service": "Company",
+    "Status": 200
+  },
+  {
+    "ID": "getCompanyBusinessInfo",
+    "Method": "GET",
+    "MethodName": "BusinessInfo",
+    "Path": "/v1/company/business-info",
+    "PathNames": [],
+    "Response": {
+      "entity_identifiers": [
+        {
+          "file_number": "fixture",
+          "issue_date": "2026-11-01",
+          "state": "fixture"
+        }
+      ],
+      "officers": [
+        {
+          "name": "fixture",
+          "titles": [
+            "fixture"
+          ]
+        }
+      ]
+    },
+    "Service": "Company",
+    "Status": 200
+  },
+  {
+    "ID": "listCompanyCustomFields",
+    "Method": "GET",
+    "MethodName": "CustomFields",
+    "Path": "/v1/company/custom-fields",
+    "PathNames": [],
+    "Response": {
+      "items": [
+        {
+          "cardinality": "single",
+          "category": "personal",
+          "id": "fixture",
+          "label": "fixture",
+          "type": "text"
+        }
+      ]
+    },
+    "Service": "Company",
+    "Status": 200
+  },
+  {
+    "ID": "listCompanyJurisdictions",
+    "Method": "GET",
+    "MethodName": "Jurisdictions",
+    "Path": "/v1/company/jurisdictions",
+    "PathNames": [],
+    "Response": {
+      "items": [
+        {
+          "zone_code": "fixture"
+        }
+      ]
+    },
+    "Service": "Company",
+    "Status": 200
+  },
+  {
+    "ID": "listDeductionTypes",
+    "Method": "GET",
+    "MethodName": "Types",
+    "Path": "/v1/deduction-types",
+    "PathNames": [],
+    "Response": {
+      "items": [
+        {
+          "code": "fixture",
+          "description": "fixture"
+        }
+      ]
+    },
+    "Service": "Deductions",
+    "Status": 200
+  },
+  {
+    "ID": "listDeductions",
+    "Method": "GET",
+    "MethodName": "List",
+    "Path": "/v1/deductions",
+    "PathNames": [],
+    "Query": {
+      "cursor": "fixture",
+      "deduction_type": "fixture",
+      "description": "fixture",
+      "frequency": "fixture",
+      "limit": 1,
+      "member_id": "fixture"
+    },
+    "Response": {
+      "items": [
+        {
+          "amount": 0,
+          "amount_type": "fixed",
+          "currency": "fixture",
+          "deduction_type_code": "fixture",
+          "description": "fixture",
+          "frequency": "one_time",
+          "id": "fixture",
+          "member_id": "fixture",
+          "start_date": "2026-11-01"
+        }
+      ]
+    },
+    "Service": "Deductions",
+    "Status": 200
+  },
+  {
+    "Body": {},
+    "ContentType": "application/json",
+    "ID": "createDeductions",
+    "Method": "POST",
+    "MethodName": "Create",
+    "Path": "/v1/deductions",
+    "PathNames": [],
+    "Response": {
+      "items": [
+        {
+          "deduction_id": "fixture",
+          "member_id": "fixture",
+          "success": false
+        }
+      ]
+    },
+    "Service": "Deductions",
+    "Status": 201
+  },
+  {
+    "Body": {},
+    "ContentType": "application/json",
+    "ID": "updateDeductions",
+    "Method": "PUT",
+    "MethodName": "Update",
+    "Path": "/v1/deductions",
+    "PathNames": [],
+    "Response": {
+      "items": [
+        {
+          "deduction_id": "fixture",
+          "member_id": "fixture",
+          "success": false
+        }
+      ]
+    },
+    "Service": "Deductions",
+    "Status": 200
+  },
+  {
+    "Body": {
+      "deduction_ids": [
+        "fixture"
+      ]
+    },
+    "ContentType": "application/json",
+    "ID": "cancelDeductions",
+    "Method": "PATCH",
+    "MethodName": "Cancel",
+    "Path": "/v1/deductions/cancel",
+    "PathNames": [],
+    "Response": {
+      "items": [
+        {
+          "deduction_id": "fixture",
+          "member_id": "fixture",
+          "success": false
+        }
+      ]
+    },
+    "Service": "Deductions",
+    "Status": 200
+  },
+  {
+    "ID": "listMembers",
+    "Method": "GET",
+    "MethodName": "List",
+    "Path": "/v1/members",
+    "PathNames": [],
+    "Query": {
+      "cursor": "fixture",
+      "limit": 1,
+      "status": "active",
+      "updated_at": "2026-11-01",
+      "updated_at_gt": "2026-11-01",
+      "updated_at_gte": "2026-11-01",
+      "updated_at_lt": "2026-11-01",
+      "updated_at_lte": "2026-11-01",
+      "updated_at_ne": "2026-11-01"
+    },
+    "Response": {
+      "items": [
+        {
+          "active": false,
+          "company_id": "fixture",
+          "created_at": "2026-11-01T00:00:00Z",
+          "emails": [
+            {
+              "email": "fixture",
+              "type": "home"
+            }
+          ],
+          "employment_history": [
+            {
+              "effective_date": "2026-11-01"
+            }
+          ],
+          "id": "fixture",
+          "name": {
+            "family_name": "fixture",
+            "full_preferred_name": "fixture",
+            "given_name": "fixture"
+          },
+          "partner_settings": {},
+          "updated_at": "2026-11-01T00:00:00Z"
+        }
+      ]
+    },
+    "Service": "Members",
+    "Status": 200
+  },
+  {
+    "ID": "getMemberByID",
+    "Method": "GET",
+    "MethodName": "Get",
+    "Path": "/v1/members/{member_id}",
+    "PathNames": [
+      "member_id"
+    ],
+    "Response": {
+      "active": false,
+      "company_id": "fixture",
+      "created_at": "2026-11-01T00:00:00Z",
+      "emails": [
+        {
+          "email": "fixture",
+          "type": "home"
+        }
+      ],
+      "employment_history": [
+        {
+          "effective_date": "2026-11-01"
+        }
+      ],
+      "id": "fixture",
+      "name": {
+        "family_name": "fixture",
+        "full_preferred_name": "fixture",
+        "given_name": "fixture"
+      },
+      "partner_settings": {},
+      "updated_at": "2026-11-01T00:00:00Z"
+    },
+    "Service": "Members",
+    "Status": 200
+  },
+  {
+    "Body": {},
+    "ContentType": "application/json",
+    "ID": "updateMemberByID",
+    "Method": "PATCH",
+    "MethodName": "Update",
+    "Path": "/v1/members/{member_id}",
+    "PathNames": [
+      "member_id"
+    ],
+    "Service": "Members",
+    "Status": 204
+  },
+  {
+    "ID": "listCustomFieldValuesByMemberID",
+    "Method": "GET",
+    "MethodName": "CustomFieldValues",
+    "Path": "/v1/members/{member_id}/custom-field-values",
+    "PathNames": [
+      "member_id"
+    ],
+    "Response": {
+      "items": [
+        {
+          "id": "fixture",
+          "values": [
+            "fixture"
+          ]
+        }
+      ]
+    },
+    "Service": "Members",
+    "Status": 200
+  },
+  {
+    "ID": "getTaxIDByMemberID",
+    "Method": "GET",
+    "MethodName": "TaxID",
+    "Path": "/v1/members/{member_id}/tax-id",
+    "PathNames": [
+      "member_id"
+    ],
+    "Response": {},
+    "Service": "Members",
+    "Status": 200
+  },
+  {
+    "Body": {
+      "client_id": "fixture",
+      "token": "fixture"
+    },
+    "ContentType": "application/x-www-form-urlencoded",
+    "ID": "RevokeOAuthToken",
+    "Method": "POST",
+    "MethodName": "Revoke",
+    "Path": "/v1/oauth/revoke",
+    "PathNames": [],
+    "Service": "OAuth",
+    "Status": 200
+  },
+  {
+    "ID": "listPayrolls",
+    "Method": "GET",
+    "MethodName": "List",
+    "Path": "/v1/payrolls",
+    "PathNames": [],
+    "Query": {
+      "cursor": "fixture",
+      "end_date": "fixture",
+      "limit": 1,
+      "start_date": "fixture"
+    },
+    "Response": {
+      "items": [
+        {
+          "company_debit": -2147483648,
+          "currency": "fixture",
+          "debit_date": "fixture",
+          "employee_taxes": 0,
+          "employer_taxes": 0,
+          "gross_pay": 0,
+          "id": "fixture",
+          "net_pay": 0
+        }
+      ]
+    },
+    "Service": "Payrolls",
+    "Status": 200
+  },
+  {
+    "ID": "listFeesByPayrollID",
+    "Method": "GET",
+    "MethodName": "Fees",
+    "Path": "/v1/payrolls/{payroll_id}/fees",
+    "PathNames": [
+      "payroll_id"
+    ],
+    "Query": {
+      "cursor": "fixture",
+      "limit": 1
+    },
+    "Response": {
+      "items": [
+        {
+          "amount": 0,
+          "currency": "fixture",
+          "name": "fixture"
+        }
+      ]
+    },
+    "Service": "Payrolls",
+    "Status": 200
+  },
+  {
+    "ID": "listPaystubsByPayrollID",
+    "Method": "GET",
+    "MethodName": "Paystubs",
+    "Path": "/v1/payrolls/{payroll_id}/paystubs",
+    "PathNames": [
+      "payroll_id"
+    ],
+    "Query": {
+      "cursor": "fixture",
+      "limit": 1
+    },
+    "Response": {
+      "items": [
+        {
+          "currency": "fixture",
+          "gross_pay": 0,
+          "member_id": "fixture",
+          "net_pay": 0,
+          "pay_date": "fixture",
+          "paystub_id": "fixture"
+        }
+      ]
+    },
+    "Service": "Payrolls",
+    "Status": 200
+  },
+  {
+    "ID": "getPaystubByID",
+    "Method": "GET",
+    "MethodName": "Get",
+    "Path": "/v1/paystubs/{paystub_id}",
+    "PathNames": [
+      "paystub_id"
+    ],
+    "Response": {
+      "currency": "fixture",
+      "earnings": [
+        {
+          "amount": 0,
+          "currency": "fixture",
+          "name": "fixture",
+          "type": "fixture"
+        }
+      ],
+      "employee_deductions": [
+        {
+          "amount": 0,
+          "category": "pretax",
+          "currency": "fixture",
+          "name": "fixture"
+        }
+      ],
+      "employer_contributions": [
+        {
+          "amount": 0,
+          "category": "tax",
+          "currency": "fixture",
+          "name": "fixture"
+        }
+      ],
+      "gross_pay": 0,
+      "member_id": "fixture",
+      "net_pay": 0,
+      "pay_date": "fixture",
+      "paystub_id": "fixture"
+    },
+    "Service": "Paystubs",
+    "Status": 200
+  },
+  {
+    "ID": "listSubscriptions",
+    "Method": "GET",
+    "MethodName": "List",
+    "Path": "/v1/subscriptions",
+    "PathNames": [],
+    "Query": {
+      "include_expired": false
+    },
+    "Response": {
+      "items": [
+        {
+          "add_ons": [
+            {
+              "add_ons": [
+                {
+                  "add_ons": [],
+                  "company_id": "fixture",
+                  "discounts": [],
+                  "id": "fixture",
+                  "prices": [],
+                  "product_name": "fixture",
+                  "start_date": "fixture",
+                  "status": "fixture"
+                }
+              ],
+              "company_id": "fixture",
+              "discounts": [
+                {
+                  "amount": {},
+                  "id": "fixture",
+                  "name": "fixture",
+                  "rule_type": "fixture",
+                  "start_date": "fixture",
+                  "strategy": "fixture"
+                }
+              ],
+              "id": "fixture",
+              "prices": [
+                {
+                  "amount": "fixture",
+                  "style": "fixture",
+                  "type": "fixture"
+                }
+              ],
+              "product_name": "fixture",
+              "start_date": "fixture",
+              "status": "fixture"
+            }
+          ],
+          "company_id": "fixture",
+          "discounts": [
+            {
+              "amount": {},
+              "id": "fixture",
+              "name": "fixture",
+              "rule_type": "fixture",
+              "start_date": "fixture",
+              "strategy": "fixture"
+            }
+          ],
+          "id": "fixture",
+          "prices": [
+            {
+              "amount": "fixture",
+              "style": "fixture",
+              "type": "fixture"
+            }
+          ],
+          "product_name": "fixture",
+          "start_date": "fixture",
+          "status": "fixture"
+        }
+      ]
+    },
+    "Service": "Subscriptions",
+    "Status": 200
+  },
+  {
+    "Body": {},
+    "ContentType": "application/json",
+    "ID": "createTimeOffBalancesReport",
+    "Method": "POST",
+    "MethodName": "CreateBalancesReport",
+    "Path": "/v1/time-off/balances",
+    "PathNames": [],
+    "Response": {
+      "report_id": "fixture"
+    },
+    "Service": "TimeOff",
+    "Status": 200
+  },
+  {
+    "ID": "getTimeOffBalancesReportByID",
+    "Method": "GET",
+    "MethodName": "BalancesReport",
+    "Path": "/v1/time-off/balances/{report_id}",
+    "PathNames": [
+      "report_id"
+    ],
+    "Response": {
+      "items": [
+        {
+          "available": 1,
+          "member_id": "fixture",
+          "policy_id": "fixture",
+          "unit_type": "minutes",
+          "used": 1
+        }
+      ],
+      "status": "pending"
+    },
+    "Service": "TimeOff",
+    "Status": 200
+  },
+  {
+    "ID": "listTimeOffPolicies",
+    "Method": "GET",
+    "MethodName": "Policies",
+    "Path": "/v1/time-off/policies",
+    "PathNames": [],
+    "Query": {
+      "cursor": "fixture",
+      "limit": 1,
+      "status": "active"
+    },
+    "Response": {
+      "items": [
+        {
+          "effective_date": "2026-11-01",
+          "id": "fixture",
+          "name": "fixture",
+          "status": "active",
+          "type": "vacation"
+        }
+      ]
+    },
+    "Service": "TimeOff",
+    "Status": 200
+  },
+  {
+    "ID": "listTimeOffRequests",
+    "Method": "GET",
+    "MethodName": "Requests",
+    "Path": "/v1/time-off/requests",
+    "PathNames": [],
+    "Query": {
+      "cursor": "fixture",
+      "end_date": "fixture",
+      "limit": 1,
+      "member_id": "fixture",
+      "policy_id": "fixture",
+      "start_date": "fixture",
+      "status": "requested"
+    },
+    "Response": {
+      "items": [
+        {
+          "amount": 1,
+          "end_date": "2026-11-01",
+          "id": "fixture",
+          "member_id": "fixture",
+          "policy_id": "fixture",
+          "start_date": "2026-11-01",
+          "status": "requested",
+          "unit_type": "minutes",
+          "updated_at": "2026-11-01T00:00:00Z"
+        }
+      ]
+    },
+    "Service": "TimeOff",
+    "Status": 200
+  },
+  {
+    "Body": {},
+    "ContentType": "application/json",
+    "ID": "approveTimeOffRequestByID",
+    "Method": "POST",
+    "MethodName": "Approve",
+    "Path": "/v1/time-off/requests/{request_id}/approve",
+    "PathNames": [
+      "request_id"
+    ],
+    "Service": "TimeOff",
+    "Status": 204
+  },
+  {
+    "Body": {},
+    "ContentType": "application/json",
+    "ID": "declineTimeOffRequestByID",
+    "Method": "POST",
+    "MethodName": "Decline",
+    "Path": "/v1/time-off/requests/{request_id}/decline",
+    "PathNames": [
+      "request_id"
+    ],
+    "Service": "TimeOff",
+    "Status": 204
+  }
+]
