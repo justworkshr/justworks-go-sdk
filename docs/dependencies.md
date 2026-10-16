@@ -17,7 +17,7 @@ Runtime dependencies across macOS/Linux/Windows:
 | golang.org/x/sys | v0.49.0 | BSD-3-Clause |
 
 The separate generator module pins oapi-codegen v2.8.0 (Apache-2.0),
-kin-openapi v0.144.0 (MIT), and supporting modules in tools/go.mod/go.sum.
+kin-openapi v0.151.0 (MIT), and supporting modules in tools/go.mod/go.sum.
 [`dependency-inventory.json`](dependency-inventory.json) records compiled runtime
 and generator module versions and original license/NOTICE file checksums from
 the module cache. YAML packages include files under MIT and Apache terms; retain

@@ -19,7 +19,7 @@
     {
       "area": "generator",
       "module": "github.com/getkin/kin-openapi",
-      "version": "v0.144.0",
+      "version": "v0.151.0",
       "platforms": [
         "darwin"
       ],
@@ -111,7 +111,7 @@
     {
       "area": "generator",
       "module": "github.com/santhosh-tekuri/jsonschema/v6",
-      "version": "v6.0.2",
+      "version": "v6.0.3",
       "platforms": [
         "darwin"
       ],
