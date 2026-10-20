@@ -16,7 +16,8 @@ import (
 	"time"
 )
 
-const Version = "0.1.0-alpha.1"
+// Version is the SDK version, independent of the pinned public APIVersion.
+const Version = "1.0.0-rc.1"
 
 // Response pairs typed data with a copy of the server's response metadata.
 type Response[T any] struct {
@@ -25,14 +26,25 @@ type Response[T any] struct {
 	Header     http.Header
 	RequestID  string
 }
+
+// TokenProvider supplies a bare bearer token for one company. Implementations
+// must support concurrent calls and own expiry, refresh and durable persistence.
 type TokenProvider interface {
 	Token(context.Context) (string, error)
 }
+
+// TokenProviderFunc adapts a function to TokenProvider.
 type TokenProviderFunc func(context.Context) (string, error)
 
 func (f TokenProviderFunc) Token(ctx context.Context) (string, error) { return f(ctx) }
 
+// Option configures a Client at construction time.
 type Option func(*Client) error
+
+// Client is a reusable Justworks Public API client. Once constructed, its
+// resource services may be used concurrently. Do not replace service fields.
+// Injected transports, token providers, stores and callbacks must also be safe
+// for concurrent use. CloseIdleConnections releases idle transport connections.
 type Client struct {
 	config           Config
 	http             *http.Client
@@ -52,6 +64,8 @@ type Client struct {
 	OAuth            *OAuthService
 }
 
+// New constructs a client without making network requests or opening a browser.
+// Managed OAuth consent is deferred until the first authenticated resource call.
 func New(config Config, options ...Option) (*Client, error) {
 	cfg, err := normalizeConfig(config)
 	if err != nil {
@@ -59,6 +73,9 @@ func New(config Config, options ...Option) (*Client, error) {
 	}
 	c := &Client{config: cfg, http: &http.Client{Timeout: 30 * time.Second}, retry: defaultRetry(), maxResponseBytes: 16 << 20, browser: openBrowser, announce: defaultAnnounce}
 	for _, opt := range options {
+		if opt == nil {
+			return nil, &ConfigurationError{"Client option must not be nil"}
+		}
 		if err := opt(c); err != nil {
 			return nil, err
 		}
@@ -89,6 +106,8 @@ func New(config Config, options ...Option) (*Client, error) {
 	c.OAuth = &OAuthService{c}
 	return c, nil
 }
+
+// FromEnv constructs a client using ConfigFromEnv.
 func FromEnv(options ...Option) (*Client, error) {
 	cfg, err := ConfigFromEnv()
 	if err != nil {
@@ -108,6 +127,9 @@ func WithHTTPClient(h *http.Client) Option {
 		return nil
 	}
 }
+
+// WithTokenProvider delegates authentication to the caller and bypasses managed
+// consent and storage. It is exclusive of other credentials and token stores.
 func WithTokenProvider(p TokenProvider) Option {
 	return func(c *Client) error {
 		if p == nil {
@@ -117,6 +139,8 @@ func WithTokenProvider(p TokenProvider) Option {
 		return nil
 	}
 }
+
+// WithTokenStore replaces the default platform credential store.
 func WithTokenStore(s TokenStore) Option {
 	return func(c *Client) error {
 		if s == nil {
@@ -126,6 +150,9 @@ func WithTokenStore(s TokenStore) Option {
 		return nil
 	}
 }
+
+// WithBrowser replaces the browser opener. Use WithBrowserContext when the
+// opener can block, so it can honor cancellation.
 func WithBrowser(f func(string) error) Option {
 	return func(c *Client) error {
 		if f == nil {
@@ -146,7 +173,13 @@ func WithBrowserContext(f func(context.Context, string) error) Option {
 		return nil
 	}
 }
+
+// WithAnnounce routes consent instructions to f. The default writes to stderr;
+// nil suppresses instructions. Messages include the sensitive authorization URL.
 func WithAnnounce(f func(string)) Option { return func(c *Client) error { c.announce = f; return nil } }
+
+// WithRetryPolicy configures bounded retries of eligible GET failures. The zero
+// policy disables retries. Other methods and token exchanges are never replayed.
 func WithRetryPolicy(p RetryPolicy) Option {
 	return func(c *Client) error {
 		if p.MaxRetries < 0 || p.MaxRetries > 10 || p.InitialDelay < 0 || p.MaxDelay < 0 || p.RetryBudget < 0 {
@@ -156,15 +189,20 @@ func WithRetryPolicy(p RetryPolicy) Option {
 		return nil
 	}
 }
+
+// WithMaxResponseBytes bounds in-memory response buffering (default 16 MiB).
 func WithMaxResponseBytes(n int64) Option {
 	return func(c *Client) error {
-		if n <= 0 {
-			return &ConfigurationError{"Response limit must be positive"}
+		if n <= 0 || n == 1<<63-1 {
+			return &ConfigurationError{"Response limit is out of range"}
 		}
 		c.maxResponseBytes = n
 		return nil
 	}
 }
+
+// CloseIdleConnections closes idle connections; it does not cancel active calls.
+// Clients sharing an injected transport also share its idle connection pool.
 func (c *Client) CloseIdleConnections() { c.http.CloseIdleConnections() }
 
 func call[T any](ctx context.Context, c *Client, method, path string, query url.Values, body any, authenticated, binary bool, statuses []int) (*Response[T], error) {
@@ -307,13 +345,14 @@ func (c *Client) send(ctx context.Context, method, path string, query url.Values
 			}
 		}
 		eligible := requestErr != nil || status == 408 || status == 429 || status == 500 || status == 502 || status == 503 || status == 504
-		delay := min(c.retry.MaxDelay, time.Duration(float64(c.retry.InitialDelay)*float64(uint64(1)<<attempt)*(0.5+rand.Float64()/2)))
+		delay := retryDelay(c.retry, attempt)
 		if resp != nil {
 			if after, ok := retryAfter(headers.Get("Retry-After")); ok {
 				delay = max(delay, after)
 			}
 		}
-		if method != "GET" || !eligible || attempt >= c.retry.MaxRetries || delay > c.retry.MaxDelay || time.Since(start)+delay >= c.retry.RetryBudget {
+		remaining := c.retry.RetryBudget - time.Since(start)
+		if method != "GET" || !eligible || attempt >= c.retry.MaxRetries || delay > c.retry.MaxDelay || remaining <= 0 || delay >= remaining {
 			if requestErr != nil {
 				if ctx.Err() != nil {
 					return nil, 0, nil, ctx.Err()
@@ -333,6 +372,20 @@ func (c *Client) send(ctx context.Context, method, path string, query url.Values
 		case <-timer.C:
 		}
 	}
+}
+
+// Saturate before multiplying durations: large caller-supplied policies must
+// never overflow into negative delays and turn backoff into a tight retry loop.
+func retryDelay(p RetryPolicy, attempt int) time.Duration {
+	delay := min(p.InitialDelay, p.MaxDelay)
+	for range attempt {
+		if delay > p.MaxDelay/2 {
+			delay = p.MaxDelay
+			break
+		}
+		delay *= 2
+	}
+	return delay/2 + time.Duration(rand.Int64N(int64(delay-delay/2)+1))
 }
 func apiError(status int, header http.Header, data []byte) *APIError {
 	var body struct {

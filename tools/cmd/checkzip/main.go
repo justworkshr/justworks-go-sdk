@@ -4,8 +4,10 @@ package main
 import (
 	"archive/zip"
 	"bytes"
+	"flag"
 	"fmt"
 	"golang.org/x/mod/module"
+	"golang.org/x/mod/semver"
 	modzip "golang.org/x/mod/zip"
 	"io"
 	"os"
@@ -20,15 +22,21 @@ func main() {
 	}
 }
 func run() error {
-	if len(os.Args) != 2 {
-		return fmt.Errorf("usage: checkzip <source-directory>")
+	versionFlag := flag.String("version", "v0.0.0-preview", "module semantic version")
+	output := flag.String("output", "", "optional destination for the validated module zip")
+	flag.Parse()
+	if flag.NArg() != 1 {
+		return fmt.Errorf("usage: checkzip [-version v1.0.0-rc.1] [-output file.zip] <source-directory>")
 	}
-	source, e := filepath.Abs(os.Args[1])
+	if !semver.IsValid(*versionFlag) || semver.Build(*versionFlag) != "" {
+		return fmt.Errorf("use a module semantic version without build metadata")
+	}
+	source, e := filepath.Abs(flag.Arg(0))
 	if e != nil {
 		return e
 	}
 	var archive bytes.Buffer
-	version := module.Version{Path: "github.com/justworks-petri/justworks-go-sdk", Version: "v0.0.0-preview"}
+	version := module.Version{Path: "github.com/justworks-petri/justworks-go-sdk", Version: *versionFlag}
 	if e = modzip.CreateFromDir(&archive, version, source); e != nil {
 		return e
 	}
@@ -42,7 +50,7 @@ func run() error {
 		name := strings.TrimPrefix(file.Name, prefix)
 		seen[name] = true
 		lower := strings.ToLower(name)
-		if strings.HasPrefix(name, "tools/") || strings.HasPrefix(name, ".git/") || strings.HasSuffix(lower, ".env") || strings.Contains(lower, "tokens.json") || strings.HasSuffix(lower, ".csv") {
+		if err := checkName(lower); err != nil {
 			return fmt.Errorf("unexpected module content: %s", name)
 		}
 		if name == "LICENSE" || name == "NOTICE" {
@@ -69,6 +77,20 @@ func run() error {
 			return fmt.Errorf("module omitted %s", required)
 		}
 	}
-	fmt.Printf("Validated %d source-module files (%d bytes); tools/secrets excluded, LICENSE/NOTICE intact\n", len(reader.File), archive.Len())
+	if *output != "" {
+		if err := os.WriteFile(*output, archive.Bytes(), 0644); err != nil {
+			return err
+		}
+	}
+	fmt.Printf("Validated %d source-module files (%d bytes); restricted paths excluded, LICENSE/NOTICE intact\n", len(reader.File), archive.Len())
+	return nil
+}
+
+func checkName(name string) error {
+	for _, component := range strings.Split(name, "/") {
+		if component == "tools" || component == ".git" || component == ".env" || strings.HasPrefix(component, ".env.") || strings.HasSuffix(component, ".env") || strings.HasSuffix(component, ".pem") || strings.HasSuffix(component, ".key") || (strings.Contains(component, "token") && strings.HasSuffix(component, ".json")) || component == "reports" || strings.HasSuffix(component, ".csv") {
+			return fmt.Errorf("unexpected module content: %s", name)
+		}
+	}
 	return nil
 }

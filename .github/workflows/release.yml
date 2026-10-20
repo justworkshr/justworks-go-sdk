@@ -1,0 +1,29 @@
+name: Prepare release candidate
+run-name: Prepare ${{ inputs.version }} from ${{ github.sha }}
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Proposed module tag, matching SDK Version (no tag is created)
+        required: true
+        default: v1.0.0-rc.1
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: release-candidate-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    uses: ./.github/workflows/ci.yml
+    with:
+      candidate_version: ${{ inputs.version }}
+  ready:
+    name: Candidate ready for review
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Record candidate boundary
+        run: |
+          echo 'CI produced the exact-source candidate, SBOMs, manifest and checksums. Review the uploaded artifact. No tags, visibility changes or public module publication occurred.' >> "$GITHUB_STEP_SUMMARY"

@@ -58,7 +58,7 @@ func TestEveryPublicOperation(t *testing.T) {
 	if e = json.Unmarshal(raw, &cases); e != nil {
 		t.Fatal(e)
 	}
-	if len(cases) != 29 || len(Operations()) != 29 {
+	if len(cases) != 28 || len(Operations()) != 28 {
 		t.Fatal("incomplete public inventory")
 	}
 	seen := map[string]bool{}
@@ -310,7 +310,7 @@ func TestTransportBoundaries(t *testing.T) {
 		followed := false
 		destination := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { followed = true }))
 		defer destination.Close()
-		source := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { http.Redirect(w, r, destination.URL, 302) }))
+		source := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { http.Redirect(w, r, destination.URL, http.StatusFound) }))
 		defer source.Close()
 		shared := &http.Client{Timeout: time.Second}
 		c, e := New(Config{BaseURL: source.URL, AccessToken: "secret"}, WithHTTPClient(shared))

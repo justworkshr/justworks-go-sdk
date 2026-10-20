@@ -26,7 +26,10 @@ into the SDK while holding its connection locks.
 
 `Login(ctx)` is an explicit reconnection tool. API responses with 401/403 never
 trigger automatic consent/replay. Missing cache and `invalid_grant` during refresh
-can lead to interactive consent; headless mode never opens a browser.
+can lead to interactive consent; headless mode never opens a browser. If an
+automatic browser launch fails while consent instructions are enabled, the SDK
+keeps the callback open for manual URL consent until cancellation/timeout. With
+`WithAnnounce(nil)`, an opener failure returns immediately.
 
 ## Stores
 
@@ -42,7 +45,9 @@ owner-only regular files; symlinks and unsafe permissions are rejected on load.
 Replacement writes use a private temporary file, fsync, atomic rename and parent
 fsync. Secure backups and filesystem access separately. Windows must use the OS
 or a custom protected store; POSIX mode bits cannot establish Windows ACL safety.
-The SDK does not load/migrate any Python cache.
+The SDK does not load/migrate any Python cache. Native-vault prompts can be
+platform-dependent and may not be interruptible by the request context. See the
+[explicit platform-store probe](acceptance.md) for acceptance checks.
 
 `ClearTokens(ctx)`/`jw reset` clears the local managed record only, even after a
 pending rotation. Keep app environment variables configured. Use explicit revoke
@@ -67,7 +72,8 @@ The managed `TokenStore` contract is available if the service chooses to use it.
 An external `AccessToken` alone bypasses managed storage. Its optional `ExpiresAt`
 rejects nearly expired credentials. A configured refresh token seeds a missing
 managed record and requires app credentials, a store, and replacement persistence.
-Remove old seed environment variables after establishing the cache. A provider is
+The seed is persisted before its first use. Remove old seed environment variables
+after establishing the cache; otherwise a reset can seed that old grant again. A provider is
 exclusive of all other credential sources and must return a valid bare bearer
 string for the intended company. Provider errors and logging belong to the caller.
 
@@ -93,3 +99,8 @@ Production defaults: `https://public-api.justworks.com`, authorization at
 at `https://neon.dev.justworks.com/oauth/authorize`. Token endpoint is `/oauth/token`.
 `jw doctor` verifies live endpoint metadata, S256 and the pinned public-spec hash
 without attaching any credentials.
+
+Scope checks honor only inheritance explicitly documented by the pinned public
+contract (`company.detail:read` → `company.basic:read`, `member.detail:read` →
+`member.basic:read`, `deductions:write` → `deductions:read`). Other relationships
+and wildcard permissions are not inferred; server authorization remains final.

@@ -1,6 +1,6 @@
 # Security
 
-This is a private preview. Report suspected credential exposure or SDK security
+This is a private v1 release candidate. Report suspected credential exposure or SDK security
 issues through Justworks' internal Security process. Do not put tokens, app
 secrets, employee data, callback URLs or raw HTTP traces in an issue or chat.
 

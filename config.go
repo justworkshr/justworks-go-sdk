@@ -59,6 +59,23 @@ func normalizeConfig(c Config) (Config, error) {
 	} else {
 		c.Scopes = append([]string{}, c.Scopes...)
 	}
+	for _, scope := range c.Scopes {
+		// RFC 6749 scope-token; reject accidental combined scopes or whitespace.
+		if scope == "" {
+			return c, &ConfigurationError{"Each scope must be a nonempty OAuth scope token"}
+		}
+		for _, r := range scope {
+			if r < 0x21 || r > 0x7e || r == '"' || r == '\\' {
+				return c, &ConfigurationError{"Each scope must be a single OAuth scope token"}
+			}
+		}
+	}
+	if c.ClientSecret != "" && c.ClientID == "" {
+		return c, &ConfigurationError{"ClientSecret requires ClientID"}
+	}
+	if c.RefreshToken != "" && c.ClientID == "" {
+		return c, &ConfigurationError{"A managed refresh token requires ClientID"}
+	}
 	for _, endpoint := range []string{c.BaseURL, c.AuthorizeURL, c.TokenURL} {
 		if err := validateURL(endpoint); err != nil {
 			return c, err

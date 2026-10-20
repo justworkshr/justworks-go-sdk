@@ -134,22 +134,6 @@
     "Status": 200
   },
   {
-    "ID": "listCompanyJurisdictions",
-    "Method": "GET",
-    "MethodName": "Jurisdictions",
-    "Path": "/v1/company/jurisdictions",
-    "PathNames": [],
-    "Response": {
-      "items": [
-        {
-          "zone_code": "fixture"
-        }
-      ]
-    },
-    "Service": "Company",
-    "Status": 200
-  },
-  {
     "ID": "listDeductionTypes",
     "Method": "GET",
     "MethodName": "Types",
@@ -711,8 +695,19 @@
     "PathNames": [
       "request_id"
     ],
+    "Response": {
+      "amount": 1,
+      "end_date": "2026-11-01",
+      "id": "fixture",
+      "member_id": "fixture",
+      "policy_id": "fixture",
+      "start_date": "2026-11-01",
+      "status": "requested",
+      "unit_type": "minutes",
+      "updated_at": "2026-11-01T00:00:00Z"
+    },
     "Service": "TimeOff",
-    "Status": 204
+    "Status": 200
   },
   {
     "Body": {},
@@ -724,7 +719,18 @@
     "PathNames": [
       "request_id"
     ],
+    "Response": {
+      "amount": 1,
+      "end_date": "2026-11-01",
+      "id": "fixture",
+      "member_id": "fixture",
+      "policy_id": "fixture",
+      "start_date": "2026-11-01",
+      "status": "requested",
+      "unit_type": "minutes",
+      "updated_at": "2026-11-01T00:00:00Z"
+    },
     "Service": "TimeOff",
-    "Status": 204
+    "Status": 200
   }
 ]
