@@ -1,11 +1,41 @@
 # Changelog
 
-## Unreleased — 0.1.0-alpha.1
+## Unreleased — 1.0.0-rc.1
 
-- All 29 Public API 1.36.3 operations, native models, lazy cursor iteration,
-  structured response metadata/errors, context cancellation and bounded GET retries.
-- GET-only API keys and OAuth; managed first-use consent, secure storage, durable
-  serialized rotation, explicit login/reset and partner-owned token integrations.
-- Separate PTO/partner examples, unauthenticated environment diagnostics,
-  deterministic generation, Go module validation and supported-runtime CI.
-- Apache-2.0 for Justworks-owned SDK code/examples; private preview, no public tags.
+First v1 release candidate; private until release acceptance and publication review.
+SDK versions are independent of the public API revision.
+
+### Contract and compatibility
+
+- Pin public OpenAPI **1.39.1**, covering all **28 public operations**.
+- PTO approval/decline now returns `Response[TimeOffRequest]` with authoritative
+  status/review notes, matching the live API's 200 response. Adds optional private
+  review notes and paystub compensated-minute fields.
+- Removes `Company.Jurisdictions`, `Jurisdiction` and `ListJurisdictionsResponse`
+  because that operation/schemas were removed from the public contract. This and
+  the PTO response change break the earlier untagged alpha API before v1 freezes.
+- Retains native models, future fields/enums, nullable values, lazy pagination,
+  response metadata, context-aware transport and bounded eligible GET retries.
+
+### Authentication and reliability
+
+- Managed first-use state/S256 consent, platform storage and serialized rotating
+  refresh; GET-only API keys and partner-owned token integrations remain supported.
+- Keeps manual consent available after automatic browser-launch failure when
+  instructions are enabled; canceled openers preserve the context error.
+- Persists managed token seeds before use and permits explicit reset/reconnection
+  for seeded managed clients. Documented scope inheritance avoids false re-consent.
+- Handles cancellation within a fetched page, bounds retry arithmetic safely,
+  rejects invalid scopes/options/limits, and redacts detailed transport formatting.
+- Adds an explicit native credential-store acceptance probe using synthetic data.
+
+### Developer experience and delivery
+
+- Go package documentation, executable examples, scoped-write/error/upgrade guides
+  and separate consuming applications, including next-month PTO CSV.
+- CI: four OS/Go jobs, runtime/tools race tests, vet, Staticcheck, gofmt, Actionlint,
+  deterministic generation, module hygiene, vulnerability/secret scans and external
+  consumption; one aggregate required check.
+- Exact-source release candidate workflow with inspected/unpacked module tests,
+  CycloneDX SBOMs, SHA256 manifest/checksums and retained review artifacts.
+- Apache-2.0 LICENSE/NOTICE retained. No public tag or stable-release approval implied.

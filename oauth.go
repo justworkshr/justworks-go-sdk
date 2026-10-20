@@ -17,6 +17,7 @@ import (
 	"os/exec"
 	"runtime"
 	"strings"
+	"sync/atomic"
 	"time"
 )
 
@@ -79,7 +80,8 @@ func (c *Client) cachedToken(ctx context.Context) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	if record == nil {
+	seeded := record == nil
+	if seeded {
 		if c.config.RefreshToken == "" {
 			return "", &OAuthRequiredError{"Company consent is required; run interactively or explicitly Login once"}
 		}
@@ -98,6 +100,11 @@ func (c *Client) cachedToken(ctx context.Context) (string, error) {
 	if token.AccessToken != "" && (token.ExpiresAt.IsZero() || time.Until(token.ExpiresAt) > 30*time.Second) {
 		if !validToken(token.AccessToken) {
 			return "", &StorageError{"Token store returned invalid credentials"}
+		}
+		if seeded {
+			if err := c.store.Save(ctx, binding, *record); err != nil {
+				return "", err
+			}
 		}
 		return token.AccessToken, nil
 	}
@@ -134,6 +141,17 @@ func hasScopes(granted string, requested []string) bool {
 	set := map[string]bool{}
 	for _, s := range strings.Fields(granted) {
 		set[s] = true
+	}
+	// Only inherit relationships explicitly documented in the pinned API's
+	// OAuth Scopes table. Do not infer write->read or wildcard permissions.
+	for parent, child := range map[string]string{
+		"company.detail:read": "company.basic:read",
+		"member.detail:read":  "member.basic:read",
+		"deductions:write":    "deductions:read",
+	} {
+		if set[parent] {
+			set[child] = true
+		}
 	}
 	for _, s := range requested {
 		if !set[s] {
@@ -258,7 +276,7 @@ func (c *Client) exchangeCallback(ctx context.Context, p *PendingAuthorization, 
 // Login explicitly reconnects a managed script and atomically replaces its cache.
 // ctx controls the consent timeout/cancellation. Default maximum is three minutes.
 func (c *Client) Login(ctx context.Context) error {
-	if c.config.APIKey != "" || c.provider != nil || c.config.AccessToken != "" {
+	if c.config.APIKey != "" || c.provider != nil || (c.config.AccessToken != "" && c.config.RefreshToken == "") {
 		return &ConfigurationError{"Login requires managed app credentials"}
 	}
 	unlock, e := c.store.Lock(ctx, c.config.binding(), "login")
@@ -298,6 +316,7 @@ func (c *Client) login(ctx context.Context) error {
 		return &ConfigurationError{"Cannot bind registered loopback callback port"}
 	}
 	result := make(chan string, 1)
+	var received atomic.Bool
 	mux := http.NewServeMux()
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
@@ -308,12 +327,12 @@ func (c *Client) login(ctx context.Context) error {
 			http.Error(w, "Invalid OAuth callback", http.StatusBadRequest)
 			return
 		}
-		select {
-		case result <- p.RedirectURI + "?" + r.URL.RawQuery:
-			io.WriteString(w, "Authorization received. Return to your terminal.")
-		default:
+		if !received.CompareAndSwap(false, true) {
 			http.Error(w, "This transaction already received a callback", http.StatusConflict)
+			return
 		}
+		io.WriteString(w, "Authorization received. Return to your terminal.")
+		result <- p.RedirectURI + "?" + r.URL.RawQuery
 	})
 	server := &http.Server{Handler: mux, ReadHeaderTimeout: 2 * time.Second, ReadTimeout: 3 * time.Second, WriteTimeout: 3 * time.Second, IdleTimeout: time.Second, MaxHeaderBytes: 16 << 10}
 	defer server.Close()
@@ -322,7 +341,13 @@ func (c *Client) login(ctx context.Context) error {
 		c.announce("Authorize your company in the browser. If needed, open:\n" + p.URL)
 	}
 	if c.browser(ctx, p.URL) != nil {
-		return &OAuthRequiredError{"Could not open browser; open the announced URL or configure WithBrowser"}
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
+		if c.announce == nil {
+			return &OAuthRequiredError{"Could not open browser; configure WithBrowser or enable consent instructions"}
+		}
+		c.announce("Could not open the browser automatically. Open the URL above; waiting for consent.")
 	}
 	var callback string
 	select {
@@ -330,7 +355,11 @@ func (c *Client) login(ctx context.Context) error {
 	case <-ctx.Done():
 		return ctx.Err()
 	}
-	server.Close()
+	// Finish the browser's response before closing its connection. Closing
+	// immediately after the channel receive races the handler's final flush.
+	if e = server.Shutdown(ctx); e != nil {
+		return e
+	}
 	token, e := c.exchangeCallback(ctx, p, callback)
 	if e != nil {
 		return e
@@ -354,7 +383,7 @@ func (c *Client) login(ctx context.Context) error {
 
 // ClearTokens forgets only the managed local connection, without remote revocation.
 func (c *Client) ClearTokens(ctx context.Context) error {
-	if c.provider != nil || c.config.AccessToken != "" || c.config.APIKey != "" {
+	if c.provider != nil || (c.config.AccessToken != "" && c.config.RefreshToken == "") || c.config.APIKey != "" {
 		return &ConfigurationError{"Externally managed credentials must be cleared by their owner"}
 	}
 	unlock, e := c.store.Lock(ctx, c.config.binding(), "login")
@@ -410,9 +439,15 @@ func (o *OAuthClient) ExchangeCallback(ctx context.Context, pending *PendingAuth
 	return o.client.exchangeCallback(ctx, pending, callbackURL)
 }
 func (o *OAuthClient) Refresh(ctx context.Context, refreshToken string) (Token, error) {
+	if !validToken(refreshToken) {
+		return Token{}, &ConfigurationError{"Supply a valid refresh token"}
+	}
 	return o.client.postToken(ctx, url.Values{"grant_type": {"refresh_token"}, "refresh_token": {refreshToken}})
 }
 func (o *OAuthClient) Revoke(ctx context.Context, token string) error {
+	if !validToken(token) {
+		return &ConfigurationError{"Supply a valid token to revoke"}
+	}
 	form := url.Values{"client_id": {o.client.config.ClientID}, "token": {token}}
 	if s := o.client.config.ClientSecret; s != "" {
 		form.Set("client_secret", s)

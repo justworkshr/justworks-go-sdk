@@ -1,13 +1,27 @@
 # Justworks Go SDK
 
-A typed Go client for all 29 operations in Justworks Public API **1.36.3**.
+A typed Go client for all 28 operations in Justworks Public API **1.39.1**.
 Admin scripts get first-use browser consent, token storage and rotating refresh
 inside the SDK. Partner services can supply their own tokens and persistence.
 
-**Private preview.** Apache-2.0 for Justworks-owned code and examples. Public
+**v1 release candidate (`1.0.0-rc.1`), currently private.** Apache-2.0 for owned code and examples. Public
 source, module tags and distribution await the review tracked in SOL-22. API-key
 behavior is fixture-tested; live company-key support is not yet established.
-Requires patched **Go 1.26.9+**; CI covers Go 1.26 and 1.27.
+Requires patched **Go 1.26.9+**; CI tests Go 1.26/1.27 on Linux and Go 1.27 on macOS/Windows.
+
+[Usage and errors](docs/usage.md) · [Authentication](docs/authentication.md) · [Contributing](CONTRIBUTING.md) · [Releases](docs/releasing.md)
+
+## Install in your app
+
+While the repository is private, configure GitHub Git access and `GOPRIVATE` first:
+
+```sh
+export GOPRIVATE=github.com/justworks-petri/\*
+go get github.com/justworks-petri/justworks-go-sdk@<reviewed-commit>
+```
+
+Replace the placeholder with a full reviewed commit SHA. The v1 candidate has no
+published tag yet. Once an approved tag ships, pin it in `go.mod` as usual.
 
 ## Run the PTO example
 
@@ -151,5 +165,8 @@ git diff --exit-code
 Generation reads the local checksum-pinned OpenAPI and pinned tools module.
 Generated models and native resource methods are committed; consumers do not
 need the generator. See [generation](docs/generation.md), [security](SECURITY.md),
-and [release acceptance](docs/releasing.md). Tests use synthetic HTTP/OAuth data;
-authenticated staging and real OS-vault acceptance remain release work.
+and [live acceptance](docs/acceptance.md). GitHub Actions checks tests/races, vet,
+Staticcheck, gofmt, generation, dependencies/secrets and external consumption.
+The candidate workflow builds a validated module zip, platform SBOMs and a source
+manifest with checksums. Authenticated staging, remaining platform acceptance and
+approvals are tracked separately from fixture tests.

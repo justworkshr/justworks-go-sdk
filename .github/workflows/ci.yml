@@ -1,11 +1,56 @@
 name: CI
 on:
   push:
+    branches: [main]
   pull_request:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      candidate_version:
+        description: Optional proposed tag; must match SDK Version
+        required: false
+        default: ''
+        type: string
 permissions:
   contents: read
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
+  lint:
+    name: Lint, format and generated code
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version: '1.26.x'
+          cache-dependency-path: |
+            go.sum
+            tools/go.sum
+      - name: gofmt (including generated code and tools)
+        run: ./scripts/check-format.sh
+      - name: Vet both modules
+        run: |
+          go vet ./...
+          go -C tools vet ./...
+      - name: Staticcheck (pinned)
+        run: |
+          go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 ./...
+          go -C tools run honnef.co/go/tools/cmd/staticcheck@v0.8.2 ./...
+      - name: Workflow lint (pinned)
+        run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12 -color
+      - name: Module hygiene and deterministic generation
+        run: |
+          go mod tidy -diff
+          go -C tools mod tidy -diff
+          go generate ./...
+          git diff --exit-code
   test:
+    name: Test (${{ matrix.os }}, Go ${{ matrix.go }})
     strategy:
       fail-fast: false
       matrix:
@@ -19,8 +64,9 @@ jobs:
           - os: windows-latest
             go: '1.27.x'
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6 (Node 24)
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
       - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
@@ -29,28 +75,77 @@ jobs:
           cache-dependency-path: |
             go.sum
             tools/go.sum
-      - name: Test and race detection (synthetic credentials only)
-        run: go test -race ./...
-      - name: Vet and build consumers
+      - name: Tests and race detector (synthetic credentials only)
         run: |
-          go vet ./...
-          go build ./...
-      - name: Deterministic generation and formatting
+          go test -race -count=1 ./...
+          go -C tools test -race -count=1 ./...
+      - name: Build all packages and examples
+        run: go build ./...
+      - name: Clean external consumer
         shell: bash
+        run: ./scripts/check-consumer.sh
+  security:
+    name: Vulnerabilities and secrets
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version: '1.26.x'
+          cache-dependency-path: |
+            go.sum
+            tools/go.sum
+      - name: Runtime and generator vulnerability scans (pinned tool)
         run: |
-          set -euo pipefail
-          test -z "$(gofmt -l *.go examples cmd tools)"
-          go generate ./...
-          git diff --exit-code
-      - name: Clean consumer and source module zip
-        shell: bash
-        run: |
-          set -euo pipefail
-          ./scripts/check-consumer.sh
-          go -C tools run ./cmd/checkzip "$GITHUB_WORKSPACE"
-      - name: Vulnerability scan (runtime and generator)
-        shell: bash
-        run: |
-          set -euo pipefail
           go run golang.org/x/vuln/cmd/govulncheck@v1.9.0 ./...
           go -C tools run golang.org/x/vuln/cmd/govulncheck@v1.9.0 ./...
+      - name: Redacted secret scan of source history (pinned tool)
+        run: go run github.com/zricethezav/gitleaks/v8@v8.30.1 git --redact --no-banner .
+  package:
+    name: Source module and release artifacts
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version: '1.26.x'
+          cache-dependency-path: |
+            go.sum
+            tools/go.sum
+      - name: Build and test exact-source candidate, SBOMs and checksums
+        env:
+          CANDIDATE_VERSION: ${{ inputs.candidate_version }}
+          SOURCE_COMMIT: ${{ github.sha }}
+        run: |
+          task_version=${CANDIDATE_VERSION:-v$(sed -n 's/^const Version = "\([^"]*\)"$/\1/p' client.go)}
+          ./scripts/prepare-release.sh "$task_version" "$SOURCE_COMMIT" "$RUNNER_TEMP/release-candidate"
+          cd "$RUNNER_TEMP/release-candidate"
+          sha256sum -c SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: go-sdk-candidate-${{ github.sha }}
+          path: ${{ runner.temp }}/release-candidate/
+          if-no-files-found: error
+          retention-days: 30
+  checks:
+    name: CI checks
+    if: always()
+    needs: [lint, test, security, package]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Require every job to pass
+        env:
+          RESULTS: ${{ join(needs.*.result, ',') }}
+        run: |
+          if [[ "$RESULTS" != 'success,success,success,success' ]]; then
+            printf 'Required jobs: %s\n' "$RESULTS" >&2
+            exit 1
+          fi

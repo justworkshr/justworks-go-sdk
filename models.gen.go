@@ -890,10 +890,15 @@ type AddressType string
 
 // ApproveTimeOffRequestByIDRequest defines model for ApproveTimeOffRequestByIDRequest.
 type ApproveTimeOffRequestByIDRequest struct {
-	// ReviewNote Optional note explaining why the request is approved.
+	// ReviewNote Optional employee-facing note explaining why the request is approved.
 	//
 	// Example: Approved after confirming coverage with the team.
-	ReviewNote           *string                    `json:"review_note,omitempty"`
+	ReviewNote *string `json:"review_note,omitempty"`
+
+	// PrivateReviewNote Optional internal review note.
+	//
+	// Example: Internal coordination note.
+	PrivateReviewNote    *string                    `json:"private_review_note,omitempty"`
 	AdditionalProperties map[string]json.RawMessage `json:"-"`
 }
 
@@ -1245,10 +1250,15 @@ type DateTimeString = string
 
 // DeclineTimeOffRequestByIDRequest defines model for DeclineTimeOffRequestByIDRequest.
 type DeclineTimeOffRequestByIDRequest struct {
-	// ReviewNote Optional note explaining why the request is declined.
+	// ReviewNote Optional employee-facing note explaining why the request is declined.
 	//
 	// Example: Declined because the requested dates overlap with a company blackout period.
-	ReviewNote           *string                    `json:"review_note,omitempty"`
+	ReviewNote *string `json:"review_note,omitempty"`
+
+	// PrivateReviewNote Optional internal review note.
+	//
+	// Example: Internal coordination note.
+	PrivateReviewNote    *string                    `json:"private_review_note,omitempty"`
 	AdditionalProperties map[string]json.RawMessage `json:"-"`
 }
 
@@ -1521,15 +1531,6 @@ type GetTimeOffBalancesReportResponse struct {
 	AdditionalProperties map[string]json.RawMessage `json:"-"`
 }
 
-// Jurisdiction defines model for Jurisdiction.
-type Jurisdiction struct {
-	// ZoneCode State, province, region, or equivalent zone code.
-	//
-	// Example: NY
-	ZoneCode             string                     `json:"zone_code"`
-	AdditionalProperties map[string]json.RawMessage `json:"-"`
-}
-
 // LegalEntityStructure defines model for LegalEntityStructure.
 type LegalEntityStructure string
 
@@ -1575,13 +1576,6 @@ type ListFeesByPayrollIDResponse struct {
 	//
 	// Example: fee_01j6feh5sp5jr16vtnp95kyqby
 	NextCursor           *CursorString              `json:"next_cursor,omitempty"`
-	AdditionalProperties map[string]json.RawMessage `json:"-"`
-}
-
-// ListJurisdictionsResponse defines model for ListJurisdictionsResponse.
-type ListJurisdictionsResponse struct {
-	// Items Jurisdictions associated with the company.
-	Items                []Jurisdiction             `json:"items"`
 	AdditionalProperties map[string]json.RawMessage `json:"-"`
 }
 
@@ -2101,7 +2095,17 @@ type Paystub struct {
 
 	// EmployerContributions List of employer contributions associated with the paystub.
 	EmployerContributions []PaystubContributionsItem `json:"employer_contributions"`
-	AdditionalProperties  map[string]json.RawMessage `json:"-"`
+
+	// MinutesWorked Total compensated minutes worked during the pay period. Omitted when service hours are unavailable.
+	//
+	// Example: 4800
+	MinutesWorked *int32 `json:"minutes_worked,omitempty"`
+
+	// MinutesNotWorked Total compensated minutes not worked during the pay period, such as PTO and holidays. Omitted when service hours are unavailable.
+	//
+	// Example: 480
+	MinutesNotWorked     *int32                     `json:"minutes_not_worked,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
 }
 
 // PaystubContributionCategory defines model for PaystubContributionCategory.
@@ -2451,7 +2455,17 @@ type TimeOffRequest struct {
 	// UpdatedAt Timestamp when the time off request was last updated.
 	//
 	// Example: 2024-01-01T00:00:00Z
-	UpdatedAt            time.Time                  `json:"updated_at"`
+	UpdatedAt time.Time `json:"updated_at"`
+
+	// ReviewNote Employee-facing explanation of the review decision.
+	//
+	// Example: Coverage confirmed with the team.
+	ReviewNote *string `json:"review_note,omitempty"`
+
+	// PrivateReviewNote Internal review note.
+	//
+	// Example: Internal coordination note.
+	PrivateReviewNote    nullable.Nullable[string]  `json:"private_review_note,omitempty"`
 	AdditionalProperties map[string]json.RawMessage `json:"-"`
 }
 
@@ -2899,6 +2913,14 @@ func (a *ApproveTimeOffRequestByIDRequest) UnmarshalJSON(b []byte) error {
 		delete(object, "review_note")
 	}
 
+	if raw, found := object["private_review_note"]; found {
+		err = json.Unmarshal(raw, &a.PrivateReviewNote)
+		if err != nil {
+			return fmt.Errorf("error reading 'private_review_note': %w", err)
+		}
+		delete(object, "private_review_note")
+	}
+
 	if len(object) != 0 {
 		a.AdditionalProperties = make(map[string]json.RawMessage)
 		for fieldName, fieldBuf := range object {
@@ -2922,6 +2944,13 @@ func (a ApproveTimeOffRequestByIDRequest) MarshalJSON() ([]byte, error) {
 		object["review_note"], err = json.Marshal(a.ReviewNote)
 		if err != nil {
 			return nil, fmt.Errorf("error marshaling 'review_note': %w", err)
+		}
+	}
+
+	if a.PrivateReviewNote != nil {
+		object["private_review_note"], err = json.Marshal(a.PrivateReviewNote)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'private_review_note': %w", err)
 		}
 	}
 
@@ -4724,6 +4753,14 @@ func (a *DeclineTimeOffRequestByIDRequest) UnmarshalJSON(b []byte) error {
 		delete(object, "review_note")
 	}
 
+	if raw, found := object["private_review_note"]; found {
+		err = json.Unmarshal(raw, &a.PrivateReviewNote)
+		if err != nil {
+			return fmt.Errorf("error reading 'private_review_note': %w", err)
+		}
+		delete(object, "private_review_note")
+	}
+
 	if len(object) != 0 {
 		a.AdditionalProperties = make(map[string]json.RawMessage)
 		for fieldName, fieldBuf := range object {
@@ -4747,6 +4784,13 @@ func (a DeclineTimeOffRequestByIDRequest) MarshalJSON() ([]byte, error) {
 		object["review_note"], err = json.Marshal(a.ReviewNote)
 		if err != nil {
 			return nil, fmt.Errorf("error marshaling 'review_note': %w", err)
+		}
+	}
+
+	if a.PrivateReviewNote != nil {
+		object["private_review_note"], err = json.Marshal(a.PrivateReviewNote)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'private_review_note': %w", err)
 		}
 	}
 
@@ -6049,72 +6093,6 @@ func (a GetTimeOffBalancesReportResponse) MarshalJSON() ([]byte, error) {
 	return json.Marshal(object)
 }
 
-// Getter for additional properties for Jurisdiction. Returns the specified
-// element and whether it was found
-func (a Jurisdiction) Get(fieldName string) (value json.RawMessage, found bool) {
-	if a.AdditionalProperties != nil {
-		value, found = a.AdditionalProperties[fieldName]
-	}
-	return
-}
-
-// Setter for additional properties for Jurisdiction
-func (a *Jurisdiction) Set(fieldName string, value json.RawMessage) {
-	if a.AdditionalProperties == nil {
-		a.AdditionalProperties = make(map[string]json.RawMessage)
-	}
-	a.AdditionalProperties[fieldName] = value
-}
-
-// Override default JSON handling for Jurisdiction to handle AdditionalProperties
-func (a *Jurisdiction) UnmarshalJSON(b []byte) error {
-	object := make(map[string]json.RawMessage)
-	err := json.Unmarshal(b, &object)
-	if err != nil {
-		return err
-	}
-
-	if raw, found := object["zone_code"]; found {
-		err = json.Unmarshal(raw, &a.ZoneCode)
-		if err != nil {
-			return fmt.Errorf("error reading 'zone_code': %w", err)
-		}
-		delete(object, "zone_code")
-	}
-
-	if len(object) != 0 {
-		a.AdditionalProperties = make(map[string]json.RawMessage)
-		for fieldName, fieldBuf := range object {
-			var fieldVal json.RawMessage
-			err := json.Unmarshal(fieldBuf, &fieldVal)
-			if err != nil {
-				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
-			}
-			a.AdditionalProperties[fieldName] = fieldVal
-		}
-	}
-	return nil
-}
-
-// Override default JSON handling for Jurisdiction to handle AdditionalProperties
-func (a Jurisdiction) MarshalJSON() ([]byte, error) {
-	var err error
-	object := make(map[string]json.RawMessage)
-
-	object["zone_code"], err = json.Marshal(a.ZoneCode)
-	if err != nil {
-		return nil, fmt.Errorf("error marshaling 'zone_code': %w", err)
-	}
-
-	for fieldName, field := range a.AdditionalProperties {
-		object[fieldName], err = json.Marshal(field)
-		if err != nil {
-			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
-		}
-	}
-	return json.Marshal(object)
-}
-
 // Getter for additional properties for ListCompanyCustomFieldsResponse. Returns the specified
 // element and whether it was found
 func (a ListCompanyCustomFieldsResponse) Get(fieldName string) (value json.RawMessage, found bool) {
@@ -6473,74 +6451,6 @@ func (a ListFeesByPayrollIDResponse) MarshalJSON() ([]byte, error) {
 		object["next_cursor"], err = json.Marshal(a.NextCursor)
 		if err != nil {
 			return nil, fmt.Errorf("error marshaling 'next_cursor': %w", err)
-		}
-	}
-
-	for fieldName, field := range a.AdditionalProperties {
-		object[fieldName], err = json.Marshal(field)
-		if err != nil {
-			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
-		}
-	}
-	return json.Marshal(object)
-}
-
-// Getter for additional properties for ListJurisdictionsResponse. Returns the specified
-// element and whether it was found
-func (a ListJurisdictionsResponse) Get(fieldName string) (value json.RawMessage, found bool) {
-	if a.AdditionalProperties != nil {
-		value, found = a.AdditionalProperties[fieldName]
-	}
-	return
-}
-
-// Setter for additional properties for ListJurisdictionsResponse
-func (a *ListJurisdictionsResponse) Set(fieldName string, value json.RawMessage) {
-	if a.AdditionalProperties == nil {
-		a.AdditionalProperties = make(map[string]json.RawMessage)
-	}
-	a.AdditionalProperties[fieldName] = value
-}
-
-// Override default JSON handling for ListJurisdictionsResponse to handle AdditionalProperties
-func (a *ListJurisdictionsResponse) UnmarshalJSON(b []byte) error {
-	object := make(map[string]json.RawMessage)
-	err := json.Unmarshal(b, &object)
-	if err != nil {
-		return err
-	}
-
-	if raw, found := object["items"]; found {
-		err = json.Unmarshal(raw, &a.Items)
-		if err != nil {
-			return fmt.Errorf("error reading 'items': %w", err)
-		}
-		delete(object, "items")
-	}
-
-	if len(object) != 0 {
-		a.AdditionalProperties = make(map[string]json.RawMessage)
-		for fieldName, fieldBuf := range object {
-			var fieldVal json.RawMessage
-			err := json.Unmarshal(fieldBuf, &fieldVal)
-			if err != nil {
-				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
-			}
-			a.AdditionalProperties[fieldName] = fieldVal
-		}
-	}
-	return nil
-}
-
-// Override default JSON handling for ListJurisdictionsResponse to handle AdditionalProperties
-func (a ListJurisdictionsResponse) MarshalJSON() ([]byte, error) {
-	var err error
-	object := make(map[string]json.RawMessage)
-
-	if a.Items != nil {
-		object["items"], err = json.Marshal(a.Items)
-		if err != nil {
-			return nil, fmt.Errorf("error marshaling 'items': %w", err)
 		}
 	}
 
@@ -8863,6 +8773,22 @@ func (a *Paystub) UnmarshalJSON(b []byte) error {
 		delete(object, "employer_contributions")
 	}
 
+	if raw, found := object["minutes_worked"]; found {
+		err = json.Unmarshal(raw, &a.MinutesWorked)
+		if err != nil {
+			return fmt.Errorf("error reading 'minutes_worked': %w", err)
+		}
+		delete(object, "minutes_worked")
+	}
+
+	if raw, found := object["minutes_not_worked"]; found {
+		err = json.Unmarshal(raw, &a.MinutesNotWorked)
+		if err != nil {
+			return fmt.Errorf("error reading 'minutes_not_worked': %w", err)
+		}
+		delete(object, "minutes_not_worked")
+	}
+
 	if len(object) != 0 {
 		a.AdditionalProperties = make(map[string]json.RawMessage)
 		for fieldName, fieldBuf := range object {
@@ -8951,6 +8877,20 @@ func (a Paystub) MarshalJSON() ([]byte, error) {
 		object["employer_contributions"], err = json.Marshal(a.EmployerContributions)
 		if err != nil {
 			return nil, fmt.Errorf("error marshaling 'employer_contributions': %w", err)
+		}
+	}
+
+	if a.MinutesWorked != nil {
+		object["minutes_worked"], err = json.Marshal(a.MinutesWorked)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'minutes_worked': %w", err)
+		}
+	}
+
+	if a.MinutesNotWorked != nil {
+		object["minutes_not_worked"], err = json.Marshal(a.MinutesNotWorked)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'minutes_not_worked': %w", err)
 		}
 	}
 
@@ -10306,6 +10246,22 @@ func (a *TimeOffRequest) UnmarshalJSON(b []byte) error {
 		delete(object, "updated_at")
 	}
 
+	if raw, found := object["review_note"]; found {
+		err = json.Unmarshal(raw, &a.ReviewNote)
+		if err != nil {
+			return fmt.Errorf("error reading 'review_note': %w", err)
+		}
+		delete(object, "review_note")
+	}
+
+	if raw, found := object["private_review_note"]; found {
+		err = json.Unmarshal(raw, &a.PrivateReviewNote)
+		if err != nil {
+			return fmt.Errorf("error reading 'private_review_note': %w", err)
+		}
+		delete(object, "private_review_note")
+	}
+
 	if len(object) != 0 {
 		a.AdditionalProperties = make(map[string]json.RawMessage)
 		for fieldName, fieldBuf := range object {
@@ -10382,6 +10338,20 @@ func (a TimeOffRequest) MarshalJSON() ([]byte, error) {
 	object["updated_at"], err = json.Marshal(a.UpdatedAt)
 	if err != nil {
 		return nil, fmt.Errorf("error marshaling 'updated_at': %w", err)
+	}
+
+	if a.ReviewNote != nil {
+		object["review_note"], err = json.Marshal(a.ReviewNote)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'review_note': %w", err)
+		}
+	}
+
+	if a.PrivateReviewNote != nil {
+		object["private_review_note"], err = json.Marshal(a.PrivateReviewNote)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'private_review_note': %w", err)
+		}
 	}
 
 	for fieldName, field := range a.AdditionalProperties {

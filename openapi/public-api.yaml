@@ -1,7 +1,7 @@
 openapi: 3.0.0
 info:
   title: Justworks API
-  version: 1.36.3
+  version: 1.39.1
   description: |+
     # Overview
 
@@ -1137,6 +1137,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         '500':
           description: Internal Server Error
           content:
@@ -1217,66 +1223,6 @@ paths:
         - OAuth2CompanyAccessToken:
             - company.detail:read
       summary: List Company Custom Fields
-      tags:
-        - Companies
-  /v1/company/jurisdictions:
-    get:
-      description: |-
-        List jurisdictions (e.g. US states) for the current company.
-
-        | Scope | Status | Info |
-        | ----- | ------ | ---- |
-        | company.detail:read | `REQUIRED` | Endpoint level requirement. |
-        | member.detail:read | `REQUIRED` | Endpoint level requirement. |
-      operationId: listCompanyJurisdictions
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ListJurisdictionsResponse'
-          description: OK
-        '400':
-          description: Bad Request
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-          description: Unauthorized
-        '403':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-          description: Forbidden
-        '500':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-          description: Internal Server Error
-        '503':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-          description: Service Unavailable
-        default:
-          description: Unexpected error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-      security:
-        - OAuth2CompanyAccessToken:
-            - company.detail:read
-            - member.detail:read
-      summary: List Company Jurisdictions
       tags:
         - Companies
   /v1/members:
@@ -2571,6 +2517,8 @@ paths:
       description: |-
         Approve a time off request for the current company. Also supports correcting a previously declined request back to approved.
 
+        Returns the authoritative time off request. Repeating an approval returns the current request without changing notes, reviewer or timestamps. Review notes are optional; private_review_note is an internal review note.
+
         | Scope | Status | Info |
         | ----- | ------ | ---- |
         | time_off:write | `REQUIRED` | Endpoint level requirement. |
@@ -2590,8 +2538,12 @@ paths:
             schema:
               $ref: '#/components/schemas/ApproveTimeOffRequestByIDRequest'
       responses:
-        '204':
-          description: No Content
+        '200':
+          description: The time off request after approval, or the unchanged request when already approved.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TimeOffRequest'
         '400':
           description: Bad Request
           content:
@@ -2651,6 +2603,8 @@ paths:
       description: |-
         Decline a time off request for the current company. Also supports correcting a previously approved request back to declined.
 
+        Returns the authoritative time off request. Repeating a decline returns the current request without changing notes, reviewer or timestamps. Review notes are optional; private_review_note is an internal review note.
+
         | Scope | Status | Info |
         | ----- | ------ | ---- |
         | time_off:write | `REQUIRED` | Endpoint level requirement. |
@@ -2670,8 +2624,12 @@ paths:
             schema:
               $ref: '#/components/schemas/DeclineTimeOffRequestByIDRequest'
       responses:
-        '204':
-          description: No Content
+        '200':
+          description: The time off request after decline, or the unchanged request when already declined.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TimeOffRequest'
         '400':
           description: Bad Request
           content:
@@ -3598,28 +3556,6 @@ components:
             $ref: '#/components/schemas/CustomField'
           type: array
           maxItems: 200
-          x-order: 1
-      required:
-        - items
-      type: object
-    Jurisdiction:
-      properties:
-        zone_code:
-          description: State, province, region, or equivalent zone code.
-          example: NY
-          type: string
-          x-order: 1
-      required:
-        - zone_code
-      type: object
-    ListJurisdictionsResponse:
-      properties:
-        items:
-          description: Jurisdictions associated with the company.
-          items:
-            $ref: '#/components/schemas/Jurisdiction'
-          type: array
-          maxItems: 100
           x-order: 1
       required:
         - items
@@ -5210,6 +5146,22 @@ components:
           type: array
           maxItems: 100
           x-order: 12
+        minutes_worked:
+          description: Total compensated minutes worked during the pay period. Omitted when service hours are unavailable.
+          example: 4800
+          format: int32
+          maximum: 2147483647
+          minimum: 0
+          type: integer
+          x-order: 13
+        minutes_not_worked:
+          description: Total compensated minutes not worked during the pay period, such as PTO and holidays. Omitted when service hours are unavailable.
+          example: 480
+          format: int32
+          maximum: 2147483647
+          minimum: 0
+          type: integer
+          x-order: 14
       required:
         - paystub_id
         - member_id
@@ -5515,6 +5467,17 @@ components:
           description: Notes submitted by the employee for the request.
           example: Vacation
           x-order: 9
+        review_note:
+          description: Employee-facing explanation of the review decision.
+          example: Coverage confirmed with the team.
+          type: string
+          x-order: 12
+        private_review_note:
+          description: Internal review note.
+          example: Internal coordination note.
+          type: string
+          nullable: true
+          x-order: 13
         created_at:
           description: Timestamp when the time off request was created.
           example: '2024-01-01T00:00:00Z'
@@ -5560,18 +5523,28 @@ components:
     ApproveTimeOffRequestByIDRequest:
       properties:
         review_note:
-          description: Optional note explaining why the request is approved.
+          description: Optional employee-facing note explaining why the request is approved.
           example: Approved after confirming coverage with the team.
           type: string
           x-order: 1
+        private_review_note:
+          description: Optional internal review note.
+          example: Internal coordination note.
+          type: string
+          x-order: 2
       type: object
     DeclineTimeOffRequestByIDRequest:
       properties:
         review_note:
-          description: Optional note explaining why the request is declined.
+          description: Optional employee-facing note explaining why the request is declined.
           example: Declined because the requested dates overlap with a company blackout period.
           type: string
           x-order: 1
+        private_review_note:
+          description: Optional internal review note.
+          example: Internal coordination note.
+          type: string
+          x-order: 2
       type: object
     TimeOffPolicyStatus:
       enum:

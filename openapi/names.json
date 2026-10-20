@@ -3,7 +3,6 @@
   "getCompanyBankAccount": "company.bank_account",
   "getCompanyBusinessInfo": "company.business_info",
   "listCompanyCustomFields": "company.custom_fields",
-  "listCompanyJurisdictions": "company.jurisdictions",
   "listMembers": "members.list",
   "getMemberByID": "members.get",
   "updateMemberByID": "members.update",

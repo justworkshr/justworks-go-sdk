@@ -1,0 +1,14 @@
+# Retain all built-in rules. Only these two literal upstream documentation
+# placeholders are exempt; real tokens anywhere in the OpenAPI remain scanned.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Exact credential placeholders in the pinned public OpenAPI"
+condition = "AND"
+paths = ['''^openapi/public-api\.yaml$''']
+regexTarget = "match"
+regexes = [
+  '''(?s)^curl --location 'https://public-api\.justworks\.com/v1/company' \\\s*--header 'Authorization: Bearer ACCESS_TOKEN'\s*$''',
+  '''(?s)^curl -X POST "https://public-api\.tour\.justworks\.com/v1/webhooks/01j9cqdrkbk4pxp8zymyzrmdae/simulate" \\\s*-u "CLIENT_ID:CLIENT_SECRET"\s*$''',
+]

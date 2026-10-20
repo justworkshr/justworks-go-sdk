@@ -6,18 +6,22 @@ import (
 	"time"
 )
 
+// ConfigurationError reports invalid local configuration before an API call.
 type ConfigurationError struct{ Message string }
 
 func (e *ConfigurationError) Error() string { return e.Message }
 
+// OAuthRequiredError reports that company consent or reconnection is required.
 type OAuthRequiredError struct{ Message string }
 
 func (e *OAuthRequiredError) Error() string { return e.Message }
 
+// StorageError reports an unsafe or unavailable managed credential store.
 type StorageError struct{ Message string }
 
 func (e *StorageError) Error() string { return e.Message }
 
+// ResponseError reports a response that cannot be used under the pinned contract.
 type ResponseError struct{ Message string }
 
 func (e *ResponseError) Error() string { return e.Message }
@@ -29,8 +33,11 @@ type TransportError struct{ cause error }
 func (e *TransportError) Error() string {
 	return "Justworks network request failed; a write may have an unknown server outcome"
 }
-func (e *TransportError) Unwrap() error { return e.cause }
+func (e *TransportError) Unwrap() error    { return e.cause }
+func (e *TransportError) GoString() string { return e.Error() }
 
+// APIError is a non-2xx HTTP response. Error formatting omits raw server data;
+// Reason and Header are explicit diagnostic access and may contain sensitive data.
 type APIError struct {
 	StatusCode int
 	RequestID  string
@@ -51,6 +58,9 @@ func (e *APIError) Error() string {
 // Formatting errors does not include server reason strings that may echo PII.
 func (e *APIError) GoString() string { return e.Error() }
 
+// RetryPolicy bounds eligible GET retries by count, backoff ceiling and elapsed
+// retry budget. RetryBudget does not replace a request context deadline or HTTP
+// timeout. Retry-After beyond the ceiling or remaining budget prevents a retry.
 type RetryPolicy struct {
 	MaxRetries                          int
 	InitialDelay, MaxDelay, RetryBudget time.Duration

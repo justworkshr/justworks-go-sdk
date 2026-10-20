@@ -1,0 +1,155 @@
+// Write a hash manifest for a source release candidate; never publish it.
+package main
+
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"flag"
+	"fmt"
+	"go/ast"
+	"go/parser"
+	"go/token"
+	"io"
+	"os"
+	"path/filepath"
+	"runtime"
+	"sort"
+	"strconv"
+	"strings"
+
+	"golang.org/x/mod/semver"
+)
+
+type artifact struct {
+	Name   string `json:"name"`
+	SHA256 string `json:"sha256"`
+}
+
+type manifest struct {
+	SchemaVersion int        `json:"schema_version"`
+	Module        string     `json:"module"`
+	Version       string     `json:"version"`
+	Commit        string     `json:"source_commit"`
+	GoVersion     string     `json:"build_go_version"`
+	APIVersion    string     `json:"api_version"`
+	SpecSHA256    string     `json:"spec_sha256"`
+	Artifacts     []artifact `json:"artifacts"`
+}
+
+func main() {
+	if err := run(); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+}
+
+func run() error {
+	version := flag.String("version", "", "module tag, e.g. v1.0.0-rc.1")
+	commit := flag.String("commit", "", "full source commit")
+	source := flag.String("source", "", "source directory")
+	dir := flag.String("dir", "", "artifact directory")
+	flag.Parse()
+	return prepare(*version, *commit, *source, *dir)
+}
+
+func prepare(version, commit, source, dir string) error {
+	if !semver.IsValid(version) || semver.Canonical(version) != version || semver.Major(version) != "v1" {
+		return fmt.Errorf("release requires a canonical v1 module tag")
+	}
+	if raw, err := hex.DecodeString(commit); err != nil || len(raw) != 20 {
+		return fmt.Errorf("release requires a full source commit")
+	}
+	sdk, err := constant(filepath.Join(source, "client.go"), "Version")
+	if err != nil {
+		return err
+	}
+	if sdk != strings.TrimPrefix(version, "v") {
+		return fmt.Errorf("tag and SDK Version differ")
+	}
+	api, err := constant(filepath.Join(source, "operations.gen.go"), "APIVersion")
+	if err != nil {
+		return err
+	}
+	spec, err := constant(filepath.Join(source, "operations.gen.go"), "SpecSHA256")
+	if err != nil {
+		return err
+	}
+	raw, err := os.ReadFile(filepath.Join(source, "openapi/public-api.yaml"))
+	if err != nil {
+		return err
+	}
+	if fmt.Sprintf("%x", sha256.Sum256(raw)) != spec {
+		return fmt.Errorf("source contract hash mismatch")
+	}
+	m := manifest{SchemaVersion: 1, Module: "github.com/justworks-petri/justworks-go-sdk", Version: version, Commit: commit, GoVersion: runtime.Version(), APIVersion: api, SpecSHA256: spec}
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return err
+	}
+	for _, entry := range entries {
+		if entry.IsDir() || entry.Name() == "manifest.json" || entry.Name() == "SHA256SUMS" {
+			return fmt.Errorf("artifact directory must contain only new release files")
+		}
+		f, err := os.Open(filepath.Join(dir, entry.Name()))
+		if err != nil {
+			return err
+		}
+		h := sha256.New()
+		_, err = io.Copy(h, f)
+		closeErr := f.Close()
+		if err != nil {
+			return err
+		}
+		if closeErr != nil {
+			return closeErr
+		}
+		m.Artifacts = append(m.Artifacts, artifact{entry.Name(), hex.EncodeToString(h.Sum(nil))})
+	}
+	sort.Slice(m.Artifacts, func(i, j int) bool { return m.Artifacts[i].Name < m.Artifacts[j].Name })
+	if len(m.Artifacts) == 0 {
+		return fmt.Errorf("no release artifacts")
+	}
+	data, err := json.MarshalIndent(m, "", "  ")
+	if err != nil {
+		return err
+	}
+	data = append(data, '\n')
+	if err = os.WriteFile(filepath.Join(dir, "manifest.json"), data, 0644); err != nil {
+		return err
+	}
+	m.Artifacts = append(m.Artifacts, artifact{"manifest.json", fmt.Sprintf("%x", sha256.Sum256(data))})
+	sort.Slice(m.Artifacts, func(i, j int) bool { return m.Artifacts[i].Name < m.Artifacts[j].Name })
+	var sums strings.Builder
+	for _, a := range m.Artifacts {
+		fmt.Fprintf(&sums, "%s  %s\n", a.SHA256, a.Name)
+	}
+	return os.WriteFile(filepath.Join(dir, "SHA256SUMS"), []byte(sums.String()), 0644)
+}
+
+func constant(path, name string) (string, error) {
+	f, err := parser.ParseFile(token.NewFileSet(), path, nil, 0)
+	if err != nil {
+		return "", err
+	}
+	for _, decl := range f.Decls {
+		gen, ok := decl.(*ast.GenDecl)
+		if !ok || gen.Tok != token.CONST {
+			continue
+		}
+		for _, spec := range gen.Specs {
+			value, ok := spec.(*ast.ValueSpec)
+			if !ok {
+				continue
+			}
+			for i, id := range value.Names {
+				if id.Name == name && i < len(value.Values) {
+					if literal, ok := value.Values[i].(*ast.BasicLit); ok {
+						return strconv.Unquote(literal.Value)
+					}
+				}
+			}
+		}
+	}
+	return "", fmt.Errorf("missing %s constant", name)
+}

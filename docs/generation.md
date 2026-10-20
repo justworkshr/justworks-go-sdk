@@ -1,7 +1,7 @@
 # Contract and generation
 
-`openapi/public-api.yaml` is the unchanged published Public API 1.36.3 contract,
-SHA256 `46b710e6aee644d0d664db0eee078618d76aa3322d334ca486b7a9e3cb084bf6`.
+`openapi/public-api.yaml` is the unchanged published Public API 1.39.1 contract,
+SHA256 `cae9d9efda9d9669b66a943e62de0d6ac72d47b9903a2870d38a60c74760d7c7`.
 `openapi/source.json` records its source URL, inventory and generator pin.
 
 `go generate ./...` executes the separate `tools` module. It checks the checksum,
@@ -13,7 +13,7 @@ OpenAPI's omitted additional-properties default explicit in memory. It emits:
 - `resources.gen.go`: native context-aware typed resource methods and iterators.
 - `operations.gen.go`: full operation inventory and source identity.
 - `testdata/operations.json`: fabricated type-based request/response fixtures for
-  invoking all 29 operations over HTTP; not employee data or live acceptance.
+  invoking all 28 operations over HTTP; not employee data or live acceptance.
 
 The native layer in client/config/oauth/storage/errors/diagnostics is maintained
 code. Generated files are never hand-edited. The tools module is excluded from

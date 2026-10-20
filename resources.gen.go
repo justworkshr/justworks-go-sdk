@@ -6,14 +6,15 @@ import (
 	"iter"
 )
 
+// OAuthService provides the public OAuth operations.
 type OAuthService struct{ client *Client }
 
-// ApplicationImage: GET /images/oauth/applications/{client_id}/{image_name}.
+// ApplicationImage calls Get OAuth Application Image By Client ID (GET /images/oauth/applications/{client_id}/{image_name}).
 func (s *OAuthService) ApplicationImage(ctx context.Context, clientID string, imageName string) (*Response[[]byte], error) {
 	return call[[]byte](ctx, s.client, "GET", replacePath(replacePath("/images/oauth/applications/{client_id}/{image_name}", "client_id", clientID), "image_name", imageName), nil, nil, false, true, []int{200})
 }
 
-// Token: POST /oauth/token.
+// Token calls OAuth Token (POST /oauth/token).
 func (s *OAuthService) Token(ctx context.Context, body OAuthTokenRequest) (*Response[OAuthTokenResponse], error) {
 	encoded, err := formValues(body)
 	if err != nil {
@@ -22,41 +23,38 @@ func (s *OAuthService) Token(ctx context.Context, body OAuthTokenRequest) (*Resp
 	return call[OAuthTokenResponse](ctx, s.client, "POST", "/oauth/token", nil, encoded, false, false, []int{200})
 }
 
+// CompanyService provides the public Company operations.
 type CompanyService struct{ client *Client }
 
-// Get: GET /v1/company.
+// Get calls Get Company (GET /v1/company).
 func (s *CompanyService) Get(ctx context.Context) (*Response[Company], error) {
 	return call[Company](ctx, s.client, "GET", "/v1/company", nil, nil, true, false, []int{200})
 }
 
-// BankAccount: GET /v1/company/bank-account.
+// BankAccount calls Get Company Bank Account (GET /v1/company/bank-account).
 func (s *CompanyService) BankAccount(ctx context.Context) (*Response[CompanyBankAccount], error) {
 	return call[CompanyBankAccount](ctx, s.client, "GET", "/v1/company/bank-account", nil, nil, true, false, []int{200})
 }
 
-// BusinessInfo: GET /v1/company/business-info.
+// BusinessInfo calls Get Company Business Info (GET /v1/company/business-info).
 func (s *CompanyService) BusinessInfo(ctx context.Context) (*Response[CompanyBusinessInfo], error) {
 	return call[CompanyBusinessInfo](ctx, s.client, "GET", "/v1/company/business-info", nil, nil, true, false, []int{200})
 }
 
-// CustomFields: GET /v1/company/custom-fields.
+// CustomFields calls List Company Custom Fields (GET /v1/company/custom-fields).
 func (s *CompanyService) CustomFields(ctx context.Context) (*Response[ListCompanyCustomFieldsResponse], error) {
 	return call[ListCompanyCustomFieldsResponse](ctx, s.client, "GET", "/v1/company/custom-fields", nil, nil, true, false, []int{200})
 }
 
-// Jurisdictions: GET /v1/company/jurisdictions.
-func (s *CompanyService) Jurisdictions(ctx context.Context) (*Response[ListJurisdictionsResponse], error) {
-	return call[ListJurisdictionsResponse](ctx, s.client, "GET", "/v1/company/jurisdictions", nil, nil, true, false, []int{200})
-}
-
+// DeductionsService provides the public Deductions operations.
 type DeductionsService struct{ client *Client }
 
-// Types: GET /v1/deduction-types.
+// Types calls List Deduction Types (GET /v1/deduction-types).
 func (s *DeductionsService) Types(ctx context.Context) (*Response[ListDeductionTypesResponse], error) {
 	return call[ListDeductionTypesResponse](ctx, s.client, "GET", "/v1/deduction-types", nil, nil, true, false, []int{200})
 }
 
-// List: GET /v1/deductions.
+// List calls List Deductions (GET /v1/deductions).
 func (s *DeductionsService) List(ctx context.Context, params *ListDeductionsParams) (*Response[ListDeductionsResponse], error) {
 	query, err := queryValues(params)
 	if err != nil {
@@ -85,6 +83,10 @@ func (s *DeductionsService) All(ctx context.Context, params *ListDeductionsParam
 				return
 			}
 			for _, item := range page.Data.Items {
+				if err := ctx.Err(); err != nil {
+					yield(zero, err)
+					return
+				}
 				if !yield(item, nil) {
 					return
 				}
@@ -103,24 +105,25 @@ func (s *DeductionsService) All(ctx context.Context, params *ListDeductionsParam
 	}
 }
 
-// Create: POST /v1/deductions.
+// Create calls Create Deductions (POST /v1/deductions).
 func (s *DeductionsService) Create(ctx context.Context, body CreateDeductionsRequest) (*Response[CreateDeductionsResponse], error) {
 	return call[CreateDeductionsResponse](ctx, s.client, "POST", "/v1/deductions", nil, body, true, false, []int{201})
 }
 
-// Update: PUT /v1/deductions.
+// Update calls Update Deductions (PUT /v1/deductions).
 func (s *DeductionsService) Update(ctx context.Context, body UpdateDeductionsRequest) (*Response[UpdateDeductionsResponse], error) {
 	return call[UpdateDeductionsResponse](ctx, s.client, "PUT", "/v1/deductions", nil, body, true, false, []int{200})
 }
 
-// Cancel: PATCH /v1/deductions/cancel.
+// Cancel calls Cancel Deductions (PATCH /v1/deductions/cancel).
 func (s *DeductionsService) Cancel(ctx context.Context, body CancelDeductionsRequest) (*Response[CancelDeductionsResponse], error) {
 	return call[CancelDeductionsResponse](ctx, s.client, "PATCH", "/v1/deductions/cancel", nil, body, true, false, []int{200})
 }
 
+// MembersService provides the public Members operations.
 type MembersService struct{ client *Client }
 
-// List: GET /v1/members.
+// List calls List Members (GET /v1/members).
 func (s *MembersService) List(ctx context.Context, params *ListMembersParams) (*Response[ListMembersResponse], error) {
 	query, err := queryValues(params)
 	if err != nil {
@@ -149,6 +152,10 @@ func (s *MembersService) All(ctx context.Context, params *ListMembersParams) ite
 				return
 			}
 			for _, item := range page.Data.Items {
+				if err := ctx.Err(); err != nil {
+					yield(zero, err)
+					return
+				}
 				if !yield(item, nil) {
 					return
 				}
@@ -167,27 +174,27 @@ func (s *MembersService) All(ctx context.Context, params *ListMembersParams) ite
 	}
 }
 
-// Get: GET /v1/members/{member_id}.
+// Get calls Get Member By ID (GET /v1/members/{member_id}).
 func (s *MembersService) Get(ctx context.Context, memberID string) (*Response[Member], error) {
 	return call[Member](ctx, s.client, "GET", replacePath("/v1/members/{member_id}", "member_id", memberID), nil, nil, true, false, []int{200})
 }
 
-// Update: PATCH /v1/members/{member_id}.
+// Update calls Update Member By ID (PATCH /v1/members/{member_id}).
 func (s *MembersService) Update(ctx context.Context, memberID string, body UpdateMemberByIDRequest) (*Response[struct{}], error) {
 	return call[struct{}](ctx, s.client, "PATCH", replacePath("/v1/members/{member_id}", "member_id", memberID), nil, body, true, false, []int{204})
 }
 
-// CustomFieldValues: GET /v1/members/{member_id}/custom-field-values.
+// CustomFieldValues calls List Custom Field Values By Member ID (GET /v1/members/{member_id}/custom-field-values).
 func (s *MembersService) CustomFieldValues(ctx context.Context, memberID string) (*Response[ListCustomFieldValuesByMemberIDResponse], error) {
 	return call[ListCustomFieldValuesByMemberIDResponse](ctx, s.client, "GET", replacePath("/v1/members/{member_id}/custom-field-values", "member_id", memberID), nil, nil, true, false, []int{200})
 }
 
-// TaxID: GET /v1/members/{member_id}/tax-id.
+// TaxID calls Get Tax ID By Member ID (GET /v1/members/{member_id}/tax-id).
 func (s *MembersService) TaxID(ctx context.Context, memberID string) (*Response[MemberTaxID], error) {
 	return call[MemberTaxID](ctx, s.client, "GET", replacePath("/v1/members/{member_id}/tax-id", "member_id", memberID), nil, nil, true, false, []int{200})
 }
 
-// Revoke: POST /v1/oauth/revoke.
+// Revoke calls Revoke OAuth Token (POST /v1/oauth/revoke).
 func (s *OAuthService) Revoke(ctx context.Context, body RevokeOAuthTokenRequest) (*Response[struct{}], error) {
 	encoded, err := formValues(body)
 	if err != nil {
@@ -196,9 +203,10 @@ func (s *OAuthService) Revoke(ctx context.Context, body RevokeOAuthTokenRequest)
 	return call[struct{}](ctx, s.client, "POST", "/v1/oauth/revoke", nil, encoded, false, false, []int{200})
 }
 
+// PayrollsService provides the public Payrolls operations.
 type PayrollsService struct{ client *Client }
 
-// List: GET /v1/payrolls.
+// List calls List Payrolls (GET /v1/payrolls).
 func (s *PayrollsService) List(ctx context.Context, params *ListPayrollsParams) (*Response[ListPayrollsResponse], error) {
 	query, err := queryValues(params)
 	if err != nil {
@@ -227,6 +235,10 @@ func (s *PayrollsService) All(ctx context.Context, params *ListPayrollsParams) i
 				return
 			}
 			for _, item := range page.Data.Items {
+				if err := ctx.Err(); err != nil {
+					yield(zero, err)
+					return
+				}
 				if !yield(item, nil) {
 					return
 				}
@@ -245,7 +257,7 @@ func (s *PayrollsService) All(ctx context.Context, params *ListPayrollsParams) i
 	}
 }
 
-// Fees: GET /v1/payrolls/{payroll_id}/fees.
+// Fees calls List Fees By Payroll ID (GET /v1/payrolls/{payroll_id}/fees).
 func (s *PayrollsService) Fees(ctx context.Context, payrollID string, params *ListFeesByPayrollIDParams) (*Response[ListFeesByPayrollIDResponse], error) {
 	query, err := queryValues(params)
 	if err != nil {
@@ -274,6 +286,10 @@ func (s *PayrollsService) IterFees(ctx context.Context, payrollID string, params
 				return
 			}
 			for _, item := range page.Data.Items {
+				if err := ctx.Err(); err != nil {
+					yield(zero, err)
+					return
+				}
 				if !yield(item, nil) {
 					return
 				}
@@ -292,7 +308,7 @@ func (s *PayrollsService) IterFees(ctx context.Context, payrollID string, params
 	}
 }
 
-// Paystubs: GET /v1/payrolls/{payroll_id}/paystubs.
+// Paystubs calls List Paystubs By Payroll ID (GET /v1/payrolls/{payroll_id}/paystubs).
 func (s *PayrollsService) Paystubs(ctx context.Context, payrollID string, params *ListPaystubsByPayrollIDParams) (*Response[ListPaystubsByPayrollIDResponse], error) {
 	query, err := queryValues(params)
 	if err != nil {
@@ -321,6 +337,10 @@ func (s *PayrollsService) IterPaystubs(ctx context.Context, payrollID string, pa
 				return
 			}
 			for _, item := range page.Data.Items {
+				if err := ctx.Err(); err != nil {
+					yield(zero, err)
+					return
+				}
 				if !yield(item, nil) {
 					return
 				}
@@ -339,16 +359,18 @@ func (s *PayrollsService) IterPaystubs(ctx context.Context, payrollID string, pa
 	}
 }
 
+// PaystubsService provides the public Paystubs operations.
 type PaystubsService struct{ client *Client }
 
-// Get: GET /v1/paystubs/{paystub_id}.
+// Get calls Get Paystub By ID (GET /v1/paystubs/{paystub_id}).
 func (s *PaystubsService) Get(ctx context.Context, paystubID string) (*Response[Paystub], error) {
 	return call[Paystub](ctx, s.client, "GET", replacePath("/v1/paystubs/{paystub_id}", "paystub_id", paystubID), nil, nil, true, false, []int{200})
 }
 
+// SubscriptionsService provides the public Subscriptions operations.
 type SubscriptionsService struct{ client *Client }
 
-// List: GET /v1/subscriptions.
+// List calls List Subscriptions (GET /v1/subscriptions).
 func (s *SubscriptionsService) List(ctx context.Context, params *ListSubscriptionsParams) (*Response[ListSubscriptionsResponse], error) {
 	query, err := queryValues(params)
 	if err != nil {
@@ -357,19 +379,20 @@ func (s *SubscriptionsService) List(ctx context.Context, params *ListSubscriptio
 	return call[ListSubscriptionsResponse](ctx, s.client, "GET", "/v1/subscriptions", query, nil, true, false, []int{200})
 }
 
+// TimeOffService provides the public TimeOff operations.
 type TimeOffService struct{ client *Client }
 
-// CreateBalancesReport: POST /v1/time-off/balances.
+// CreateBalancesReport calls Create Time Off Balances Report (POST /v1/time-off/balances).
 func (s *TimeOffService) CreateBalancesReport(ctx context.Context, body CreateTimeOffBalancesReportRequestBody) (*Response[CreateTimeOffBalancesReportResponse], error) {
 	return call[CreateTimeOffBalancesReportResponse](ctx, s.client, "POST", "/v1/time-off/balances", nil, body, true, false, []int{200})
 }
 
-// BalancesReport: GET /v1/time-off/balances/{report_id}.
+// BalancesReport calls Get Time Off Balances Report (GET /v1/time-off/balances/{report_id}).
 func (s *TimeOffService) BalancesReport(ctx context.Context, reportID string) (*Response[GetTimeOffBalancesReportResponse], error) {
 	return call[GetTimeOffBalancesReportResponse](ctx, s.client, "GET", replacePath("/v1/time-off/balances/{report_id}", "report_id", reportID), nil, nil, true, false, []int{200})
 }
 
-// Policies: GET /v1/time-off/policies.
+// Policies calls List Time Off Policies (GET /v1/time-off/policies).
 func (s *TimeOffService) Policies(ctx context.Context, params *ListTimeOffPoliciesParams) (*Response[ListTimeOffPoliciesResponse], error) {
 	query, err := queryValues(params)
 	if err != nil {
@@ -398,6 +421,10 @@ func (s *TimeOffService) IterPolicies(ctx context.Context, params *ListTimeOffPo
 				return
 			}
 			for _, item := range page.Data.Items {
+				if err := ctx.Err(); err != nil {
+					yield(zero, err)
+					return
+				}
 				if !yield(item, nil) {
 					return
 				}
@@ -416,7 +443,7 @@ func (s *TimeOffService) IterPolicies(ctx context.Context, params *ListTimeOffPo
 	}
 }
 
-// Requests: GET /v1/time-off/requests.
+// Requests calls List Time Off Requests (GET /v1/time-off/requests).
 func (s *TimeOffService) Requests(ctx context.Context, params *ListTimeOffRequestsParams) (*Response[ListTimeOffRequestsResponse], error) {
 	query, err := queryValues(params)
 	if err != nil {
@@ -445,6 +472,10 @@ func (s *TimeOffService) IterRequests(ctx context.Context, params *ListTimeOffRe
 				return
 			}
 			for _, item := range page.Data.Items {
+				if err := ctx.Err(); err != nil {
+					yield(zero, err)
+					return
+				}
 				if !yield(item, nil) {
 					return
 				}
@@ -463,12 +494,12 @@ func (s *TimeOffService) IterRequests(ctx context.Context, params *ListTimeOffRe
 	}
 }
 
-// Approve: POST /v1/time-off/requests/{request_id}/approve.
-func (s *TimeOffService) Approve(ctx context.Context, requestID string, body *ApproveTimeOffRequestByIDRequest) (*Response[struct{}], error) {
-	return call[struct{}](ctx, s.client, "POST", replacePath("/v1/time-off/requests/{request_id}/approve", "request_id", requestID), nil, body, true, false, []int{204})
+// Approve calls Approve Time Off Request By ID (POST /v1/time-off/requests/{request_id}/approve).
+func (s *TimeOffService) Approve(ctx context.Context, requestID string, body *ApproveTimeOffRequestByIDRequest) (*Response[TimeOffRequest], error) {
+	return call[TimeOffRequest](ctx, s.client, "POST", replacePath("/v1/time-off/requests/{request_id}/approve", "request_id", requestID), nil, body, true, false, []int{200})
 }
 
-// Decline: POST /v1/time-off/requests/{request_id}/decline.
-func (s *TimeOffService) Decline(ctx context.Context, requestID string, body *DeclineTimeOffRequestByIDRequest) (*Response[struct{}], error) {
-	return call[struct{}](ctx, s.client, "POST", replacePath("/v1/time-off/requests/{request_id}/decline", "request_id", requestID), nil, body, true, false, []int{204})
+// Decline calls Decline Time Off Request By ID (POST /v1/time-off/requests/{request_id}/decline).
+func (s *TimeOffService) Decline(ctx context.Context, requestID string, body *DeclineTimeOffRequestByIDRequest) (*Response[TimeOffRequest], error) {
+	return call[TimeOffRequest](ctx, s.client, "POST", replacePath("/v1/time-off/requests/{request_id}/decline", "request_id", requestID), nil, body, true, false, []int{200})
 }
