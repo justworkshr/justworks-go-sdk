@@ -43,7 +43,9 @@ version matching `client.go`. It reuses the full CI workflow; its packaging job:
 3. Unpacks that actual zip and runs its tests and an external consumer.
 4. Produces CycloneDX SBOMs for macOS/Linux/Windows on amd64/arm64, plus the
    separate build/tools module, including standard library and detected license
-   evidence. Review that evidence; automated license detection is not approval.
+   evidence. Root components are bound to the candidate version/source commit; the
+   toolchain LICENSE is included separately. Review license evidence and unknowns;
+   automated detection is not approval.
 5. Writes source/API identity, toolchain version and SHA256 hashes in a manifest
    and checksums, then uploads the candidate for 30 days.
 

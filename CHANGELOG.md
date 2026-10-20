@@ -21,6 +21,8 @@ SDK versions are independent of the public API revision.
 
 - Managed first-use state/S256 consent, platform storage and serialized rotating
   refresh; GET-only API keys and partner-owned token integrations remain supported.
+- Finishes the browser callback response before shutdown, fixing an intermittent
+  first-consent connection reset.
 - Keeps manual consent available after automatic browser-launch failure when
   instructions are enabled; canceled openers preserve the context error.
 - Persists managed token seeds before use and permits explicit reset/reconnection

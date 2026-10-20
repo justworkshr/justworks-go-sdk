@@ -91,6 +91,11 @@ func prepare(version, commit, source, dir string) error {
 		if entry.IsDir() || entry.Name() == "manifest.json" || entry.Name() == "SHA256SUMS" {
 			return fmt.Errorf("artifact directory must contain only new release files")
 		}
+		if strings.HasPrefix(entry.Name(), "sbom-") && strings.HasSuffix(entry.Name(), ".cdx.json") {
+			if err := bindSBOM(filepath.Join(dir, entry.Name()), version, commit); err != nil {
+				return err
+			}
+		}
 		f, err := os.Open(filepath.Join(dir, entry.Name()))
 		if err != nil {
 			return err
@@ -125,6 +130,63 @@ func prepare(version, commit, source, dir string) error {
 		fmt.Fprintf(&sums, "%s  %s\n", a.SHA256, a.Name)
 	}
 	return os.WriteFile(filepath.Join(dir, "SHA256SUMS"), []byte(sums.String()), 0644)
+}
+
+// The source export has no .git directory. Bind the scanner's unversioned root
+// component and its dependency references to this proposed release and exact
+// source commit before computing artifact hashes. Third-party evidence is intact.
+func bindSBOM(path, version, commit string) error {
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		return err
+	}
+	var bom map[string]any
+	if err := json.Unmarshal(raw, &bom); err != nil {
+		return err
+	}
+	metadata, _ := bom["metadata"].(map[string]any)
+	component, _ := metadata["component"].(map[string]any)
+	if component == nil || (component["name"] != "github.com/justworks-petri/justworks-go-sdk" && component["name"] != "github.com/justworks-petri/justworks-go-sdk/tools") {
+		return fmt.Errorf("SBOM has an unexpected root module")
+	}
+	oldRef, _ := component["bom-ref"].(string)
+	purl, _ := component["purl"].(string)
+	if oldRef == "" || purl == "" {
+		return fmt.Errorf("SBOM root needs a package URL and reference")
+	}
+	withVersion := func(value string) string {
+		base, query, hasQuery := strings.Cut(value, "?")
+		value = base + "@" + version
+		if hasQuery {
+			value += "?" + query
+		}
+		return value
+	}
+	newRef := withVersion(oldRef)
+	component["version"], component["bom-ref"], component["purl"] = version, newRef, withVersion(purl)
+	references, _ := component["externalReferences"].([]any)
+	component["externalReferences"] = append(references, map[string]any{"type": "vcs", "url": "https://github.com/justworks-petri/justworks-go-sdk/tree/" + commit})
+	dependencies, _ := bom["dependencies"].([]any)
+	for _, dependency := range dependencies {
+		d, ok := dependency.(map[string]any)
+		if !ok {
+			return fmt.Errorf("invalid SBOM dependency")
+		}
+		if d["ref"] == oldRef {
+			d["ref"] = newRef
+		}
+		refs, _ := d["dependsOn"].([]any)
+		for i, ref := range refs {
+			if ref == oldRef {
+				refs[i] = newRef
+			}
+		}
+	}
+	raw, err = json.MarshalIndent(bom, "", "  ")
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(path, append(raw, '\n'), 0644)
 }
 
 func constant(path, name string) (string, error) {

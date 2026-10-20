@@ -71,3 +71,33 @@ func TestManifestBindsExactSourceAndArtifact(t *testing.T) {
 		t.Fatal("accepted altered contract")
 	}
 }
+
+func TestSBOMReleaseBindingPreservesDependencyEvidence(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "sbom.cdx.json")
+	raw := `{"metadata":{"component":{"name":"github.com/justworks-petri/justworks-go-sdk","bom-ref":"pkg:golang/sdk?type=module","purl":"pkg:golang/sdk?goos=linux&type=module"}},"components":[{"name":"dependency","version":"v2","evidence":{"licenses":[{"license":{"id":"MIT"}}]}}],"dependencies":[{"ref":"pkg:golang/sdk?type=module","dependsOn":["dep"]},{"ref":"dep","dependsOn":["pkg:golang/sdk?type=module"]}]}`
+	if err := os.WriteFile(path, []byte(raw), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := bindSBOM(path, "v1.0.0-rc.1", strings.Repeat("a", 40)); err != nil {
+		t.Fatal(err)
+	}
+	got, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var bom map[string]any
+	if err := json.Unmarshal(got, &bom); err != nil {
+		t.Fatal(err)
+	}
+	component := bom["metadata"].(map[string]any)["component"].(map[string]any)
+	if component["version"] != "v1.0.0-rc.1" || component["purl"] != "pkg:golang/sdk@v1.0.0-rc.1?goos=linux&type=module" {
+		t.Fatal("SBOM root version absent")
+	}
+	dependencies := bom["dependencies"].([]any)
+	if dependencies[0].(map[string]any)["ref"] != component["bom-ref"] || dependencies[1].(map[string]any)["dependsOn"].([]any)[0] != component["bom-ref"] {
+		t.Fatal("broken SBOM references")
+	}
+	if !strings.Contains(string(got), `"MIT"`) || !strings.Contains(string(got), `"version": "v2"`) {
+		t.Fatal("third-party evidence changed")
+	}
+}

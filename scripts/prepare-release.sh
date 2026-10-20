@@ -29,6 +29,7 @@ for task_target in linux/amd64 linux/arm64 darwin/amd64 darwin/arm64 windows/amd
   GOOS="$task_os" GOARCH="$task_arch" "$task_temp/bin/cyclonedx-gomod" mod -licenses -std -type library -json -output "$task_output/sbom-$task_os-$task_arch.cdx.json" "$task_module"
 done
 "$task_temp/bin/cyclonedx-gomod" mod -licenses -std -test -type application -json -output "$task_output/sbom-tools.cdx.json" "$task_temp/source/tools"
+cp "$(go env GOROOT)/LICENSE" "$task_output/GO-LICENSE"
 cp "$task_temp/source/LICENSE" "$task_temp/source/NOTICE" "$task_temp/source/CHANGELOG.md" "$task_output/"
 go -C tools run ./cmd/releaseinfo -version "$task_tag" -commit "$task_commit" -source "$task_temp/source" -dir "$task_output"
 printf 'Prepared %s from %s in %s\n' "$task_tag" "$task_commit" "$task_output"
