@@ -21,6 +21,9 @@ SDK versions are independent of the public API revision.
 
 - Managed first-use state/S256 consent, platform storage and serialized rotating
   refresh; GET-only API keys and partner-owned token integrations remain supported.
+- Scopes are optional: omit the OAuth `scope` parameter by default to use the
+  authorization server's registered-app permissions. Explicit subsets remain
+  supported and checked; existing grants retain their permissions until reconnect.
 - Finishes the browser callback response before shutdown, fixing an intermittent
   first-consent connection reset.
 - Keeps manual consent available after automatic browser-launch failure when
@@ -30,6 +33,8 @@ SDK versions are independent of the public API revision.
 - Handles cancellation within a fetched page, bounds retry arithmetic safely,
   rejects invalid scopes/options/limits, and redacts detailed transport formatting.
 - Adds an explicit native credential-store acceptance probe using synthetic data.
+- Requires patched Go 1.26.10+ / 1.27.3+ for GO-2026-6809; CI pins those
+  patched toolchains instead of selecting a cached vulnerable release.
 
 ### Developer experience and delivery
 

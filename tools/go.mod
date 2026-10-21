@@ -1,6 +1,6 @@
 module github.com/justworks-petri/justworks-go-sdk/tools
 
-go 1.26.9
+go 1.26.10
 
 require (
 	github.com/getkin/kin-openapi v0.151.0

@@ -5,8 +5,9 @@ changes during launch; an external contribution policy awaits Legal review.
 Use synthetic fixtures in tests and examples. Never include app credentials,
 callback URLs, employee data or generated reports in commits or issue reports.
 
-Use Go 1.26.9 or a newer supported patch. The runtime SDK and nested `tools`
-generator/release module have separate dependency locks. From the repository root:
+Use Go 1.26.10+ or a supported patched release (Go 1.27.3+ for Go 1.27).
+The runtime SDK and nested `tools` generator/release module have separate
+dependency locks. From the repository root:
 
 ```sh
 gofmt -w <changed-go-files>

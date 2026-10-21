@@ -7,7 +7,7 @@ inside the SDK. Partner services can supply their own tokens and persistence.
 **v1 release candidate (`1.0.0-rc.1`), currently private.** Apache-2.0 for owned code and examples. Public
 source, module tags and distribution await the review tracked in SOL-22. API-key
 behavior is fixture-tested; live company-key support is not yet established.
-Requires patched **Go 1.26.9+**; CI tests Go 1.26/1.27 on Linux and Go 1.27 on macOS/Windows.
+Requires patched **Go 1.26.10+** (Go 1.27 requires **1.27.3+**); CI tests Go 1.26/1.27 on Linux and Go 1.27 on macOS/Windows.
 
 [Usage and errors](docs/usage.md) · [Authentication](docs/authentication.md) · [Contributing](CONTRIBUTING.md) · [Releases](docs/releasing.md)
 
@@ -33,7 +33,6 @@ not discover dotenv files or import the Python demo's configuration.
 export JUSTWORKS_ENVIRONMENT=staging
 export JUSTWORKS_CLIENT_ID='<your registered app ID>'
 export JUSTWORKS_CLIENT_SECRET='<your app secret>'
-export JUSTWORKS_SCOPES='time_off:read'
 export JUSTWORKS_CONNECTION_ID='my-staging-company'
 export JUSTWORKS_REDIRECT_URI='http://127.0.0.1:8765/callback'
 
@@ -46,6 +45,12 @@ connection and refresh expired credentials. No `Login` call is required in the
 application. The example writes next calendar month's PTO requests to CSV on
 stdout; authorization instructions go to stderr. Reports contain employee data;
 choose their destination deliberately.
+
+Configure `time_off:read` on the app in the portal. Scopes are optional in the SDK:
+by default it omits `scope` from consent so the authorization server can use the
+app's configured permissions. Set `JUSTWORKS_SCOPES='time_off:read'` only to request
+an explicit subset. Existing connections retain their granted permissions;
+reconnect with `jw login` after changing the permissions you need.
 
 The consuming app is in [`examples/pto-report`](examples/pto-report/main.go).
 The package itself is at the repository root:

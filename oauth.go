@@ -238,7 +238,10 @@ func (c *Client) authorization(redirect string) (*PendingAuthorization, error) {
 		return nil, err
 	}
 	challenge := sha256.Sum256([]byte(verifier))
-	q := url.Values{"response_type": {"code"}, "client_id": {c.config.ClientID}, "redirect_uri": {redirect}, "scope": {strings.Join(c.config.Scopes, " ")}, "state": {state}, "code_challenge": {base64.RawURLEncoding.EncodeToString(challenge[:])}, "code_challenge_method": {"S256"}}
+	q := url.Values{"response_type": {"code"}, "client_id": {c.config.ClientID}, "redirect_uri": {redirect}, "state": {state}, "code_challenge": {base64.RawURLEncoding.EncodeToString(challenge[:])}, "code_challenge_method": {"S256"}}
+	if len(c.config.Scopes) > 0 {
+		q.Set("scope", strings.Join(c.config.Scopes, " "))
+	}
 	return &PendingAuthorization{c.config.AuthorizeURL + "?" + q.Encode(), state, verifier, redirect, c.config.binding(), time.Now().Add(3 * time.Minute)}, nil
 }
 func (c *Client) exchangeCallback(ctx context.Context, p *PendingAuthorization, callback string) (Token, error) {

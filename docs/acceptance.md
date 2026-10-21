@@ -23,9 +23,12 @@ errors must surface with no plaintext fallback.
 
 ## Admin journey
 
-1. Configure staging app ID/secret, exact registered loopback redirect, a unique
-   connection ID and `company.basic:read time_off:read`. Use the default OS store.
-   Keep app configuration separate from tokens.
+1. Configure `company.basic:read time_off:read` on the staging app in the portal.
+   Set app ID/secret, exact registered loopback redirect and a unique connection
+   ID; leave SDK scopes unset. Verify that consent with no `scope` parameter uses
+   the registered-app permissions. Use the default OS store and keep app
+   configuration separate from tokens. Live default-scope behavior still needs
+   server acceptance; fixture tests cannot establish it.
 2. Run `go run ./cmd/jw doctor`. It sends no credentials and compares metadata
    and the exact public contract hash. Staging can lead/lag production: resolve
    meaningful contract differences before acceptance; this is not an auth test.
@@ -44,6 +47,10 @@ errors must surface with no plaintext fallback.
    refresh may begin one new interactive authorization.
 7. Set `JUSTWORKS_INTERACTIVE=false`. A missing/revoked/uncertain grant must return
    an actionable error and must not open a browser. A valid connection should work.
+
+Separately establish a new connection with `JUSTWORKS_SCOPES='time_off:read'` and
+verify an explicit subset on consent and the PTO report. This grant need not
+permit `Company.Get`; verify the intended synthetic company in consent.
 
 Provision enough synthetic records to exercise more than one page. Compare page
 calls and iteration with the same filters, including next-month PTO dates. Verify

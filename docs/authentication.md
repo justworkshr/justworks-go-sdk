@@ -8,7 +8,8 @@ consent; verify the intended company during integration acceptance.
 
 ## Managed scripts
 
-1. Configure the app, requested scopes and registered loopback redirect.
+1. Configure the app credentials and registered loopback redirect. Scopes are
+   optional; omit them to use the authorization server's registered-app defaults.
 2. A resource call loads a valid cached grant, or opens browser consent when
    interactive. State and S256 PKCE protect the callback/code exchange.
 3. The SDK stores tokens before using them. Near expiry, it takes a refresh lock,
@@ -16,6 +17,17 @@ consent; verify the intended company during integration acceptance.
 4. An interrupted/failed rotation leaves the connection pending. The old refresh
    token cannot be replayed; interactive clients reauthorize on a later call,
    while headless clients require operator intervention.
+
+With no `Config.Scopes` or `JUSTWORKS_SCOPES`, the SDK omits the authorization
+request's `scope` parameter entirely. The authorization server must apply the
+app's configured permissions, subject to company/admin consent. The SDK does not
+discover permissions or request a wildcard. An explicit list requests a subset;
+the SDK checks that the returned grant covers it, and the server enforces what
+the app is allowed to request. API-key permissions are always set on the key.
+
+Existing cached grants retain their permissions, even when SDK scopes are
+omitted. Refresh preserves the grant without requesting broader scopes. After
+changing app permissions, use `Login`/`jw login` to establish fresh consent.
 
 Built-in stores coordinate refreshes and logins across processes on one host;
 `MemoryTokenStore` coordinates only callers sharing the same instance. Distributed
@@ -86,7 +98,7 @@ string for the intended company. Provider errors and logging belong to the calle
 | `JUSTWORKS_API_KEY` | Exclusive GET-only credential |
 | `JUSTWORKS_ACCESS_TOKEN`, `JUSTWORKS_REFRESH_TOKEN` | Explicit token or optional managed seed |
 | `JUSTWORKS_EXPIRES_AT` | RFC3339 timestamp for explicit token/seed |
-| `JUSTWORKS_SCOPES` | Space-separated; defaults `company.basic:read member.basic:read` |
+| `JUSTWORKS_SCOPES` | Optional space-separated subset; unset/empty omits `scope` for server-defined app defaults |
 | `JUSTWORKS_CONNECTION_ID` | `default`; use a distinct name per company |
 | `JUSTWORKS_REDIRECT_URI` | `http://127.0.0.1:8765/callback` |
 | `JUSTWORKS_INTERACTIVE` | `true`; set **false** for CI/services/headless hosts |

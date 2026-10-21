@@ -17,9 +17,12 @@ type Config struct {
 	Environment, BaseURL, AuthorizeURL, TokenURL, RedirectURI string
 	ClientID, ClientSecret, APIKey, AccessToken, RefreshToken string
 	ExpiresAt                                                 time.Time
-	Scopes                                                    []string
-	ConnectionID, TokenFile                                   string
-	Headless                                                  bool
+
+	// Scopes optionally requests a subset of the app's permissions. Nil or empty
+	// omits the OAuth scope parameter, leaving defaults to the authorization server.
+	Scopes                  []string
+	ConnectionID, TokenFile string
+	Headless                bool
 }
 
 func (Config) String() string     { return "justworks.Config{credentials:redacted}" }
@@ -54,11 +57,7 @@ func normalizeConfig(c Config) (Config, error) {
 	if c.ConnectionID == "" {
 		c.ConnectionID = "default"
 	}
-	if c.Scopes == nil {
-		c.Scopes = []string{"company.basic:read", "member.basic:read"}
-	} else {
-		c.Scopes = append([]string{}, c.Scopes...)
-	}
+	c.Scopes = append([]string(nil), c.Scopes...)
 	for _, scope := range c.Scopes {
 		// RFC 6749 scope-token; reject accidental combined scopes or whitespace.
 		if scope == "" {
