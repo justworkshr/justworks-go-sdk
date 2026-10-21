@@ -6,9 +6,10 @@
 //
 // # Authentication
 //
-// For a company admin script, configure an OAuth app ID, secret and scopes. The
-// first authenticated resource call handles browser consent with state and S256
-// PKCE, a registered loopback callback, platform credential storage and serialized
+// For a company admin script, configure an OAuth app ID and secret. Scopes are
+// optional: omit them to use authorization-server defaults for the registered
+// app, or supply a subset. The first resource call handles consent with state,
+// S256 PKCE, a registered loopback callback, platform storage and serialized
 // rotating refresh. Application code does not need to call Login. Headless mode
 // forbids browser consent; establish a managed connection interactively first or
 // inject an application-owned TokenProvider. A company API key is exclusive of

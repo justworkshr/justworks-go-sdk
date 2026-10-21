@@ -22,14 +22,7 @@ func main() {
 func run() error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
-	cfg, e := justworks.ConfigFromEnv()
-	if e != nil {
-		return e
-	}
-	if _, set := os.LookupEnv("JUSTWORKS_SCOPES"); !set {
-		cfg.Scopes = []string{"time_off:read"}
-	}
-	client, e := justworks.New(cfg)
+	client, e := justworks.FromEnv()
 	if e != nil {
 		return e
 	}
