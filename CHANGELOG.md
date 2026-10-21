@@ -33,6 +33,8 @@ SDK versions are independent of the public API revision.
 - Handles cancellation within a fetched page, bounds retry arithmetic safely,
   rejects invalid scopes/options/limits, and redacts detailed transport formatting.
 - Adds an explicit native credential-store acceptance probe using synthetic data.
+- Requires patched Go 1.26.10+ / 1.27.3+ for GO-2026-6809; CI pins those
+  patched toolchains instead of selecting a cached vulnerable release.
 
 ### Developer experience and delivery
 
