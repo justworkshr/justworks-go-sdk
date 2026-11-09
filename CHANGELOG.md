@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- Add explicit source-observed webhook verification, independently signed fixtures,
+  separate typed receiving models and a durable receiver example. Public signing
+  contract approval and deployed compatibility remain pending.
+- Add typed rate-limit metadata, shared cancelable coordination/hooks and correct
+  server-minimum retry handling, including overflow fail-closed behavior.
+- Preserve complete OAuth responses and avoid constructing managed stores in
+  stateless helper/provider/static-token/API-key paths.
+- Preserve arbitrary OAuth settings JSON numbers without float conversion.
+- Expand contract manifests and validate generator/dependency inventory drift.
+
 ## Unreleased — 1.0.0-rc.1
 
 First v1 release candidate; private until release acceptance and publication review.

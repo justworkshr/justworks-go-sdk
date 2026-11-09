@@ -11,8 +11,8 @@ import (
 	"net/http"
 	"net/url"
 	"reflect"
-	"strconv"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -25,6 +25,7 @@ type Response[T any] struct {
 	StatusCode int
 	Header     http.Header
 	RequestID  string
+	RateLimit  RateLimitMetadata
 }
 
 // TokenProvider supplies a bare bearer token for one company. Implementations
@@ -49,6 +50,10 @@ type Client struct {
 	config           Config
 	http             *http.Client
 	store            TokenStore
+	storeOnce        sync.Once
+	coordinator      RequestCoordinator
+	budgetScope      string
+	observe          func(RequestEvent)
 	provider         TokenProvider
 	browser          func(context.Context, string) error
 	announce         func(string)
@@ -85,13 +90,6 @@ func New(config Config, options ...Option) (*Client, error) {
 	}
 	if c.provider != nil && c.store != nil {
 		return nil, &ConfigurationError{"Token provider owns storage; do not supply a token store"}
-	}
-	if c.store == nil {
-		if cfg.TokenFile != "" {
-			c.store = NewFileTokenStore(cfg.TokenFile)
-		} else {
-			c.store = &KeyringTokenStore{}
-		}
 	}
 	clone := *c.http
 	clone.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
@@ -219,7 +217,7 @@ func call[T any](ctx context.Context, c *Client, method, path string, query url.
 	if !found {
 		return nil, &ResponseError{"Successful HTTP status is not in the pinned contract"}
 	}
-	out := &Response[T]{StatusCode: status, Header: header, RequestID: header.Get("X-Request-ID")}
+	out := &Response[T]{StatusCode: status, Header: header, RequestID: header.Get("X-Request-ID"), RateLimit: ParseRateLimit(header, time.Now())}
 	if binary {
 		*any(&out.Data).(*[]byte) = data
 		return out, nil
@@ -328,6 +326,17 @@ func (c *Client) send(ctx context.Context, method, path string, query url.Values
 				req.Header.Set("Authorization", "Bearer "+credential)
 			}
 		}
+		var release func(ResponseObservation)
+		if c.coordinator != nil {
+			release, e = c.coordinator.Acquire(ctx, c.budgetScope)
+			if e != nil {
+				return nil, 0, nil, e
+			}
+			if release == nil {
+				return nil, 0, nil, &ConfigurationError{"Coordinator must return a release function"}
+			}
+		}
+		exchangeStart := time.Now()
 		resp, requestErr := c.http.Do(req)
 		var payload []byte
 		var headers http.Header
@@ -337,22 +346,28 @@ func (c *Client) send(ctx context.Context, method, path string, query url.Values
 			headers = resp.Header.Clone()
 			payload, e = io.ReadAll(io.LimitReader(resp.Body, c.maxResponseBytes+1))
 			resp.Body.Close()
-			if int64(len(payload)) > c.maxResponseBytes {
-				return nil, status, headers, &ResponseError{"Response exceeds configured size limit"}
-			}
 			if e != nil {
 				requestErr = e
 			}
 		}
+		metadata := ParseRateLimit(headers, time.Now())
+		observation := ResponseObservation{StatusCode: status, RateLimit: metadata}
+		if release != nil {
+			release(observation)
+		}
+		if c.observe != nil {
+			c.observe(RequestEvent{Method: method, Operation: operationName(method, path), StatusCode: status, Duration: time.Since(exchangeStart), Attempt: attempt, RequestID: headers.Get("X-Request-ID"), RateLimit: metadata})
+		}
+		if int64(len(payload)) > c.maxResponseBytes {
+			return nil, status, headers, &ResponseError{"Response exceeds configured size limit"}
+		}
 		eligible := requestErr != nil || status == 408 || status == 429 || status == 500 || status == 502 || status == 503 || status == 504
 		delay := retryDelay(c.retry, attempt)
-		if resp != nil {
-			if after, ok := retryAfter(headers.Get("Retry-After")); ok {
-				delay = max(delay, after)
-			}
+		if metadata.RetryAfter != nil {
+			delay = max(delay, *metadata.RetryAfter)
 		}
 		remaining := c.retry.RetryBudget - time.Since(start)
-		if method != "GET" || !eligible || attempt >= c.retry.MaxRetries || delay > c.retry.MaxDelay || remaining <= 0 || delay >= remaining {
+		if method != "GET" || !eligible || attempt >= c.retry.MaxRetries || remaining <= 0 || delay >= remaining {
 			if requestErr != nil {
 				if ctx.Err() != nil {
 					return nil, 0, nil, ctx.Err()
@@ -360,14 +375,25 @@ func (c *Client) send(ctx context.Context, method, path string, query url.Values
 				return nil, 0, nil, &TransportError{requestErr}
 			}
 			if status < 200 || status >= 300 {
-				return nil, status, headers, apiError(status, headers, payload)
+				api := apiError(status, headers, payload)
+				if status == http.StatusTooManyRequests || (method == "GET" && metadata.RetryAfter != nil && (remaining <= 0 || delay >= remaining)) {
+					return nil, status, headers, &RateLimitError{APIError: api}
+				}
+				return nil, status, headers, api
 			}
 			return payload, status, headers, nil
+		}
+		if deadline, ok := ctx.Deadline(); ok && metadata.RetryAfter != nil && delay >= time.Until(deadline) {
+			api := apiError(status, headers, payload)
+			return nil, status, headers, &RateLimitError{APIError: api, cause: context.DeadlineExceeded}
 		}
 		timer := time.NewTimer(delay)
 		select {
 		case <-ctx.Done():
 			timer.Stop()
+			if status == 429 || metadata.RetryAfter != nil {
+				return nil, status, headers, &RateLimitError{APIError: apiError(status, headers, payload), cause: ctx.Err()}
+			}
 			return nil, 0, nil, ctx.Err()
 		case <-timer.C:
 		}
@@ -397,24 +423,19 @@ func apiError(status int, header http.Header, data []byte) *APIError {
 	if body.Reason == nil && body.Description != "" {
 		body.Reason = body.Description
 	}
-	return &APIError{status, header.Get("X-Request-ID"), header.Clone(), body.Error, body.Reason, header.Get("Retry-After")}
+	return &APIError{StatusCode: status, RequestID: header.Get("X-Request-ID"), Header: header.Clone(), Code: body.Error, Reason: body.Reason, RetryAfter: header.Get("Retry-After"), RateLimit: ParseRateLimit(header, time.Now())}
 }
-func retryAfter(s string) (time.Duration, bool) {
-	if s == "" {
-		return 0, false
-	}
-	seconds, err := strconv.ParseInt(s, 10, 64)
-	if err == nil && seconds >= 0 {
-		if seconds > 86400*365 {
-			return time.Duration(1<<63 - 1), true
+func (c *Client) managedStore() TokenStore {
+	c.storeOnce.Do(func() {
+		if c.store == nil {
+			if c.config.TokenFile != "" {
+				c.store = NewFileTokenStore(c.config.TokenFile)
+			} else {
+				c.store = &KeyringTokenStore{}
+			}
 		}
-		return time.Duration(seconds) * time.Second, true
-	}
-	t, err := http.ParseTime(s)
-	if err != nil {
-		return 0, false
-	}
-	return max(0, time.Until(t)), true
+	})
+	return c.store
 }
 func replacePath(path, key, value string) string {
 	return strings.ReplaceAll(path, "{"+key+"}", url.PathEscape(value))

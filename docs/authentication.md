@@ -76,7 +76,12 @@ user/company; atomically consume it once before `ExchangeCallback`. The helper
 checks expiry, app/environment binding, callback target, state and optional
 issuer. It does not implement your session backend or a distributed replay cache.
 
-Persist the complete returned grant before exposing it to resource calls. Refresh
+Persist the complete returned `Token` before exposing it to resource calls.
+`Token.Response` retains the exact OAuth JSON fields, including unknown/null
+extensions and original expiry fields; typed accessors include normalized expiry.
+JSON serialization preserves both. Explicit helpers never construct a managed
+store or write files/locks, even with `TokenFile` configured.
+See the [two-account SQL example](../examples/partner/database.go). Refresh
 and revoke are single exchanges; the partner must serialize refresh, persist a
 pending marker and replacements, and handle uncertain outcomes without replay.
 The managed `TokenStore` contract is available if the service chooses to use it.

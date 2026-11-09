@@ -45,6 +45,7 @@ type APIError struct {
 	Code       string
 	Reason     any
 	RetryAfter string
+	RateLimit  RateLimitMetadata
 }
 
 func (e *APIError) Error() string {
@@ -60,7 +61,7 @@ func (e *APIError) GoString() string { return e.Error() }
 
 // RetryPolicy bounds eligible GET retries by count, backoff ceiling and elapsed
 // retry budget. RetryBudget does not replace a request context deadline or HTTP
-// timeout. Retry-After beyond the ceiling or remaining budget prevents a retry.
+// timeout. MaxDelay caps generated backoff, never a valid server minimum wait.
 type RetryPolicy struct {
 	MaxRetries                          int
 	InitialDelay, MaxDelay, RetryBudget time.Duration

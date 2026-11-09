@@ -46,7 +46,8 @@ version matching `client.go`. It reuses the full CI workflow; its packaging job:
    evidence. Root components are bound to the candidate version/source commit; the
    toolchain LICENSE is included separately. Review license evidence and unknowns;
    automated detection is not approval.
-5. Writes source/API identity, toolchain version and SHA256 hashes in a manifest
+5. Writes source/API/OAuth/webhook/rate-contract identity, signed fixture/schema
+   hashes and approval status, toolchain version and SHA256 hashes in a manifest
    and checksums, then uploads the candidate for 30 days.
 
 PR/main CI also prepares these artifacts for every tested source revision. The
@@ -103,3 +104,14 @@ Never rewrite a published tag. Fix defects with a new immutable version; use a
 later go.mod `retract` directive when needed. Retractions do not recall source
 copies. Credential exposure also requires rotation/revocation, containment and an
 advisory through the approved incident process.
+
+## v0.3 conformance gates
+
+Receiving uses the explicitly opted-in source-observed hex/comma contract only;
+API owners must reconcile conflicting public prose and approve public fixtures.
+Rate budget scope and deployed auth/default scopes/webhook behavior remain live
+acceptance gaps. Candidate manifests bind `contracts/contracts.json`, receiving
+schema/vector hashes and shared rate-vector digest; no source evidence implies
+approval. Run tests against all shared vectors and receiver failure cases. Refresh
+the compiled license inventory whenever tools/runtime dependencies change; CI
+checks it deterministically. Record any unexecuted platform/hosted/live checks.

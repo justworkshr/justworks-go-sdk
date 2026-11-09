@@ -1,0 +1,149 @@
+{
+  "fixture_version": 1,
+  "contract_id": "jw-rate-headers-v1-source-observed",
+  "now_unix": 1794225600,
+  "cases": [
+    {
+      "name": "absent",
+      "headers": {},
+      "expected": {}
+    },
+    {
+      "name": "zero-not-unknown",
+      "headers": {
+        "X-RateLimit-Limit": "0",
+        "X-RateLimit-Remaining": "0",
+        "X-RateLimit-Reset": "1794225600",
+        "Retry-After": "0"
+      },
+      "expected": {
+        "limit": 0,
+        "remaining": 0,
+        "reset": 1794225600,
+        "retry_after_seconds": 0
+      }
+    },
+    {
+      "name": "ordinary",
+      "headers": {
+        "X-RateLimit-Limit": "25",
+        "X-RateLimit-Remaining": "4",
+        "X-RateLimit-Reset": "1794225615",
+        "Retry-After": "15"
+      },
+      "expected": {
+        "limit": 25,
+        "remaining": 4,
+        "reset": 1794225615,
+        "retry_after_seconds": 15
+      }
+    },
+    {
+      "name": "mixed-case",
+      "headers": {
+        "x-ratelimit-limit": "25",
+        "X-rATeLimit-Remaining": "4",
+        "retry-after": "15"
+      },
+      "expected": {
+        "limit": 25,
+        "remaining": 4,
+        "retry_after_seconds": 15
+      }
+    },
+    {
+      "name": "malformed",
+      "headers": {
+        "X-RateLimit-Limit": "unknown",
+        "X-RateLimit-Remaining": "-1",
+        "X-RateLimit-Reset": "NaN",
+        "Retry-After": "banana"
+      },
+      "expected": {}
+    },
+    {
+      "name": "fractional",
+      "headers": {
+        "X-RateLimit-Limit": "1.5",
+        "X-RateLimit-Remaining": "2e3",
+        "Retry-After": "1.5"
+      },
+      "expected": {}
+    },
+    {
+      "name": "oversized-delay",
+      "headers": {
+        "Retry-After": "9223372036854775808"
+      },
+      "expected": {
+        "retry_after_unserviceable": true
+      }
+    },
+    {
+      "name": "extreme-delay",
+      "headers": {
+        "Retry-After": "99999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999"
+      },
+      "expected": {
+        "retry_after_unserviceable": true
+      }
+    },
+    {
+      "name": "imf-fixdate",
+      "headers": {
+        "Retry-After": "Mon, 09 Nov 2026 12:00:15 GMT"
+      },
+      "expected": {
+        "retry_after_seconds": 15
+      }
+    },
+    {
+      "name": "rfc850-http-date",
+      "headers": {
+        "Retry-After": "Monday, 09-Nov-26 12:00:15 GMT"
+      },
+      "expected": {
+        "retry_after_seconds": 15
+      }
+    },
+    {
+      "name": "asctime-http-date",
+      "headers": {
+        "Retry-After": "Mon Nov  9 12:00:15 2026"
+      },
+      "expected": {
+        "retry_after_seconds": 15
+      }
+    },
+    {
+      "name": "stale-retry-date",
+      "headers": {
+        "Retry-After": "Mon, 09 Nov 2026 11:59:00 GMT"
+      },
+      "expected": {
+        "retry_after_seconds": 0
+      }
+    },
+    {
+      "name": "impossible-date",
+      "headers": {
+        "Retry-After": "Tue, 31 Feb 2026 12:00:15 GMT"
+      },
+      "expected": {}
+    },
+    {
+      "name": "invalid-time",
+      "headers": {
+        "Retry-After": "Mon, 09 Nov 2026 25:00:00 GMT"
+      },
+      "expected": {}
+    }
+  ],
+  "notes": [
+    "Unknown absent optional fields are omitted from expected.",
+    "Unserviceable numeric delay must prevent replay, never become fallback jitter.",
+    "Valid HTTP-date includes IMF-fixdate and obsolete RFC850/asctime forms accepted by HTTP recipients.",
+    "Reset stale policy may retain stale raw/typed time or mark unknown; never grant fresh quota from it.",
+    "No quota/scope is established by synthetic numbers."
+  ]
+}
