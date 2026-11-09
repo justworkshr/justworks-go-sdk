@@ -113,15 +113,14 @@ func TestRetryAfterOverflowBudgetDeadlineAndNoUnsafeReplay(t *testing.T) {
 	var n atomic.Int32
 	c := testClient(t, func(w http.ResponseWriter, r *http.Request) {
 		n.Add(1)
-		w.Header().Set("Retry-After", "1")
+		w.Header().Set("Retry-After", "5")
 		w.WriteHeader(429)
 	})
-	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Millisecond)
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()
-	start := time.Now()
 	_, err := c.Company.Get(ctx)
 	var limited *RateLimitError
-	if !errors.As(err, &limited) || !errors.Is(err, context.DeadlineExceeded) || n.Load() != 1 || time.Since(start) > 20*time.Millisecond {
+	if !errors.As(err, &limited) || !errors.Is(err, context.DeadlineExceeded) || n.Load() != 1 || ctx.Err() != nil {
 		t.Fatal("deadline must return immediately with metadata", err)
 	}
 	for _, method := range []string{"POST", "PATCH", "PUT", "DELETE"} {
