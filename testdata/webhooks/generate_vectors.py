@@ -42,5 +42,5 @@ vector('termination-scheduled',body(envelope('member.employment_state.terminatio
 vector('termination-canceled',body(envelope('member.employment_state.termination_canceled',{'member_id':'member_synthetic'},'evt_synthetic_cancel')),event_type='member.employment_state.termination_canceled')
 vector('invalid-json-valid-signature',b'{not-json',expect=False,error='decode')
 source={'fixture_version':1,'contract_id':'jw-hmac-sha256-hex-v1-source-observed','approval_status':'pending-api-owner-reconciliation','source_commit':'d0b7e60c4d00ae4b15c0a9308cd3c19435edf826','independent_signer':'openssl dgst -sha256 -mac HMAC -macopt hexkey:<synthetic literal UTF8 bytes> -binary','openssl_version':subprocess.check_output(['openssl','version'],text=True).strip(),'synthetic_only':True,'vectors':vectors}
-(root/'webhook-vectors.json').write_text(json.dumps(source,indent=2,ensure_ascii=False)+'\n')
-print(len(vectors),'vectors',hashlib.sha256((root/'webhook-vectors.json').read_bytes()).hexdigest())
+(root/'vectors.json').write_text(json.dumps(source,indent=2,ensure_ascii=False)+'\n')
+print(len(vectors),'vectors',hashlib.sha256((root/'vectors.json').read_bytes()).hexdigest())
