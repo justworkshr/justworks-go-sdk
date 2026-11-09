@@ -36,7 +36,7 @@ func run() error {
 		return e
 	}
 	var archive bytes.Buffer
-	version := module.Version{Path: "github.com/justworks-petri/justworks-go-sdk", Version: *versionFlag}
+	version := module.Version{Path: "github.com/justworkshr/justworks-go-sdk", Version: *versionFlag}
 	if e = modzip.CreateFromDir(&archive, version, source); e != nil {
 		return e
 	}

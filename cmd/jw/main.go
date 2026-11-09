@@ -4,7 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	justworks "github.com/justworks-petri/justworks-go-sdk"
+	justworks "github.com/justworkshr/justworks-go-sdk"
 	"os"
 	"os/signal"
 )

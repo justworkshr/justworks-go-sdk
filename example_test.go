@@ -8,7 +8,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 
-	justworks "github.com/justworks-petri/justworks-go-sdk"
+	justworks "github.com/justworkshr/justworks-go-sdk"
 )
 
 // The synthetic server keeps this executable documentation independent of

@@ -1,4 +1,4 @@
-module github.com/justworks-petri/justworks-go-sdk/tools
+module github.com/justworkshr/justworks-go-sdk/tools
 
 go 1.26.10
 

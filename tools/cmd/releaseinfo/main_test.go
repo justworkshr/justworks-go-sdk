@@ -74,7 +74,7 @@ func TestManifestBindsExactSourceAndArtifact(t *testing.T) {
 
 func TestSBOMReleaseBindingPreservesDependencyEvidence(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "sbom.cdx.json")
-	raw := `{"metadata":{"component":{"name":"github.com/justworks-petri/justworks-go-sdk","bom-ref":"pkg:golang/sdk?type=module","purl":"pkg:golang/sdk?goos=linux&type=module"}},"components":[{"name":"dependency","version":"v2","evidence":{"licenses":[{"license":{"id":"MIT"}}]}}],"dependencies":[{"ref":"pkg:golang/sdk?type=module","dependsOn":["dep"]},{"ref":"dep","dependsOn":["pkg:golang/sdk?type=module"]}]}`
+	raw := `{"metadata":{"component":{"name":"github.com/justworkshr/justworks-go-sdk","bom-ref":"pkg:golang/sdk?type=module","purl":"pkg:golang/sdk?goos=linux&type=module"}},"components":[{"name":"dependency","version":"v2","evidence":{"licenses":[{"license":{"id":"MIT"}}]}}],"dependencies":[{"ref":"pkg:golang/sdk?type=module","dependsOn":["dep"]},{"ref":"dep","dependsOn":["pkg:golang/sdk?type=module"]}]}`
 	if err := os.WriteFile(path, []byte(raw), 0600); err != nil {
 		t.Fatal(err)
 	}

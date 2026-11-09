@@ -82,7 +82,7 @@ func prepare(version, commit, source, dir string) error {
 	if fmt.Sprintf("%x", sha256.Sum256(raw)) != spec {
 		return fmt.Errorf("source contract hash mismatch")
 	}
-	m := manifest{SchemaVersion: 1, Module: "github.com/justworks-petri/justworks-go-sdk", Version: version, Commit: commit, GoVersion: runtime.Version(), APIVersion: api, SpecSHA256: spec}
+	m := manifest{SchemaVersion: 1, Module: "github.com/justworkshr/justworks-go-sdk", Version: version, Commit: commit, GoVersion: runtime.Version(), APIVersion: api, SpecSHA256: spec}
 	entries, err := os.ReadDir(dir)
 	if err != nil {
 		return err
@@ -146,7 +146,7 @@ func bindSBOM(path, version, commit string) error {
 	}
 	metadata, _ := bom["metadata"].(map[string]any)
 	component, _ := metadata["component"].(map[string]any)
-	if component == nil || (component["name"] != "github.com/justworks-petri/justworks-go-sdk" && component["name"] != "github.com/justworks-petri/justworks-go-sdk/tools") {
+	if component == nil || (component["name"] != "github.com/justworkshr/justworks-go-sdk" && component["name"] != "github.com/justworkshr/justworks-go-sdk/tools") {
 		return fmt.Errorf("SBOM has an unexpected root module")
 	}
 	oldRef, _ := component["bom-ref"].(string)
@@ -165,7 +165,7 @@ func bindSBOM(path, version, commit string) error {
 	newRef := withVersion(oldRef)
 	component["version"], component["bom-ref"], component["purl"] = version, newRef, withVersion(purl)
 	references, _ := component["externalReferences"].([]any)
-	component["externalReferences"] = append(references, map[string]any{"type": "vcs", "url": "https://github.com/justworks-petri/justworks-go-sdk/tree/" + commit})
+	component["externalReferences"] = append(references, map[string]any{"type": "vcs", "url": "https://github.com/justworkshr/justworks-go-sdk/tree/" + commit})
 	dependencies, _ := bom["dependencies"].([]any)
 	for _, dependency := range dependencies {
 		d, ok := dependency.(map[string]any)

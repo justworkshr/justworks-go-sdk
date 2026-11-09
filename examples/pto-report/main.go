@@ -10,7 +10,7 @@ import (
 	"strconv"
 	"time"
 
-	justworks "github.com/justworks-petri/justworks-go-sdk"
+	justworks "github.com/justworkshr/justworks-go-sdk"
 )
 
 func main() {
