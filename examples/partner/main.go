@@ -3,7 +3,7 @@ package partner
 
 import (
 	"context"
-	justworks "github.com/justworks-petri/justworks-go-sdk"
+	justworks "github.com/justworkshr/justworks-go-sdk"
 )
 
 // The partner supplies one company's token and owns expiry/persistence/refresh

@@ -3,7 +3,7 @@ package main
 import (
 	"context"
 	"fmt"
-	justworks "github.com/justworks-petri/justworks-go-sdk"
+	justworks "github.com/justworkshr/justworks-go-sdk"
 	"os"
 	"time"
 )

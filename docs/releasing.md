@@ -1,6 +1,6 @@
 # Release a Go module
 
-The root module is `github.com/justworks-petri/justworks-go-sdk`, package
+The root module is `github.com/justworkshr/justworks-go-sdk`, package
 `justworks`. Go distributes source from immutable Git commits/tags. There is no
 separate registry upload. Go proxies and checksum services can retain fetched
 versions indefinitely. The v1 import path has no suffix; a breaking v2 requires
@@ -9,11 +9,11 @@ versions indefinitely. The v1 import path has no suffix; a breaking v2 requires
 ## Current candidate
 
 `v1.0.0-rc.1` prepares the first stable Go API against Public API **1.39.1**. The
-repository remains private, with no published tag. Apache-2.0 covers owned SDK
+repository is internal to Justworks, with no published tag. Apache-2.0 covers owned SDK
 code/examples; public distribution still needs the named approvals in SOL-22.
 Company API keys are fixture-tested until backend availability is confirmed.
 
-While private, set `GOPRIVATE=github.com/justworks-petri/*` and authenticated Git
+While internal, set `GOPRIVATE=github.com/justworkshr/*` and authenticated Git
 before fetching. Pin a full reviewed commit with `go get <module>@<commit>`;
 Go resolves it to a pseudo-version. Do not query public proxies or pkg.go.dev for
 the private path.

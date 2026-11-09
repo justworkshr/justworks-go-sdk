@@ -19,7 +19,7 @@ mkdir "$task_output" "$task_temp/source" "$task_temp/bin" "$task_temp/unpacked"
 git archive "$task_commit" | tar -x -C "$task_temp/source"
 go -C tools run ./cmd/checkzip -version "$task_tag" -output "$task_output/module.zip" "$task_temp/source"
 unzip -q "$task_output/module.zip" -d "$task_temp/unpacked"
-task_module="$task_temp/unpacked/github.com/justworks-petri/justworks-go-sdk@$task_tag"
+task_module="$task_temp/unpacked/github.com/justworkshr/justworks-go-sdk@$task_tag"
 (cd "$task_module" && go test ./... && bash ./scripts/check-consumer.sh)
 # Build the audit tool for the host before selecting target platforms.
 GOBIN="$task_temp/bin" go install github.com/CycloneDX/cyclonedx-gomod/cmd/cyclonedx-gomod@v1.12.0

@@ -4,7 +4,7 @@ A typed Go client for all 28 operations in Justworks Public API **1.39.1**.
 Admin scripts get first-use browser consent, token storage and rotating refresh
 inside the SDK. Partner services can supply their own tokens and persistence.
 
-**v1 release candidate (`1.0.0-rc.1`), currently private.** Apache-2.0 for owned code and examples. Public
+**v1 release candidate (`1.0.0-rc.1`), currently internal to Justworks.** Apache-2.0 for owned code and examples. Public
 source, module tags and distribution await the review tracked in SOL-22. API-key
 behavior is fixture-tested; live company-key support is not yet established.
 Requires patched **Go 1.26.10+** (Go 1.27 requires **1.27.3+**); CI tests Go 1.26/1.27 on Linux and Go 1.27 on macOS/Windows.
@@ -13,19 +13,22 @@ Requires patched **Go 1.26.10+** (Go 1.27 requires **1.27.3+**); CI tests Go 1.2
 
 ## Install in your app
 
-While the repository is private, configure GitHub Git access and `GOPRIVATE` first:
+While the repository is internal, configure GitHub Git access and `GOPRIVATE` first:
 
 ```sh
-export GOPRIVATE=github.com/justworks-petri/\*
-go get github.com/justworks-petri/justworks-go-sdk@<reviewed-commit>
+export GOPRIVATE=github.com/justworkshr/\*
+go get github.com/justworkshr/justworks-go-sdk@<reviewed-commit>
 ```
 
 Replace the placeholder with a full reviewed commit SHA. The v1 candidate has no
 published tag yet. Once an approved tag ships, pin it in `go.mod` as usual.
+Go modules are distributed from source in Git; there is no separate package
+upload. After public release, installation will not require GitHub access or
+`GOPRIVATE`.
 
 ## Run the PTO example
 
-Clone this private repository using your GitHub account, then set credentials in
+Clone this repository using your GitHub account, then set credentials in
 your shell or secret manager. The Go SDK reads environment variables; it does
 not discover dotenv files or import the Python demo's configuration.
 
@@ -56,7 +59,7 @@ The consuming app is in [`examples/pto-report`](examples/pto-report/main.go).
 The package itself is at the repository root:
 
 ```go
-import justworks "github.com/justworks-petri/justworks-go-sdk"
+import justworks "github.com/justworkshr/justworks-go-sdk"
 
 client, err := justworks.FromEnv()
 if err != nil { return err }
@@ -155,7 +158,7 @@ environment behavior apply. It sends a versioned User-Agent and no telemetry.
 
 ## Consume, develop and release
 
-While private, configure `GOPRIVATE=github.com/justworks-petri/*` and GitHub Git
+While internal, configure `GOPRIVATE=github.com/justworkshr/*` and GitHub Git
 credentials **before** fetching. Pin an immutable reviewed commit, which Go
 resolves to a pseudo-version. See [distribution and release](docs/releasing.md).
 Do not request this private module through public proxies or pkg.go.dev.
