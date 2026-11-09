@@ -3,9 +3,9 @@ module github.com/justworkshr/justworks-go-sdk/tools
 go 1.26.10
 
 require (
-	github.com/getkin/kin-openapi v0.151.0
-	github.com/oapi-codegen/oapi-codegen/v2 v2.8.0
-	go.yaml.in/yaml/v3 v3.0.5
+	github.com/getkin/kin-openapi v0.152.0
+	github.com/oapi-codegen/oapi-codegen/v2 v2.8.2
+	go.yaml.in/yaml/v3 v3.0.6
 	golang.org/x/mod v0.42.0
 )
 
