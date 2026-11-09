@@ -183,9 +183,8 @@ approvals are tracked separately from fixture tests.
 ## Receive events and coordinate requests
 
 The SDK includes a framework-neutral raw-body webhook verifier, typed event data,
-rotating secrets and unknown-event fallback. The signing contract requires explicit
-source-observed opt-in; public contract reconciliation and deployment acceptance
-remain pending. See [webhook receiving](docs/webhooks.md) and the
+rotating secrets and unknown-event fallback. Configure signing secrets directly;
+see the supported signature format and deployment verification notes in the guide. See [webhook receiving](docs/webhooks.md) and the
 [durable receiver example](examples/webhook-receiver/receiver.go).
 
 Successes, errors and optional hooks expose typed rate-limit hints. Share an

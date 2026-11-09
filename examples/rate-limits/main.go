@@ -13,7 +13,7 @@ func Clients(providerA, providerB justworks.TokenProvider, observe func(justwork
 	if err != nil {
 		return nil, nil, err
 	}
-	// Until the platform confirms budget scope, share across the app's accounts.
+	// Configure one shared server budget key using the API's documented scope.
 	options := []justworks.Option{justworks.WithRequestCoordinator("your-app-shared-budget", coordinator), justworks.WithRequestHook(observe)}
 	a, err := justworks.New(justworks.Config{Headless: true}, append(options, justworks.WithTokenProvider(providerA))...)
 	if err != nil {

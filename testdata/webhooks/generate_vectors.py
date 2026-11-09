@@ -31,9 +31,9 @@ vector('timestamp-boundary-future',b,now=1794225300,event_type='department.updat
 vector('timestamp-malformed',b,sig=sign(b,new),timestamp='not-a-timestamp',expect=False,error='timestamp')
 vector('timestamp-overflow',b,sig=sign(b,new),timestamp='9'*200,expect=False,error='timestamp')
 vector('signature-malformed',b,sig='not-hex',expect=False,error='signature')
-vector('uppercase-not-contract',b,sig=sign(b,new).upper(),expect=False,error='signature')
+vector('uppercase-signature-rejected',b,sig=sign(b,new).upper(),expect=False,error='signature')
 vector('empty-list-element',b,sig=sign(b,new)+',',expect=False,error='signature')
-vector('alternate-base64-not-contract',b,sig=base64.b64encode(bytes.fromhex(sign(b,new))).decode(),expect=False,error='signature')
+vector('unsupported-base64-signature',b,sig=base64.b64encode(bytes.fromhex(sign(b,new))).decode(),expect=False,error='signature')
 unknown=body(envelope('future.synthetic.event',{'future':[None,0,False,{'unicode':'雪'}]},'evt_synthetic_unknown'))
 vector('unknown-event',unknown,event_type='future.synthetic.event')
 profile={'member':{'member_id':'member_synthetic','name':{'full_preferred_name':'Demo Person','given_name':'Demo','family_name':'Person'},'emails':[],'phones':[],'addresses':[],'department':None,'job_title':'Example role','employment_start_date':'2026-01-01','created_at':'2026-01-01T00:00:00Z','updated_at':'2026-11-09T11:59:00Z','future_member':None},'partner_settings':{'future_setting':None}}
@@ -41,6 +41,6 @@ vector('member-null-department',body(envelope('member.profile.updated',profile,'
 vector('termination-scheduled',body(envelope('member.employment_state.termination_scheduled',{'member_id':'member_synthetic','effective_from':'2026-12-01'},'evt_synthetic_schedule')),event_type='member.employment_state.termination_scheduled')
 vector('termination-canceled',body(envelope('member.employment_state.termination_canceled',{'member_id':'member_synthetic'},'evt_synthetic_cancel')),event_type='member.employment_state.termination_canceled')
 vector('invalid-json-valid-signature',b'{not-json',expect=False,error='decode')
-source={'fixture_version':1,'contract_id':'jw-hmac-sha256-hex-v1-source-observed','approval_status':'pending-api-owner-reconciliation','source_commit':'d0b7e60c4d00ae4b15c0a9308cd3c19435edf826','independent_signer':'openssl dgst -sha256 -mac HMAC -macopt hexkey:<synthetic literal UTF8 bytes> -binary','openssl_version':subprocess.check_output(['openssl','version'],text=True).strip(),'synthetic_only':True,'vectors':vectors}
+source={'fixture_version':1,'source_commit':'d0b7e60c4d00ae4b15c0a9308cd3c19435edf826','independent_signer':'openssl dgst -sha256 -mac HMAC -macopt hexkey:<synthetic literal UTF8 bytes> -binary','openssl_version':subprocess.check_output(['openssl','version'],text=True).strip(),'synthetic_only':True,'vectors':vectors}
 (root/'vectors.json').write_text(json.dumps(source,indent=2,ensure_ascii=False)+'\n')
 print(len(vectors),'vectors',hashlib.sha256((root/'vectors.json').read_bytes()).hexdigest())

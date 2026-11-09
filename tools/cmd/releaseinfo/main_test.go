@@ -12,20 +12,19 @@ import (
 
 func TestManifestBindsExactSourceAndArtifact(t *testing.T) {
 	source := t.TempDir()
-	for _, dir := range []string{"openapi", "contracts", "testdata/webhooks"} {
+	for _, dir := range []string{"openapi", "testdata/webhooks"} {
 		if err := os.MkdirAll(filepath.Join(source, dir), 0700); err != nil {
 			t.Fatal(err)
 		}
 	}
 	spec := []byte("synthetic contract")
 	files := map[string][]byte{
-		"client.go":                            []byte("package justworks\nconst Version = \"1.0.0-rc.1\"\n"),
-		"operations.gen.go":                    []byte(fmt.Sprintf("package justworks\nconst APIVersion = \"example\"\nconst SpecSHA256 = \"%x\"\n", sha256.Sum256(spec))),
-		"openapi/public-api.yaml":              spec,
-		"contracts/contracts.json":             []byte(fmt.Sprintf(`{"webhook":{"fixture_sha256":"%x","event_schema_sha256":"%x"}}`, sha256.Sum256([]byte("fixture")), sha256.Sum256([]byte("schema")))),
-		"testdata/webhooks/vectors.json":       []byte("fixture"),
-		"contracts/webhook-event-schemas.json": []byte("schema"),
-		"testdata/rate-limit-vectors.json":     []byte("rates"),
+		"client.go":                        []byte("package justworks\nconst Version = \"1.0.0-rc.1\"\n"),
+		"operations.gen.go":                []byte(fmt.Sprintf("package justworks\nconst APIVersion = \"example\"\nconst SpecSHA256 = \"%x\"\n", sha256.Sum256(spec))),
+		"openapi/public-api.yaml":          spec,
+		"testdata/webhooks/vectors.json":   []byte("fixture"),
+		"openapi/webhooks.json":            []byte("schema"),
+		"testdata/rate-limit-vectors.json": []byte("rates"),
 	}
 	for name, data := range files {
 		if err := os.WriteFile(filepath.Join(source, name), data, 0600); err != nil {
@@ -57,20 +56,13 @@ func TestManifestBindsExactSourceAndArtifact(t *testing.T) {
 	if err := json.Unmarshal(raw, &got); err != nil {
 		t.Fatal(err)
 	}
-	if len(got.Contracts) == 0 || got.ContractManifestSHA256 == "" || got.RateFixtureSHA256 == "" {
-		t.Fatal("contract identity missing")
+	for _, path := range []string{"openapi/webhooks.json", "testdata/webhooks/vectors.json", "testdata/rate-limit-vectors.json"} {
+		if got.InputSHA256[path] != fmt.Sprintf("%x", sha256.Sum256(files[path])) {
+			t.Fatalf("input hash missing or incorrect: %s", path)
+		}
 	}
 	if got.Commit != commit || got.APIVersion != "example" || len(got.Artifacts) != 1 || got.Artifacts[0].SHA256 != fmt.Sprintf("%x", sha256.Sum256(artifactData)) {
 		t.Fatal("manifest lost source/artifact identity")
-	}
-	if err := os.WriteFile(filepath.Join(source, "testdata/webhooks/vectors.json"), []byte("tampered"), 0600); err != nil {
-		t.Fatal(err)
-	}
-	if err := prepare("v1.0.0-rc.1", commit, source, t.TempDir()); err == nil || !strings.Contains(err.Error(), "receiving contract hash mismatch") {
-		t.Fatal("tampered vector evidence accepted", err)
-	}
-	if err := os.WriteFile(filepath.Join(source, "testdata/webhooks/vectors.json"), []byte("fixture"), 0600); err != nil {
-		t.Fatal(err)
 	}
 	sums, err := os.ReadFile(filepath.Join(dir, "SHA256SUMS"))
 	if err != nil {

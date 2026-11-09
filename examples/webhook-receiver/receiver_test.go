@@ -67,7 +67,7 @@ func TestVerifiedReceiverDedupQueueFailureAndAccountMapping(t *testing.T) {
 	}
 	f := bundle.Vectors[0]
 	body, _ := base64.StdEncoding.DecodeString(f.Body)
-	verifier, err := justworks.NewWebhookVerifier(justworks.WebhookConfig{Contract: justworks.SourceObservedWebhookContract, Secrets: [][]byte{[]byte(f.Secrets[0])}, Clock: func() time.Time { return time.Unix(f.Now, 0) }})
+	verifier, err := justworks.NewWebhookVerifier(justworks.WebhookConfig{Secrets: [][]byte{[]byte(f.Secrets[0])}, Clock: func() time.Time { return time.Unix(f.Now, 0) }})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -135,7 +135,7 @@ func TestUnknownUnmappedEventDurablyQuarantined(t *testing.T) {
 			continue
 		}
 		body, _ := base64.StdEncoding.DecodeString(f.Body)
-		verifier, err := justworks.NewWebhookVerifier(justworks.WebhookConfig{Contract: justworks.SourceObservedWebhookContract, Secrets: [][]byte{[]byte(f.Secrets[0])}, Clock: func() time.Time { return time.Unix(f.Now, 0) }})
+		verifier, err := justworks.NewWebhookVerifier(justworks.WebhookConfig{Secrets: [][]byte{[]byte(f.Secrets[0])}, Clock: func() time.Time { return time.Unix(f.Now, 0) }})
 		if err != nil {
 			t.Fatal(err)
 		}

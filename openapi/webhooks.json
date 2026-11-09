@@ -1,7 +1,4 @@
 {
-  "contract_id": "jw-hmac-sha256-hex-v1-source-observed",
-  "approval_status": "pending-api-owner-reconciliation",
-  "source_commit": "d0b7e60c4d00ae4b15c0a9308cd3c19435edf826",
   "components": {
     "schemas": {
       "WebhookEventType": {

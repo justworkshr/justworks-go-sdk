@@ -21,8 +21,7 @@ func TestIndependentWebhookVectors(t *testing.T) {
 		t.Fatal(err)
 	}
 	var bundle struct {
-		Contract string `json:"contract_id"`
-		Vectors  []struct {
+		Vectors []struct {
 			Name, Timestamp, Signature string
 			Body                       string `json:"body_base64"`
 			Secrets                    []string
@@ -42,7 +41,7 @@ func TestIndependentWebhookVectors(t *testing.T) {
 			for i, s := range fixture.Secrets {
 				secrets[i] = []byte(s)
 			}
-			v, err := NewWebhookVerifier(WebhookConfig{Contract: bundle.Contract, Secrets: secrets, Clock: func() time.Time { return time.Unix(fixture.Now, 0) }, Tolerance: time.Duration(fixture.Tolerance) * time.Second})
+			v, err := NewWebhookVerifier(WebhookConfig{Secrets: secrets, Clock: func() time.Time { return time.Unix(fixture.Now, 0) }, Tolerance: time.Duration(fixture.Tolerance) * time.Second})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -93,7 +92,7 @@ func signedWebhook(t *testing.T, body []byte) (*WebhookVerifier, http.Header) {
 	t.Helper()
 	secret := []byte("synthetic-test-signing-secret")
 	now := time.Unix(1794225600, 0)
-	v, err := NewWebhookVerifier(WebhookConfig{Contract: SourceObservedWebhookContract, Secrets: [][]byte{secret}, Clock: func() time.Time { return now }})
+	v, err := NewWebhookVerifier(WebhookConfig{Secrets: [][]byte{secret}, Clock: func() time.Time { return now }})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -106,7 +105,7 @@ func signedWebhook(t *testing.T, body []byte) (*WebhookVerifier, http.Header) {
 	return v, h
 }
 func TestWebhookBoundsHeadersConfigAndNoParseBeforeSignature(t *testing.T) {
-	for _, config := range []WebhookConfig{{Secrets: [][]byte{[]byte("test")}}, {Contract: SourceObservedWebhookContract}, {Contract: SourceObservedWebhookContract, Secrets: [][]byte{{}}}, {Contract: SourceObservedWebhookContract, Secrets: [][]byte{[]byte("test")}, Tolerance: -time.Second}} {
+	for _, config := range []WebhookConfig{{}, {Secrets: [][]byte{{}}}, {Secrets: [][]byte{[]byte("test")}, Tolerance: -time.Second}} {
 		if _, err := NewWebhookVerifier(config); err == nil {
 			t.Fatal("unsafe webhook configuration accepted")
 		}

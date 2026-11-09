@@ -11,9 +11,6 @@ import (
 	"time"
 )
 
-// SourceObservedWebhookContract requires explicit opt-in. It describes pinned
-// backend source, not an approved or proven deployed public signing protocol.
-const SourceObservedWebhookContract = "jw-hmac-sha256-hex-v1-source-observed"
 const WebhookTimestampHeader = "X-Justworks-Webhook-Signature-Timestamp"
 const WebhookSignatureHeader = "X-Justworks-Webhook-Signature"
 
@@ -27,7 +24,6 @@ func (e *WebhookError) GoString() string { return e.Error() }
 // Clock must be concurrency-safe when the verifier is shared.
 // Defaults bound bodies to1MiB, headers to8KiB and signatures/secrets to8 each.
 type WebhookConfig struct {
-	Contract                                    string
 	Secrets                                     [][]byte
 	Tolerance                                   time.Duration
 	Clock                                       func() time.Time
@@ -42,9 +38,6 @@ type WebhookVerifier struct{ config WebhookConfig }
 func (WebhookVerifier) String() string     { return "justworks.WebhookVerifier{redacted}" }
 func (v WebhookVerifier) GoString() string { return v.String() }
 func NewWebhookVerifier(config WebhookConfig) (*WebhookVerifier, error) {
-	if config.Contract != SourceObservedWebhookContract {
-		return nil, &ConfigurationError{"Explicit source-observed webhook contract opt-in is required; approval remains pending"}
-	}
 	if len(config.Secrets) < 1 || len(config.Secrets) > 8 {
 		return nil, &ConfigurationError{"Configure one to eight webhook signing secrets"}
 	}

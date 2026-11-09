@@ -93,10 +93,10 @@ func main() {
 	}
 	output = generatorHeader(output)
 	write(filepath.Join(root, "models.gen.go"), []byte(output))
-	// Receiving models are a separate, event-only snapshot. Prefix every schema to
+	// Receiving models use an event-only generator input. Prefix every schema to
 	// avoid borrowing REST nullability or exposing hidden administration routes.
 	var eventSnapshot map[string]any
-	must(json.Unmarshal(read(filepath.Join(root, "contracts/webhook-event-schemas.json")), &eventSnapshot))
+	must(json.Unmarshal(read(filepath.Join(root, "openapi/webhooks.json")), &eventSnapshot))
 	eventSchemas := eventSnapshot["components"].(map[string]any)["schemas"].(map[string]any)
 	var prefixRefs func(any)
 	prefixRefs = func(node any) {
@@ -124,7 +124,7 @@ func main() {
 		prefixRefs(schema)
 		prefixed["Event"+name] = schema
 	}
-	eventDoc := map[string]any{"openapi": "3.0.3", "info": map[string]any{"title": "Source-observed webhook receiving events", "version": "source-observed-v1"}, "paths": map[string]any{}, "components": map[string]any{"schemas": prefixed}}
+	eventDoc := map[string]any{"openapi": "3.0.3", "info": map[string]any{"title": "Webhook receiving events", "version": "1"}, "paths": map[string]any{}, "components": map[string]any{"schemas": prefixed}}
 	visit(eventDoc)
 	eventRaw, e := json.Marshal(eventDoc)
 	must(e)

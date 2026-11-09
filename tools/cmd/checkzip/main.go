@@ -72,7 +72,7 @@ func run() error {
 			}
 		}
 	}
-	for _, required := range []string{"LICENSE", "NOTICE", "go.mod", "go.sum", "client.go", "oauth.go", "models.gen.go", "resources.gen.go", "openapi/public-api.yaml", "examples/pto-report/main.go", "webhooks.go", "webhook_models.gen.go", "rate_limits.go", "contracts/contracts.json", "contracts/webhook-event-schemas.json", "testdata/webhooks/vectors.json", "testdata/rate-limit-vectors.json", "examples/webhook-receiver/receiver.go", "examples/rate-limits/main.go"} {
+	for _, required := range []string{"LICENSE", "NOTICE", "go.mod", "go.sum", "client.go", "oauth.go", "models.gen.go", "resources.gen.go", "openapi/public-api.yaml", "examples/pto-report/main.go", "webhooks.go", "webhook_models.gen.go", "rate_limits.go", "openapi/webhooks.json", "testdata/webhooks/vectors.json", "testdata/rate-limit-vectors.json", "examples/webhook-receiver/receiver.go", "examples/rate-limits/main.go"} {
 		if !seen[required] {
 			return fmt.Errorf("module omitted %s", required)
 		}

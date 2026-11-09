@@ -1,7 +1,5 @@
 {
   "fixture_version": 1,
-  "contract_id": "jw-hmac-sha256-hex-v1-source-observed",
-  "approval_status": "pending-api-owner-reconciliation",
   "source_commit": "d0b7e60c4d00ae4b15c0a9308cd3c19435edf826",
   "independent_signer": "openssl dgst -sha256 -mac HMAC -macopt hexkey:<synthetic literal UTF8 bytes> -binary",
   "openssl_version": "OpenSSL 4.0.3 29 Sep 2026 (Library: OpenSSL 4.0.3 29 Sep 2026)",
@@ -205,7 +203,7 @@
       "expected_event_type": null
     },
     {
-      "name": "uppercase-not-contract",
+      "name": "uppercase-signature-rejected",
       "body_base64": "ewogICJpZCI6ICJldnRfc3ludGhldGljXzAwMSIsCiAgImV2ZW50X3R5cGUiOiAiZGVwYXJ0bWVudC51cGRhdGVkIiwKICAiZXZlbnRfY3JlYXRlZF9hdCI6ICIyMDI2LTExLTA5VDExOjU5OjAwWiIsCiAgImV2ZW50X2RlbGl2ZXJlZF9hdCI6ICIyMDI2LTExLTA5VDEyOjAwOjAwWiIsCiAgImRhdGEiOiB7CiAgICAiaWQiOiAiZGVwdF9zeW50aGV0aWMiLAogICAgIm5hbWUiOiAiRmljdGlvbmFsIGNhZsOpIOmbqiIsCiAgICAiY3JlYXRlZF9hdCI6ICIyMDI2LTExLTAxVDAwOjAwOjAwWiIsCiAgICAidXBkYXRlZF9hdCI6ICIyMDI2LTExLTA5VDExOjU5OjAwWiIsCiAgICAiZGVsZXRlZF9hdCI6IG51bGwsCiAgICAiZnV0dXJlX2RhdGEiOiBudWxsCiAgfSwKICAiZnV0dXJlX2VudmVsb3BlIjogewogICAgIm51bGxhYmxlIjogbnVsbAogIH0KfQo=",
       "timestamp": "1794225600",
       "signature": "96A661F33B6B9A9E48DE0A93C2D38C377F9FC7CCCCAEB2EDEB745CCBD582A02E",
@@ -233,7 +231,7 @@
       "expected_event_type": null
     },
     {
-      "name": "alternate-base64-not-contract",
+      "name": "unsupported-base64-signature",
       "body_base64": "ewogICJpZCI6ICJldnRfc3ludGhldGljXzAwMSIsCiAgImV2ZW50X3R5cGUiOiAiZGVwYXJ0bWVudC51cGRhdGVkIiwKICAiZXZlbnRfY3JlYXRlZF9hdCI6ICIyMDI2LTExLTA5VDExOjU5OjAwWiIsCiAgImV2ZW50X2RlbGl2ZXJlZF9hdCI6ICIyMDI2LTExLTA5VDEyOjAwOjAwWiIsCiAgImRhdGEiOiB7CiAgICAiaWQiOiAiZGVwdF9zeW50aGV0aWMiLAogICAgIm5hbWUiOiAiRmljdGlvbmFsIGNhZsOpIOmbqiIsCiAgICAiY3JlYXRlZF9hdCI6ICIyMDI2LTExLTAxVDAwOjAwOjAwWiIsCiAgICAidXBkYXRlZF9hdCI6ICIyMDI2LTExLTA5VDExOjU5OjAwWiIsCiAgICAiZGVsZXRlZF9hdCI6IG51bGwsCiAgICAiZnV0dXJlX2RhdGEiOiBudWxsCiAgfSwKICAiZnV0dXJlX2VudmVsb3BlIjogewogICAgIm51bGxhYmxlIjogbnVsbAogIH0KfQo=",
       "timestamp": "1794225600",
       "signature": "lqZh8ztrmp5I3gqTwtOMN3+fx8zMrrLt63Rcy9WCoC4=",

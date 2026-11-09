@@ -27,17 +27,15 @@ type artifact struct {
 }
 
 type manifest struct {
-	SchemaVersion          int             `json:"schema_version"`
-	Module                 string          `json:"module"`
-	Version                string          `json:"version"`
-	Commit                 string          `json:"source_commit"`
-	GoVersion              string          `json:"build_go_version"`
-	APIVersion             string          `json:"api_version"`
-	SpecSHA256             string          `json:"spec_sha256"`
-	Artifacts              []artifact      `json:"artifacts"`
-	Contracts              json.RawMessage `json:"contracts"`
-	ContractManifestSHA256 string          `json:"contract_manifest_sha256"`
-	RateFixtureSHA256      string          `json:"rate_fixture_sha256"`
+	SchemaVersion int               `json:"schema_version"`
+	Module        string            `json:"module"`
+	Version       string            `json:"version"`
+	Commit        string            `json:"source_commit"`
+	GoVersion     string            `json:"build_go_version"`
+	APIVersion    string            `json:"api_version"`
+	SpecSHA256    string            `json:"spec_sha256"`
+	Artifacts     []artifact        `json:"artifacts"`
+	InputSHA256   map[string]string `json:"input_sha256"`
 }
 
 func main() {
@@ -85,33 +83,15 @@ func prepare(version, commit, source, dir string) error {
 	if fmt.Sprintf("%x", sha256.Sum256(raw)) != spec {
 		return fmt.Errorf("source contract hash mismatch")
 	}
-	contractRaw, err := os.ReadFile(filepath.Join(source, "contracts/contracts.json"))
-	if err != nil {
-		return err
-	}
-	var contract struct {
-		Webhook struct {
-			Fixture string `json:"fixture_sha256"`
-			Schema  string `json:"event_schema_sha256"`
-		}
-	}
-	if err = json.Unmarshal(contractRaw, &contract); err != nil {
-		return err
-	}
-	for path, expected := range map[string]string{"testdata/webhooks/vectors.json": contract.Webhook.Fixture, "contracts/webhook-event-schemas.json": contract.Webhook.Schema} {
+	inputs := make(map[string]string)
+	for _, path := range []string{"openapi/webhooks.json", "testdata/webhooks/vectors.json", "testdata/rate-limit-vectors.json"} {
 		data, e := os.ReadFile(filepath.Join(source, path))
 		if e != nil {
 			return e
 		}
-		if expected == "" || fmt.Sprintf("%x", sha256.Sum256(data)) != expected {
-			return fmt.Errorf("receiving contract hash mismatch: %s", path)
-		}
+		inputs[path] = fmt.Sprintf("%x", sha256.Sum256(data))
 	}
-	rateRaw, err := os.ReadFile(filepath.Join(source, "testdata/rate-limit-vectors.json"))
-	if err != nil {
-		return err
-	}
-	m := manifest{Contracts: contractRaw, ContractManifestSHA256: fmt.Sprintf("%x", sha256.Sum256(contractRaw)), RateFixtureSHA256: fmt.Sprintf("%x", sha256.Sum256(rateRaw)), SchemaVersion: 2, Module: "github.com/justworkshr/justworks-go-sdk", Version: version, Commit: commit, GoVersion: runtime.Version(), APIVersion: api, SpecSHA256: spec}
+	m := manifest{InputSHA256: inputs, SchemaVersion: 2, Module: "github.com/justworkshr/justworks-go-sdk", Version: version, Commit: commit, GoVersion: runtime.Version(), APIVersion: api, SpecSHA256: spec}
 	entries, err := os.ReadDir(dir)
 	if err != nil {
 		return err

@@ -34,11 +34,11 @@ confirmed refill hints the coordinator limits concurrency rather than inventing
 a rate; it does not reserve an imaginary count from Remaining or promise strict
 cluster quota enforcement.
 
-Do not hard-code300/minute, a fixed window or an allowance per customer/process.
-Public prose advertises an OAuth-app quota; observed feature-flagged backend code
-keys token buckets by company+app or partner+app. Deployment/infrastructure scope
-is unconfirmed. Use a confirmed server budget key, conservatively shared across
-the app's accounts until clarified. The optional synchronous `WithRequestHook`
-provides method, pinned operation name (never a raw URL/resource ID), status,
-duration, attempt, request ID and rate hints; it must be fast and concurrency-safe.
-No external telemetry or logging runs by default.
+Quota and budget scope belong to the API's OpenAPI definition. Configure the
+shared budget key from that API guidance and use response hints; the SDK does not
+invent a quota, fixed refill window or allowance per account/process. This update
+does not change the pinned Public API1.39.1 snapshot or assume upcoming spec content.
+
+The optional synchronous `WithRequestHook` provides method, pinned operation name
+(never a raw URL/resource ID), status, duration, attempt, request ID and rate hints;
+it must be fast and concurrency-safe. No external telemetry or logging runs by default.
