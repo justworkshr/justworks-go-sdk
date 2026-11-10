@@ -7,6 +7,7 @@ inside the SDK. Partner services can supply their own tokens and persistence.
 **v1 release candidate (`1.0.0-rc.1`), currently internal to Justworks.** Apache-2.0 for owned code and examples. Public
 source, module tags and distribution await the review tracked in SOL-22. API-key
 behavior is fixture-tested; live company-key support is not yet established.
+Webhook receiving is experimental pending deployed signature-format validation.
 Requires patched **Go 1.26.10+** (Go 1.27 requires **1.27.3+**); CI tests Go 1.26/1.27 on Linux and Go 1.27 on macOS/Windows.
 
 [Usage and errors](docs/usage.md) · [Authentication](docs/authentication.md) · [Contributing](CONTRIBUTING.md) · [Releases](docs/releasing.md) · [Webhooks](docs/webhooks.md) · [Rate limits](docs/rate-limits.md)

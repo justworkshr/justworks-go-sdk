@@ -16,7 +16,10 @@ if errors.As(err, &limited) {
 ```
 
 Default GET retries remain at most two, with jittered500ms–10s backoff and a20s
-retry budget, separate from each30s HTTP timeout. A valid seconds or HTTP-date
+retry budget, separate from each30s HTTP timeout. Retry queue acquisition counts
+toward this budget; an initial queue wait follows the caller context, and an
+already-started exchange retains the caller context and HTTP timeout. Budget
+exhaustion preserves the previous API response or transport cause. A valid seconds or HTTP-date
 `Retry-After` is a minimum and can exceed the jitter cap. The SDK waits cancelably
 only if the delay fits the remaining retry budget and caller deadline; otherwise
 it returns a rate-limit error retaining API metadata. Oversized decimal delays

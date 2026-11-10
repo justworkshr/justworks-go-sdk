@@ -336,3 +336,162 @@ func TestServiceUnavailableRetryAfterBeyondBudgetRetainsRateError(t *testing.T) 
 		t.Fatal("unserviceable server minimum lost", err)
 	}
 }
+
+// A server reset can pause the shared queue longer than the retry budget even
+// when no Retry-After delay was supplied.
+func TestRetryBudgetBoundsSharedCoordinatorWait(t *testing.T) {
+	coordinator, err := NewSharedCoordinator(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var sends atomic.Int32
+	c := testClient(t, func(w http.ResponseWriter, r *http.Request) {
+		sends.Add(1)
+		w.Header().Set("X-RateLimit-Remaining", "0")
+		w.Header().Set("X-RateLimit-Reset", strconv.FormatInt(time.Now().Add(time.Minute).Unix(), 10))
+		w.Header().Set("X-Request-ID", "retry-queue-test")
+		w.WriteHeader(http.StatusServiceUnavailable)
+	}, WithRequestCoordinator("test-app", coordinator), WithRetryPolicy(RetryPolicy{MaxRetries: 1, RetryBudget: 200 * time.Millisecond}))
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	_, err = c.Company.Get(ctx)
+	limited := requireError[*RateLimitError](t, err)
+	api := requireError[*APIError](t, err)
+	if sends.Load() != 1 || ctx.Err() != nil || errors.Is(err, context.DeadlineExceeded) {
+		t.Fatalf("retry escaped budget or lost caller context: sends=%d, ctx=%v, err=%v", sends.Load(), ctx.Err(), err)
+	}
+	if limited.APIError != api || api.StatusCode != 503 || api.RequestID != "retry-queue-test" || api.RateLimit.Reset == nil || api.Header.Get("X-RateLimit-Remaining") != "0" {
+		t.Fatal("previous response metadata lost")
+	}
+}
+
+type retryTestCoordinator func(context.Context, string) (func(ResponseObservation), error)
+
+func (f retryTestCoordinator) Acquire(ctx context.Context, scope string) (func(ResponseObservation), error) {
+	return f(ctx, scope)
+}
+
+type retryTestTransport func(*http.Request) (*http.Response, error)
+
+func (f retryTestTransport) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
+
+func TestRetryQueueCancellationAndLatePermits(t *testing.T) {
+	for _, mode := range []string{"budget", "late-permit", "caller-cancel", "transport"} {
+		t.Run(mode, func(t *testing.T) {
+			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			defer cancel()
+			var acquires, releases, sends atomic.Int32
+			coordinator := retryTestCoordinator(func(acquireCtx context.Context, _ string) (func(ResponseObservation), error) {
+				if acquires.Add(1) == 1 {
+					return func(ResponseObservation) { releases.Add(1) }, nil
+				}
+				if mode == "caller-cancel" {
+					cancel()
+				}
+				<-acquireCtx.Done()
+				if mode == "late-permit" {
+					return func(o ResponseObservation) {
+						releases.Add(1)
+						if o.StatusCode != 0 {
+							t.Error("unused permit received response metadata")
+						}
+					}, nil
+				}
+				return nil, acquireCtx.Err()
+			})
+			options := []Option{WithRequestCoordinator("test-app", coordinator), WithRetryPolicy(RetryPolicy{MaxRetries: 1, RetryBudget: 200 * time.Millisecond})}
+			transportFailure := errors.New("synthetic transport failure")
+			if mode == "transport" {
+				options = append(options, WithHTTPClient(&http.Client{Transport: retryTestTransport(func(*http.Request) (*http.Response, error) {
+					sends.Add(1)
+					return nil, transportFailure
+				})}))
+			}
+			c := testClient(t, func(w http.ResponseWriter, r *http.Request) {
+				sends.Add(1)
+				w.Header().Set("X-Request-ID", "previous-response")
+				w.WriteHeader(503)
+			}, options...)
+			_, err := c.Company.Get(ctx)
+			wantReleases := int32(1)
+			if mode == "late-permit" {
+				wantReleases++
+			}
+			if sends.Load() != 1 || acquires.Load() != 2 || releases.Load() != wantReleases {
+				t.Fatalf("unexpected sends/acquires/releases: %d/%d/%d", sends.Load(), acquires.Load(), releases.Load())
+			}
+			if mode == "transport" {
+				requireError[*TransportError](t, err)
+				if !errors.Is(err, transportFailure) {
+					t.Fatal("original transport cause lost")
+				}
+			} else {
+				limited := requireError[*RateLimitError](t, err)
+				if limited.APIError.StatusCode != 503 || limited.APIError.RequestID != "previous-response" {
+					t.Fatal("previous API metadata lost")
+				}
+			}
+			if mode == "caller-cancel" {
+				if !errors.Is(err, context.Canceled) {
+					t.Fatal("caller cancellation lost")
+				}
+			} else if ctx.Err() != nil || errors.Is(err, context.DeadlineExceeded) {
+				t.Fatal("retry budget must not expire the caller context")
+			}
+		})
+	}
+}
+
+func TestInitialCoordinatorWaitWithNoRetryBudget(t *testing.T) {
+	coordinator := retryTestCoordinator(func(ctx context.Context, _ string) (func(ResponseObservation), error) {
+		if _, ok := ctx.Deadline(); ok {
+			t.Error("initial queue received a retry deadline")
+		}
+		return func(ResponseObservation) {}, nil
+	})
+	c := testClient(t, func(w http.ResponseWriter, r *http.Request) { writeJSON(w, map[string]any{}) }, WithRequestCoordinator("test-app", coordinator), WithRetryPolicy(RetryPolicy{}))
+	if _, err := c.Company.Get(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestStartedRetryRetainsCallerContext(t *testing.T) {
+	var acquires, sends atomic.Int32
+	var retryDeadline time.Time
+	coordinator := retryTestCoordinator(func(ctx context.Context, _ string) (func(ResponseObservation), error) {
+		if acquires.Add(1) == 2 {
+			var ok bool
+			retryDeadline, ok = ctx.Deadline()
+			if !ok {
+				t.Error("retry acquisition missing deadline")
+			}
+		}
+		return func(ResponseObservation) {}, nil
+	})
+	c := testClient(t, func(w http.ResponseWriter, r *http.Request) {
+		if sends.Add(1) == 1 {
+			w.WriteHeader(503)
+			return
+		}
+		writeJSON(w, map[string]any{})
+	}, WithRequestCoordinator("test-app", coordinator), WithRetryPolicy(RetryPolicy{MaxRetries: 1, RetryBudget: 200 * time.Millisecond}))
+	originalTransport := c.http.Transport
+	if originalTransport == nil {
+		originalTransport = http.DefaultTransport
+	}
+	c.http.Transport = retryTestTransport(func(r *http.Request) (*http.Response, error) {
+		if acquires.Load() == 2 {
+			if deadline, ok := r.Context().Deadline(); ok && !deadline.After(retryDeadline) {
+				t.Error("retry acquisition deadline leaked into HTTP exchange")
+			}
+			time.Sleep(max(0, time.Until(retryDeadline)) + 20*time.Millisecond)
+			if err := r.Context().Err(); err != nil {
+				t.Errorf("acquisition cancellation leaked into HTTP exchange: %v", err)
+			}
+		}
+		return originalTransport.RoundTrip(r)
+	})
+	if _, err := c.Company.Get(context.Background()); err != nil || sends.Load() != 2 {
+		t.Fatalf("started retry failed: sends=%d, err=%v", sends.Load(), err)
+	}
+}

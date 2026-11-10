@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"math/rand/v2"
@@ -302,7 +303,12 @@ func (c *Client) send(ctx context.Context, method, path string, query url.Values
 		}
 	}
 	start := time.Now()
+	retryDeadline := start.Add(c.retry.RetryBudget)
+	var stopRetry func(error) ([]byte, int, http.Header, error)
 	for attempt := 0; ; attempt++ {
+		if attempt > 0 && (ctx.Err() != nil || !time.Now().Before(retryDeadline)) {
+			return stopRetry(ctx.Err())
+		}
 		req, e := http.NewRequestWithContext(ctx, method, endpoint, bytes.NewReader(content))
 		if e != nil {
 			return nil, 0, nil, &ConfigurationError{"Cannot construct API request"}
@@ -328,7 +334,20 @@ func (c *Client) send(ctx context.Context, method, path string, query url.Values
 		}
 		var release func(ResponseObservation)
 		if c.coordinator != nil {
-			release, e = c.coordinator.Acquire(ctx, c.budgetScope)
+			acquireCtx := ctx
+			cancel := func() {}
+			if attempt > 0 {
+				acquireCtx, cancel = context.WithDeadline(ctx, retryDeadline)
+			}
+			release, e = c.coordinator.Acquire(acquireCtx, c.budgetScope)
+			acquireErr := acquireCtx.Err()
+			cancel()
+			if attempt > 0 && (acquireErr != nil || ctx.Err() != nil || !time.Now().Before(retryDeadline)) {
+				if release != nil {
+					release(ResponseObservation{})
+				}
+				return stopRetry(ctx.Err())
+			}
 			if e != nil {
 				return nil, 0, nil, e
 			}
@@ -387,14 +406,24 @@ func (c *Client) send(ctx context.Context, method, path string, query url.Values
 			api := apiError(status, headers, payload)
 			return nil, status, headers, &RateLimitError{APIError: api, cause: context.DeadlineExceeded}
 		}
+		// Capture only the preceding error/metadata, not its response body. Retry
+		// queueing shares the budget, but a started exchange keeps the caller's
+		// context and the normal HTTP timeout.
+		if requestErr != nil {
+			stopRetry = func(cause error) ([]byte, int, http.Header, error) {
+				return nil, 0, nil, &TransportError{errors.Join(requestErr, cause)}
+			}
+		} else {
+			api := apiError(status, headers, payload)
+			stopRetry = func(cause error) ([]byte, int, http.Header, error) {
+				return nil, status, headers, &RateLimitError{APIError: api, cause: cause}
+			}
+		}
 		timer := time.NewTimer(delay)
 		select {
 		case <-ctx.Done():
 			timer.Stop()
-			if status == 429 || metadata.RetryAfter != nil {
-				return nil, status, headers, &RateLimitError{APIError: apiError(status, headers, payload), cause: ctx.Err()}
-			}
-			return nil, 0, nil, ctx.Err()
+			return stopRetry(ctx.Err())
 		case <-timer.C:
 		}
 	}

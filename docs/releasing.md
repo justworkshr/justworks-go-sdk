@@ -34,6 +34,20 @@ All jobs have timeouts; workflow permissions are read-only. Actions and audit to
 are pinned. PR jobs receive no API or publishing secrets. Configure branch rules
 to require **CI checks**; a workflow file cannot enforce branch protection itself.
 
+### Repository protections to configure before publication
+
+Have the company repository/release owners approve and apply these rules:
+
+- `main`: require pull requests, at least one approving review, dismissal of stale
+  approvals after new commits, resolved review conversations, and the **CI checks**
+  status check. Retain the organization CodeQL rule. Block force pushes/deletion.
+- `v*` tags: restrict creation to the designated company release owners and prevent
+  updates/deletion. Document any bypass access and recovery procedure; do not grant
+  release authority to PR workflows.
+
+These are proposed settings, not settings enforced by this repository. Verify the
+active GitHub rules and owner assignments before the first tag or visibility change.
+
 Run **Prepare release candidate** from the exact reviewed branch/commit with a
 version matching `client.go`. It reuses the full CI workflow; its packaging job:
 

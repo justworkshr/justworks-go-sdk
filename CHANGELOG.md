@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Bound retry coordinator waits by the remaining retry budget and recheck before
+  sending; retain prior response metadata/transport causes and release unused permits.
+- Publish Justworks' existing private security-reporting contact and mark webhook
+  receiving experimental until deployed signature compatibility is verified.
+
 - Add webhook verification helpers, independently signed fixtures, typed receiving
   models and a durable receiver example. Deployed compatibility remains unverified.
 - Add typed rate-limit metadata, shared cancelable coordination/hooks and correct

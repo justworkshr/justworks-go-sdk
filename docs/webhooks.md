@@ -1,5 +1,8 @@
 # Receive webhooks
 
+**Experimental in this release candidate.** Confirm the deployed signature format
+before production use; this helper is not yet validated against deployed delivery.
+
 Configure the SDK's verification helper with signing secrets for your webhook.
 It does not need an OAuth client or token store.
 
