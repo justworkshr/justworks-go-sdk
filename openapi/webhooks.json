@@ -1,0 +1,533 @@
+{
+  "components": {
+    "schemas": {
+      "WebhookEventType": {
+        "enum": [
+          "department.created",
+          "department.updated",
+          "department.deleted",
+          "member.profile.created",
+          "member.profile.updated",
+          "member.employment_state.termination_canceled",
+          "member.employment_state.termination_scheduled"
+        ],
+        "type": "string",
+        "x-enum-varnames": [
+          "WebhookEventTypeDepartmentCreated",
+          "WebhookEventTypeDepartmentUpdated",
+          "WebhookEventTypeDepartmentDeleted",
+          "WebhookEventTypeMemberProfileCreated",
+          "WebhookEventTypeMemberProfileUpdated",
+          "WebhookEventTypeMemberTerminationCanceled",
+          "WebhookEventTypeMemberTerminationScheduled"
+        ]
+      },
+      "WebhookPayload": {
+        "properties": {
+          "id": {
+            "description": "Unique identifier of the webhook event.",
+            "example": "01j9cqdrkbk4pxp8zymyzrmdae",
+            "type": "string",
+            "x-go-name": "ID",
+            "x-order": 1
+          },
+          "event_type": {
+            "description": "Type of webhook event being delivered.",
+            "example": "member.profile.updated",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WebhookEventType"
+              }
+            ],
+            "x-order": 2
+          },
+          "event_created_at": {
+            "description": "Timestamp when the event occurred.",
+            "example": "2024-01-01T00:00:00+00:00",
+            "format": "date-time",
+            "type": "string",
+            "x-order": 3
+          },
+          "event_delivered_at": {
+            "description": "Timestamp when the event was delivered.",
+            "example": "2024-01-01T00:00:05+00:00",
+            "format": "date-time",
+            "type": "string",
+            "x-order": 4
+          },
+          "data": {
+            "description": "Event-specific payload data.",
+            "type": "object",
+            "x-order": 5
+          }
+        },
+        "required": [
+          "id",
+          "event_type",
+          "event_created_at",
+          "event_delivered_at",
+          "data"
+        ],
+        "type": "object"
+      },
+      "DepartmentEventWebhookData": {
+        "properties": {
+          "id": {
+            "description": "Unique identifier of the department.",
+            "example": "dept_01j6fjwbgwrdb9datd7wp27zvf",
+            "type": "string",
+            "x-go-name": "ID",
+            "x-order": 1
+          },
+          "name": {
+            "description": "Name of the department.",
+            "example": "Engineering",
+            "type": "string",
+            "x-order": 2
+          },
+          "created_at": {
+            "description": "Timestamp when the department was created.",
+            "example": "2024-01-01T00:00:00+00:00",
+            "format": "date-time",
+            "type": "string",
+            "x-order": 3
+          },
+          "updated_at": {
+            "description": "Timestamp when the department was last updated.",
+            "example": "2024-01-02T00:00:00+00:00",
+            "format": "date-time",
+            "type": "string",
+            "x-order": 4
+          },
+          "deleted_at": {
+            "description": "Timestamp when the department was deleted, when applicable.",
+            "example": "2024-01-03T00:00:00+00:00",
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "x-order": 5
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "created_at",
+          "updated_at",
+          "deleted_at"
+        ],
+        "type": "object"
+      },
+      "MemberProfileEventWebhookData": {
+        "properties": {
+          "member": {
+            "description": "Member data associated with the webhook event.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WebhookMember"
+              }
+            ],
+            "x-order": 1
+          },
+          "partner_settings": {
+            "description": "OAuth application settings associated with the member.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OAuthApplicationSettings"
+              }
+            ],
+            "x-order": 2
+          }
+        },
+        "required": [
+          "member",
+          "partner_settings"
+        ],
+        "type": "object"
+      },
+      "MemberTerminationCancelledWebhookEventData": {
+        "properties": {
+          "member_id": {
+            "description": "Unique identifier of the member.",
+            "example": "member_01j6ffn569w683aptpakmzjya1",
+            "type": "string",
+            "x-go-name": "MemberID",
+            "x-order": 1
+          }
+        },
+        "required": [
+          "member_id"
+        ],
+        "type": "object"
+      },
+      "MemberTerminationScheduledWebhookEventData": {
+        "properties": {
+          "member_id": {
+            "description": "Unique identifier of the member.",
+            "example": "member_01j6ffn569w683aptpakmzjya1",
+            "type": "string",
+            "x-go-name": "MemberID",
+            "x-order": 1
+          },
+          "effective_from": {
+            "description": "Effective date of the scheduled termination.",
+            "example": "2024-01-15",
+            "format": "date",
+            "type": "string",
+            "x-order": 2
+          }
+        },
+        "required": [
+          "member_id",
+          "effective_from"
+        ],
+        "type": "object"
+      },
+      "WebhookMember": {
+        "properties": {
+          "member_id": {
+            "description": "Unique identifier of the member.",
+            "example": "member_01j6ffn569w683aptpakmzjya1",
+            "type": "string",
+            "x-go-name": "ID",
+            "x-order": 1
+          },
+          "name": {
+            "description": "Name of the member.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Name"
+              }
+            ],
+            "x-order": 2
+          },
+          "emails": {
+            "description": "List of email addresses associated with the member.",
+            "items": {
+              "$ref": "#/components/schemas/Email"
+            },
+            "type": "array",
+            "x-order": 3
+          },
+          "phones": {
+            "description": "List of phone numbers associated with the member.",
+            "items": {
+              "$ref": "#/components/schemas/Phone"
+            },
+            "type": "array",
+            "x-order": 4
+          },
+          "addresses": {
+            "description": "List of addresses associated with the member.",
+            "items": {
+              "$ref": "#/components/schemas/Address"
+            },
+            "type": "array",
+            "x-order": 5
+          },
+          "department": {
+            "description": "Department associated with the member, when applicable.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Department"
+              }
+            ],
+            "nullable": true,
+            "x-order": 6
+          },
+          "job_title": {
+            "description": "Job title of the member.",
+            "example": "Senior Software Engineer",
+            "type": "string",
+            "x-order": 7
+          },
+          "employment_start_date": {
+            "description": "Employment start date of the member.",
+            "example": "2024-01-01",
+            "format": "date",
+            "type": "string",
+            "x-order": 8
+          },
+          "created_at": {
+            "description": "Timestamp when the member was created.",
+            "example": "2024-01-01T00:00:00+00:00",
+            "format": "date-time",
+            "type": "string",
+            "x-order": 9
+          },
+          "updated_at": {
+            "description": "Timestamp when the member was last updated.",
+            "example": "2024-01-02T00:00:00+00:00",
+            "format": "date-time",
+            "type": "string",
+            "x-order": 10
+          }
+        },
+        "required": [
+          "member_id",
+          "name",
+          "emails",
+          "phones",
+          "addresses",
+          "department",
+          "job_title",
+          "employment_start_date",
+          "created_at",
+          "updated_at"
+        ],
+        "type": "object"
+      },
+      "OAuthApplicationSettings": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "Name": {
+        "properties": {
+          "full_preferred_name": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SingleLineText"
+              }
+            ],
+            "description": "Full name combining preferred name, additional names, and family name.",
+            "example": "John Michael Smith",
+            "x-order": 1
+          },
+          "given_name": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SingleLineText"
+              }
+            ],
+            "description": "Given name or first name.",
+            "example": "John",
+            "x-order": 2
+          },
+          "family_name": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SingleLineText"
+              }
+            ],
+            "description": "Family name or last name.",
+            "example": "Smith",
+            "x-order": 3
+          },
+          "additional_names": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SingleLineText"
+              }
+            ],
+            "description": "Additional names or middle name.",
+            "example": "Michael",
+            "x-order": 4
+          },
+          "preferred_name": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SingleLineText"
+              }
+            ],
+            "description": "Preferred name or given name.",
+            "example": "Johnny",
+            "x-order": 5
+          }
+        },
+        "required": [
+          "full_preferred_name",
+          "given_name",
+          "family_name"
+        ],
+        "type": "object"
+      },
+      "SingleLineText": {
+        "type": "string",
+        "pattern": "^[^\\x00-\\x1f]*$",
+        "description": "Single-line text. Rejects ASCII control characters."
+      },
+      "Email": {
+        "properties": {
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EmailType"
+              }
+            ],
+            "description": "Type of the email address.",
+            "x-order": 1
+          },
+          "email": {
+            "description": "Email address.",
+            "example": "john.smith@example.com",
+            "type": "string",
+            "x-order": 2
+          }
+        },
+        "required": [
+          "type",
+          "email"
+        ],
+        "type": "object"
+      },
+      "EmailType": {
+        "enum": [
+          "home",
+          "work"
+        ],
+        "type": "string",
+        "x-enum-varnames": [
+          "EmailTypeHome",
+          "EmailTypeWork"
+        ]
+      },
+      "Phone": {
+        "properties": {
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PhoneType"
+              }
+            ],
+            "description": "Type of the phone number",
+            "x-order": 1
+          },
+          "phone": {
+            "description": "Phone number in E.164 format.",
+            "example": "+19457351444",
+            "type": "string",
+            "x-order": 2
+          }
+        },
+        "required": [
+          "type",
+          "phone"
+        ],
+        "type": "object"
+      },
+      "PhoneType": {
+        "enum": [
+          "home",
+          "cell",
+          "office",
+          "primary"
+        ],
+        "type": "string",
+        "x-enum-varnames": [
+          "PhoneTypeHome",
+          "PhoneTypeCell",
+          "PhoneTypeOffice",
+          "PhoneTypePrimary"
+        ]
+      },
+      "Address": {
+        "properties": {
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AddressType"
+              }
+            ],
+            "description": "Type of the address.",
+            "x-order": 1
+          },
+          "line1": {
+            "description": "Primary address line of the address. Usually the street number and name.",
+            "example": "123 Main St.",
+            "type": "string",
+            "x-order": 2
+          },
+          "line2": {
+            "description": "Secondary address line of the address. Usually the apartment, suite, or unit number.",
+            "example": "Building B, Unit 101",
+            "type": "string",
+            "x-order": 3
+          },
+          "city": {
+            "description": "City of the address.",
+            "example": "San Francisco",
+            "type": "string",
+            "x-order": 4
+          },
+          "zone_code": {
+            "description": "State, province, or region code of the address.",
+            "example": "CA",
+            "type": "string",
+            "x-order": 5
+          },
+          "postal_code": {
+            "description": "Postal or ZIP code of the address.",
+            "example": "94107",
+            "type": "string",
+            "x-order": 6
+          },
+          "country_code": {
+            "description": "ISO 3166-1 alpha-2 country code of the address.",
+            "example": "US",
+            "type": "string",
+            "x-order": 7
+          }
+        },
+        "required": [
+          "type",
+          "line1",
+          "line2",
+          "city",
+          "zone_code",
+          "postal_code",
+          "country_code"
+        ],
+        "type": "object"
+      },
+      "AddressType": {
+        "enum": [
+          "home",
+          "office",
+          "mailing",
+          "primary"
+        ],
+        "type": "string",
+        "x-enum-varnames": [
+          "AddressTypeHome",
+          "AddressTypeOffice",
+          "AddressTypeMailing",
+          "AddressTypePrimary"
+        ]
+      },
+      "Department": {
+        "properties": {
+          "id": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DepartmentIDString"
+              }
+            ],
+            "description": "Unique identifier of the department.",
+            "x-go-name": "ID",
+            "x-order": 1
+          },
+          "name": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SingleLineText"
+              }
+            ],
+            "description": "Name of the department.",
+            "example": "Engineering",
+            "x-order": 2
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object"
+      },
+      "DepartmentIDString": {
+        "type": "string",
+        "pattern": "^dept_[0-9a-hjkmnp-tv-zA-HJKMNP-TV-Z]{26}$",
+        "example": "dept_01j6fjwbgwrdb9datd7wp27zvf",
+        "description": "Prefixed ULID identifier for a department."
+      }
+    }
+  }
+}

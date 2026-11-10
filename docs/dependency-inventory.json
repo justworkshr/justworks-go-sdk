@@ -1,13 +1,12 @@
 {
-  "generated_at": "2026-10-16",
-  "scope": "Compiled runtime dependencies across darwin/linux/windows; compiled generator dependencies on darwin. Does not inventory dependency-test-only modules, Go toolchain, or one-off audit tools. Review before release.",
+  "scope": "Compiled runtime dependencies across darwin/linux/windows amd64 with CGO disabled; compiled generator/release-tool dependencies on linux/amd64. Excludes dependency-test-only modules, Go toolchain and one-off audit tools; release SBOMs supplement this inventory.",
   "modules": [
     {
       "area": "generator",
       "module": "github.com/dprotaso/go-yit",
       "version": "v0.0.0-20220510233725-9ba8df137936",
       "platforms": [
-        "darwin"
+        "linux"
       ],
       "license_files": [
         {
@@ -19,9 +18,9 @@
     {
       "area": "generator",
       "module": "github.com/getkin/kin-openapi",
-      "version": "v0.151.0",
+      "version": "v0.152.0",
       "platforms": [
-        "darwin"
+        "linux"
       ],
       "license_files": [
         {
@@ -35,7 +34,7 @@
       "module": "github.com/go-openapi/jsonpointer",
       "version": "v0.23.1",
       "platforms": [
-        "darwin"
+        "linux"
       ],
       "license_files": [
         {
@@ -53,7 +52,7 @@
       "module": "github.com/go-openapi/swag/jsonname",
       "version": "v0.26.0",
       "platforms": [
-        "darwin"
+        "linux"
       ],
       "license_files": [
         {
@@ -65,9 +64,9 @@
     {
       "area": "generator",
       "module": "github.com/oapi-codegen/oapi-codegen/v2",
-      "version": "v2.8.0",
+      "version": "v2.8.2",
       "platforms": [
-        "darwin"
+        "linux"
       ],
       "license_files": [
         {
@@ -81,7 +80,7 @@
       "module": "github.com/oasdiff/yaml",
       "version": "v0.1.1",
       "platforms": [
-        "darwin"
+        "linux"
       ],
       "license_files": [
         {
@@ -95,7 +94,7 @@
       "module": "github.com/oasdiff/yaml3",
       "version": "v0.0.14",
       "platforms": [
-        "darwin"
+        "linux"
       ],
       "license_files": [
         {
@@ -113,7 +112,7 @@
       "module": "github.com/santhosh-tekuri/jsonschema/v6",
       "version": "v6.0.3",
       "platforms": [
-        "darwin"
+        "linux"
       ],
       "license_files": [
         {
@@ -127,7 +126,7 @@
       "module": "github.com/speakeasy-api/jsonpath",
       "version": "v0.6.3",
       "platforms": [
-        "darwin"
+        "linux"
       ],
       "license_files": [
         {
@@ -141,7 +140,7 @@
       "module": "github.com/speakeasy-api/openapi",
       "version": "v1.24.0",
       "platforms": [
-        "darwin"
+        "linux"
       ],
       "license_files": [
         {
@@ -155,7 +154,7 @@
       "module": "github.com/vmware-labs/yaml-jsonpath",
       "version": "v0.3.2",
       "platforms": [
-        "darwin"
+        "linux"
       ],
       "license_files": [
         {
@@ -171,9 +170,9 @@
     {
       "area": "generator",
       "module": "go.yaml.in/yaml/v3",
-      "version": "v3.0.4",
+      "version": "v3.0.6",
       "platforms": [
-        "darwin"
+        "linux"
       ],
       "license_files": [
         {
@@ -191,7 +190,7 @@
       "module": "golang.org/x/mod",
       "version": "v0.42.0",
       "platforms": [
-        "darwin"
+        "linux"
       ],
       "license_files": [
         {
@@ -205,7 +204,7 @@
       "module": "golang.org/x/sync",
       "version": "v0.24.0",
       "platforms": [
-        "darwin"
+        "linux"
       ],
       "license_files": [
         {
@@ -219,7 +218,7 @@
       "module": "golang.org/x/text",
       "version": "v0.43.0",
       "platforms": [
-        "darwin"
+        "linux"
       ],
       "license_files": [
         {
@@ -233,7 +232,7 @@
       "module": "golang.org/x/tools",
       "version": "v0.51.0",
       "platforms": [
-        "darwin"
+        "linux"
       ],
       "license_files": [
         {
@@ -247,7 +246,7 @@
       "module": "gopkg.in/yaml.v3",
       "version": "v3.0.1",
       "platforms": [
-        "darwin"
+        "linux"
       ],
       "license_files": [
         {

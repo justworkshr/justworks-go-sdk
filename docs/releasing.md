@@ -34,6 +34,25 @@ All jobs have timeouts; workflow permissions are read-only. Actions and audit to
 are pinned. PR jobs receive no API or publishing secrets. Configure branch rules
 to require **CI checks**; a workflow file cannot enforce branch protection itself.
 
+### Repository protections
+
+The repository has active GitHub rulesets for:
+
+- `main`: require pull requests, at least one approving review, dismissal of stale
+  approvals after new commits, resolved review conversations, and the **CI checks**
+  status check. Retain the organization CodeQL rule. Block force pushes/deletion.
+- `v*` tags: only the `justworkshr/solutions` team can bypass the creation
+  restriction. A separate ruleset prevents updates/deletion with no bypass actors,
+  including that team. Solutions has repository write access; PR workflows have
+  read-only permissions and no release authority.
+
+The rulesets are **SDK main review and CI**, **SDK release tag creation**, and
+**SDK immutable release tags**. The branch rule has no bypass actors. These controls
+live in GitHub settings; source files do not enforce them. Verify the active rules
+and team membership before the first tag or visibility change. If a version needs
+a correction, ship a new version. Emergency rule changes require a repository
+administrator and should be reviewed and recorded; do not move a published tag.
+
 Run **Prepare release candidate** from the exact reviewed branch/commit with a
 version matching `client.go`. It reuses the full CI workflow; its packaging job:
 
@@ -46,7 +65,7 @@ version matching `client.go`. It reuses the full CI workflow; its packaging job:
    evidence. Root components are bound to the candidate version/source commit; the
    toolchain LICENSE is included separately. Review license evidence and unknowns;
    automated detection is not approval.
-5. Writes source/API identity, toolchain version and SHA256 hashes in a manifest
+5. Writes source/API identity, generator-input/fixture hashes, toolchain version and SHA256 hashes in a manifest
    and checksums, then uploads the candidate for 30 days.
 
 PR/main CI also prepares these artifacts for every tested source revision. The
@@ -103,3 +122,14 @@ Never rewrite a published tag. Fix defects with a new immutable version; use a
 later go.mod `retract` directive when needed. Retractions do not recall source
 copies. Credential exposure also requires rotation/revocation, containment and an
 advisory through the approved incident process.
+
+## Webhook and rate-limit acceptance
+
+Webhook helpers support the format described in [webhooks](webhooks.md); deployed
+acceptance remains unverified. Rate quota/budget scope belongs to the Public API's
+OpenAPI definition, not a parallel SDK policy file. This change does not update the
+pinned API version. Candidate manifests record ordinary source/API/artifact identity
+and hashes for receiving-model input and independent test fixtures. Run their tests
+and receiver failure cases before release. Refresh the dependency inventory after
+dependency changes; CI compares it deterministically. Record unexecuted platform,
+hosted and live checks alongside the existing release approvals.

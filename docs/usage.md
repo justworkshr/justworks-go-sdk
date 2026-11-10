@@ -81,8 +81,8 @@ or unsafe; `ResponseError` means the response cannot be used under the contract.
 deliberately: raw causes, `APIError.Reason` and headers may contain sensitive data.
 
 The default HTTP timeout is 30 seconds per exchange, response buffering is limited
-to 16 MiB, and eligible GETs retry at most twice with jitter. Retry-After must fit
-the delay ceiling and remaining budget. Retry budgets do not replace a context
+to 16 MiB, and eligible GETs retry at most twice with jitter. Retry-After is a minimum independent of the backoff cap and must fit
+the remaining budget/deadline. Retry budgets do not replace a context
 deadline. Set `WithRetryPolicy(RetryPolicy{})` to disable SDK retries. Writes,
 OAuth codes, rotating refreshes and revocations get no automatic replay. A
 transport error on a write can have an unknown server outcome.

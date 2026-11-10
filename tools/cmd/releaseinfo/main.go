@@ -27,14 +27,15 @@ type artifact struct {
 }
 
 type manifest struct {
-	SchemaVersion int        `json:"schema_version"`
-	Module        string     `json:"module"`
-	Version       string     `json:"version"`
-	Commit        string     `json:"source_commit"`
-	GoVersion     string     `json:"build_go_version"`
-	APIVersion    string     `json:"api_version"`
-	SpecSHA256    string     `json:"spec_sha256"`
-	Artifacts     []artifact `json:"artifacts"`
+	SchemaVersion int               `json:"schema_version"`
+	Module        string            `json:"module"`
+	Version       string            `json:"version"`
+	Commit        string            `json:"source_commit"`
+	GoVersion     string            `json:"build_go_version"`
+	APIVersion    string            `json:"api_version"`
+	SpecSHA256    string            `json:"spec_sha256"`
+	Artifacts     []artifact        `json:"artifacts"`
+	InputSHA256   map[string]string `json:"input_sha256"`
 }
 
 func main() {
@@ -82,7 +83,15 @@ func prepare(version, commit, source, dir string) error {
 	if fmt.Sprintf("%x", sha256.Sum256(raw)) != spec {
 		return fmt.Errorf("source contract hash mismatch")
 	}
-	m := manifest{SchemaVersion: 1, Module: "github.com/justworkshr/justworks-go-sdk", Version: version, Commit: commit, GoVersion: runtime.Version(), APIVersion: api, SpecSHA256: spec}
+	inputs := make(map[string]string)
+	for _, path := range []string{"openapi/webhooks.json", "testdata/webhooks/vectors.json", "testdata/rate-limit-vectors.json"} {
+		data, e := os.ReadFile(filepath.Join(source, path))
+		if e != nil {
+			return e
+		}
+		inputs[path] = fmt.Sprintf("%x", sha256.Sum256(data))
+	}
+	m := manifest{InputSHA256: inputs, SchemaVersion: 2, Module: "github.com/justworkshr/justworks-go-sdk", Version: version, Commit: commit, GoVersion: runtime.Version(), APIVersion: api, SpecSHA256: spec}
 	entries, err := os.ReadDir(dir)
 	if err != nil {
 		return err

@@ -7,9 +7,10 @@ inside the SDK. Partner services can supply their own tokens and persistence.
 **v1 release candidate (`1.0.0-rc.1`), currently internal to Justworks.** Apache-2.0 for owned code and examples. Public
 source, module tags and distribution await the review tracked in SOL-22. API-key
 behavior is fixture-tested; live company-key support is not yet established.
+Webhook receiving is experimental pending deployed signature-format validation.
 Requires patched **Go 1.26.10+** (Go 1.27 requires **1.27.3+**); CI tests Go 1.26/1.27 on Linux and Go 1.27 on macOS/Windows.
 
-[Usage and errors](docs/usage.md) · [Authentication](docs/authentication.md) · [Contributing](CONTRIBUTING.md) · [Releases](docs/releasing.md)
+[Usage and errors](docs/usage.md) · [Authentication](docs/authentication.md) · [Contributing](CONTRIBUTING.md) · [Releases](docs/releasing.md) · [Webhooks](docs/webhooks.md) · [Rate limits](docs/rate-limits.md)
 
 ## Install in your app
 
@@ -145,8 +146,9 @@ The SDK handles JSON shape/type errors, not full runtime schema validation.
 response bodies. Don't log models, request/response bodies, raw headers, token
 JSON, or callback URLs; they may contain credentials or employee data.
 
-Eligible GET failures retry at most twice, with jitter, a delay ceiling and total
-retry budget; `Retry-After` is honored within those bounds. Writes, code/refresh
+Eligible GET failures retry at most twice with bounded jitter and a total retry
+budget. Valid `Retry-After` is a minimum, independent of the jitter cap; a delay
+that cannot fit the budget/deadline returns an actionable error without replay. Writes, code/refresh
 exchanges and revocations get no SDK replay. A transport failure on a write may
 have an unknown server outcome. A caller-supplied transport/proxy can have its
 own behavior and must be reviewed accordingly.
@@ -178,3 +180,21 @@ Staticcheck, gofmt, generation, dependencies/secrets and external consumption.
 The candidate workflow builds a validated module zip, platform SBOMs and a source
 manifest with checksums. Authenticated staging, remaining platform acceptance and
 approvals are tracked separately from fixture tests.
+
+## Receive events and coordinate requests
+
+The SDK includes a framework-neutral raw-body webhook verifier, typed event data,
+rotating secrets and unknown-event fallback. Configure signing secrets directly;
+see the supported signature format and deployment verification notes in the guide. See [webhook receiving](docs/webhooks.md) and the
+[durable receiver example](examples/webhook-receiver/receiver.go).
+
+Successes, errors and optional hooks expose typed rate-limit hints. Share an
+injectable coordinator across account clients for the confirmed server budget;
+no quota or per-account allowance is assumed. See [rate limits](docs/rate-limits.md).
+
+Partner OAuth helpers return normalized accessors plus `Token.Response`, the
+complete original JSON object including future/null fields. Persist the **whole
+Token**, not only access/refresh strings. Helpers and external credential modes
+never construct managed stores, even when a token-file path is configured.
+The [database-owned two-account example](examples/partner/database.go) demonstrates
+whole-record persistence and a cross-worker pending-rotation fence.

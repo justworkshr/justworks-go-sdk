@@ -1,8 +1,12 @@
 # Security
 
-This is a private v1 release candidate. Report suspected credential exposure or SDK security
-issues through Justworks' internal Security process. Do not put tokens, app
-secrets, employee data, callback URLs or raw HTTP traces in an issue or chat.
+Report suspected SDK vulnerabilities or credential exposure privately to
+[security-notifications@justworks.com](mailto:security-notifications@justworks.com),
+the contact published in [Justworks' security.txt](https://www.justworks.com/.well-known/security.txt).
+Follow the [Justworks vulnerability disclosure policy](https://www.justworks.com/security/vdp).
+Do not include tokens, app secrets, employee data, callback URLs or raw HTTP traces
+in public issues or discussions. Start with a redacted description and synthetic
+reproduction; coordinate sensitive evidence directly with Security.
 
 The SDK verifies TLS, disables redirects, binds managed caches to explicit
 connections, and serializes rotating refresh with durable pending markers.

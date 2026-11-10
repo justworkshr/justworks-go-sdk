@@ -22,6 +22,9 @@ type Token struct {
 	RefreshToken string    `json:"refresh_token,omitempty"`
 	Scope        string    `json:"scope,omitempty"`
 	ExpiresAt    time.Time `json:"expires_at,omitempty"`
+	// Response preserves the complete OAuth JSON object (including future/null
+	// fields) separately from normalized SDK accessors. Persist the whole Token.
+	Response map[string]json.RawMessage `json:"response,omitempty"`
 }
 
 func (Token) String() string     { return "justworks.Token{redacted}" }

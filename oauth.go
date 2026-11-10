@@ -52,7 +52,7 @@ func (c *Client) accessToken(ctx context.Context) (string, error) {
 	if c.config.Headless {
 		return "", err
 	}
-	unlock, err := c.store.Lock(ctx, c.config.binding(), "login")
+	unlock, err := c.managedStore().Lock(ctx, c.config.binding(), "login")
 	if err != nil {
 		return "", err
 	}
@@ -71,12 +71,12 @@ func (c *Client) accessToken(ctx context.Context) (string, error) {
 }
 func (c *Client) cachedToken(ctx context.Context) (string, error) {
 	binding := c.config.binding()
-	unlock, err := c.store.Lock(ctx, binding, "refresh")
+	unlock, err := c.managedStore().Lock(ctx, binding, "refresh")
 	if err != nil {
 		return "", err
 	}
 	defer unlock()
-	record, err := c.store.Load(ctx, binding)
+	record, err := c.managedStore().Load(ctx, binding)
 	if err != nil {
 		return "", err
 	}
@@ -102,7 +102,7 @@ func (c *Client) cachedToken(ctx context.Context) (string, error) {
 			return "", &StorageError{"Token store returned invalid credentials"}
 		}
 		if seeded {
-			if err := c.store.Save(ctx, binding, *record); err != nil {
+			if err := c.managedStore().Save(ctx, binding, *record); err != nil {
 				return "", err
 			}
 		}
@@ -112,7 +112,7 @@ func (c *Client) cachedToken(ctx context.Context) (string, error) {
 		return "", &OAuthRequiredError{"Access token expired; authorize again"}
 	}
 	record.Pending = true
-	if err = c.store.Save(ctx, binding, *record); err != nil {
+	if err = c.managedStore().Save(ctx, binding, *record); err != nil {
 		return "", err
 	}
 	fresh, err := c.postToken(ctx, url.Values{"grant_type": {"refresh_token"}, "refresh_token": {token.RefreshToken}})
@@ -132,7 +132,7 @@ func (c *Client) cachedToken(ctx context.Context) (string, error) {
 	if fresh.Scope != "" && !hasScopes(fresh.Scope, c.config.Scopes) {
 		return "", &OAuthRequiredError{"Required scopes were lost during refresh; authorize again"}
 	}
-	if err = c.store.Save(ctx, binding, StoredToken{Binding: binding, Token: fresh}); err != nil {
+	if err = c.managedStore().Save(ctx, binding, StoredToken{Binding: binding, Token: fresh}); err != nil {
 		return "", err
 	}
 	return fresh.AccessToken, nil
@@ -184,6 +184,9 @@ func (c *Client) postToken(ctx context.Context, form url.Values) (Token, error) 
 		return Token{}, &ResponseError{"OAuth server returned an invalid bearer token response"}
 	}
 	token := Token{AccessToken: wire.Access, RefreshToken: wire.Refresh, Scope: wire.Scope}
+	if json.Unmarshal(raw, &token.Response) != nil {
+		return Token{}, &ResponseError{"Invalid OAuth token record"}
+	}
 	if wire.ExpiresAt != "" {
 		token.ExpiresAt, err = time.Parse(time.RFC3339Nano, wire.ExpiresAt)
 	} else if wire.ExpiresIn != "" {
@@ -282,7 +285,7 @@ func (c *Client) Login(ctx context.Context) error {
 	if c.config.APIKey != "" || c.provider != nil || (c.config.AccessToken != "" && c.config.RefreshToken == "") {
 		return &ConfigurationError{"Login requires managed app credentials"}
 	}
-	unlock, e := c.store.Lock(ctx, c.config.binding(), "login")
+	unlock, e := c.managedStore().Lock(ctx, c.config.binding(), "login")
 	if e != nil {
 		return e
 	}
@@ -304,11 +307,11 @@ func (c *Client) login(ctx context.Context) error {
 		return e
 	}
 	// Check the store before requesting a grant; pending rotation is recoverable.
-	unlock, e := c.store.Lock(ctx, c.config.binding(), "refresh")
+	unlock, e := c.managedStore().Lock(ctx, c.config.binding(), "refresh")
 	if e != nil {
 		return e
 	}
-	_, e = c.store.Load(ctx, c.config.binding())
+	_, e = c.managedStore().Load(ctx, c.config.binding())
 	unlock()
 	var required *OAuthRequiredError
 	if e != nil && !errors.As(e, &required) {
@@ -370,12 +373,12 @@ func (c *Client) login(ctx context.Context) error {
 	if token.RefreshToken == "" || token.ExpiresAt.IsZero() {
 		return &ResponseError{"Login response omitted refresh token/expiry; cannot persist managed grant"}
 	}
-	unlock, e = c.store.Lock(ctx, c.config.binding(), "refresh")
+	unlock, e = c.managedStore().Lock(ctx, c.config.binding(), "refresh")
 	if e != nil {
 		return e
 	}
 	defer unlock()
-	if e = c.store.Save(ctx, c.config.binding(), StoredToken{Binding: c.config.binding(), Token: token}); e != nil {
+	if e = c.managedStore().Save(ctx, c.config.binding(), StoredToken{Binding: c.config.binding(), Token: token}); e != nil {
 		return e
 	}
 	if c.announce != nil {
@@ -389,17 +392,17 @@ func (c *Client) ClearTokens(ctx context.Context) error {
 	if c.provider != nil || (c.config.AccessToken != "" && c.config.RefreshToken == "") || c.config.APIKey != "" {
 		return &ConfigurationError{"Externally managed credentials must be cleared by their owner"}
 	}
-	unlock, e := c.store.Lock(ctx, c.config.binding(), "login")
+	unlock, e := c.managedStore().Lock(ctx, c.config.binding(), "login")
 	if e != nil {
 		return e
 	}
 	defer unlock()
-	release, e := c.store.Lock(ctx, c.config.binding(), "refresh")
+	release, e := c.managedStore().Lock(ctx, c.config.binding(), "refresh")
 	if e != nil {
 		return e
 	}
 	defer release()
-	return c.store.Delete(ctx, c.config.binding())
+	return c.managedStore().Delete(ctx, c.config.binding())
 }
 func defaultAnnounce(s string) { fmt.Fprintln(os.Stderr, s) }
 func openBrowser(ctx context.Context, raw string) error {

@@ -12,14 +12,19 @@ import (
 
 func TestManifestBindsExactSourceAndArtifact(t *testing.T) {
 	source := t.TempDir()
-	if err := os.Mkdir(filepath.Join(source, "openapi"), 0700); err != nil {
-		t.Fatal(err)
+	for _, dir := range []string{"openapi", "testdata/webhooks"} {
+		if err := os.MkdirAll(filepath.Join(source, dir), 0700); err != nil {
+			t.Fatal(err)
+		}
 	}
 	spec := []byte("synthetic contract")
 	files := map[string][]byte{
-		"client.go":               []byte("package justworks\nconst Version = \"1.0.0-rc.1\"\n"),
-		"operations.gen.go":       []byte(fmt.Sprintf("package justworks\nconst APIVersion = \"example\"\nconst SpecSHA256 = \"%x\"\n", sha256.Sum256(spec))),
-		"openapi/public-api.yaml": spec,
+		"client.go":                        []byte("package justworks\nconst Version = \"1.0.0-rc.1\"\n"),
+		"operations.gen.go":                []byte(fmt.Sprintf("package justworks\nconst APIVersion = \"example\"\nconst SpecSHA256 = \"%x\"\n", sha256.Sum256(spec))),
+		"openapi/public-api.yaml":          spec,
+		"testdata/webhooks/vectors.json":   []byte("fixture"),
+		"openapi/webhooks.json":            []byte("schema"),
+		"testdata/rate-limit-vectors.json": []byte("rates"),
 	}
 	for name, data := range files {
 		if err := os.WriteFile(filepath.Join(source, name), data, 0600); err != nil {
@@ -50,6 +55,11 @@ func TestManifestBindsExactSourceAndArtifact(t *testing.T) {
 	var got manifest
 	if err := json.Unmarshal(raw, &got); err != nil {
 		t.Fatal(err)
+	}
+	for _, path := range []string{"openapi/webhooks.json", "testdata/webhooks/vectors.json", "testdata/rate-limit-vectors.json"} {
+		if got.InputSHA256[path] != fmt.Sprintf("%x", sha256.Sum256(files[path])) {
+			t.Fatalf("input hash missing or incorrect: %s", path)
+		}
 	}
 	if got.Commit != commit || got.APIVersion != "example" || len(got.Artifacts) != 1 || got.Artifacts[0].SHA256 != fmt.Sprintf("%x", sha256.Sum256(artifactData)) {
 		t.Fatal("manifest lost source/artifact identity")
