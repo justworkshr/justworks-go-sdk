@@ -26,4 +26,4 @@ jobs:
     steps:
       - name: Record candidate boundary
         run: |
-          echo 'CI produced the exact-source candidate, SBOMs, manifest and checksums. Review the uploaded artifact. No tags, visibility changes or public module publication occurred.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'CI produced the exact-source candidate, SBOMs, manifest and checksums. Review the uploaded artifact. No tags, visibility changes or public module publication occurred. After approval, use make release-check and make release from the exact merged main commit; see docs/releasing.md.' >> "$GITHUB_STEP_SUMMARY"

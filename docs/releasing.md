@@ -105,12 +105,69 @@ Before creating a tag or changing visibility:
   code change needs fresh validation. Configure signing/provenance under the
   approved company identity before claiming a signed or attested release.
 
-For the first approved preview, create a signed annotated `v1.0.0-rc.1` tag on
-that exact commit and push it once. Go tags are the publication boundary, even
-for prereleases. Attach the reviewed candidate assets to the matching GitHub
-prerelease without rebuilding. After acceptance, change `Version` to `1.0.0`,
-update the changelog, run the candidate process again and approve the new SHA
-before creating `v1.0.0`. Never reuse rc artifacts for a different source commit.
+## Publish from your machine
+
+Publishing uses your existing Git/GitHub authentication and Solutions team access;
+no release App, stored publishing token or write-enabled CI job is needed. Requires
+macOS/Linux, Bash, Make, Git, GitHub CLI (`gh`), Go, `jq` and `shasum`. Authenticate
+`gh` and Git for this repository before running the targets.
+
+1. Update `Version` in `client.go` and the changelog through a PR, then merge it.
+2. Check out that exact merged commit with a clean working tree. Wait for its main
+   CI run to finish successfully and complete the release approvals above.
+3. Review and publish using the full commit SHA:
+
+```sh
+make release-check VERSION=v1.0.0-rc.1 COMMIT=<full-reviewed-main-sha>
+make release VERSION=v1.0.0-rc.1 COMMIT=<full-reviewed-main-sha>
+```
+
+`release-check` downloads the successful main CI run's exact-source candidate to
+`dist/<version>/` and checks its source/version, asset inventory and all hashes.
+`release` repeats those checks against a fresh CI download, creates an annotated
+Git tag, pushes only that tag, and creates the matching GitHub release with those
+same CI assets. Prereleases are marked as such; stable releases become GitHub's
+latest release. The commands reject dirty/unmerged source, mismatched versions,
+failed/pending main CI and any existing local/remote version tag. `RELEASE_DIR` can
+select a different absolute output directory; existing files must match CI. If CI
+artifacts have expired, rerun that main CI run and review its new candidate.
+
+For a signed tag, add `SIGN=true` to `make release`. This uses your existing Git
+signing configuration and verifies the signature before pushing. Signing is
+optional for Go modules; use the approved company identity if signing is required
+by the release approval. The targets do not create or store keys, claim GitHub
+signature verification, change visibility or record Legal/Security approval.
+
+A tag makes the version available to Go, even before the GitHub release finishes.
+The final check installs and compiles a clean consumer without local replacements
+or API calls. Public repos use the real Go proxy/checksum service; internal/private
+repos use authenticated direct Git without disclosing the module/version to public
+services. Repository visibility stays unchanged.
+
+### Recover an interrupted release
+
+Never delete/move the tag to retry. If pushing failed, inspect local and remote tag
+state first. If the tag exists remotely at the reviewed commit but GitHub release
+creation failed, revalidate the retained candidate and finish only that step:
+
+```sh
+./scripts/check-release-candidate.sh dist/v1.0.0-rc.1 v1.0.0-rc.1 <full-reviewed-main-sha>
+gh release create v1.0.0-rc.1 --repo justworkshr/justworks-go-sdk --verify-tag \
+  --prerelease --latest=false --title "Justworks Go SDK v1.0.0-rc.1" \
+  --notes-file dist/v1.0.0-rc.1/CHANGELOG.md dist/v1.0.0-rc.1/*
+```
+
+For a stable version, omit `--prerelease` and use `--latest=true`. If the GitHub
+release already exists, do not recreate or replace its assets. For an interrupted
+installation check or proxy propagation delay, rerun only:
+
+```sh
+make verify-release VERSION=v1.0.0-rc.1 COMMIT=<full-reviewed-main-sha>
+```
+
+After acceptance of the preview, change `Version` to `1.0.0` through a new PR and
+repeat this process with `v1.0.0` and its new source SHA. Never reuse rc artifacts
+for another version or source commit.
 
 After public publication, verify a clean `go get <module>@<tag>` through the real
 Go proxy/checksum service, inspect the resulting version/sums/license metadata,

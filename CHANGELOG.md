@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Add maintainer-invoked `make release-check`, `make release` and `make verify-release`
+  targets using exact successful main CI artifacts, immutable version tags, optional
+  Git signing and clean public/private consumption checks. CI stays read-only.
+
 - Bound retry coordinator waits by the remaining retry budget and recheck before
   sending; retain prior response metadata/transport causes and release unused permits.
 - Publish Justworks' existing private security-reporting contact and mark webhook
