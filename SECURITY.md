@@ -14,7 +14,7 @@ OS storage has no plaintext fallback. Explicit file storage is unencrypted and
 POSIX-only. See [authentication](docs/authentication.md) for boundaries, provider
 ownership, platform requirements and safe reset/reconnection.
 
-Use current supported Go patches (Go 1.26.10+ or Go 1.27.3+), reviewed dependencies
+Use current supported Go patches (Go 1.26.11+ or Go 1.27.4+), reviewed dependencies
 and a trusted transport/proxy. Custom stores/providers, endpoint overrides, logging,
 session persistence and distributed locks are integration responsibilities.
 A network failure on a write or code/refresh exchange can have an unknown server
