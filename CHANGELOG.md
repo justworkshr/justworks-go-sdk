@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+## v1.0.0-rc.1
+
+First v1 release candidate. Publication requires release acceptance and review.
+SDK versions are independent of the public API revision.
+
+### Changes
+
+- Add maintainer-invoked `make release-check`, `make release` and `make verify-release`
+  targets using exact successful main CI artifacts, immutable version tags, optional
+  Git signing and clean public/private consumption checks. CI stays read-only.
+
 - Bound retry coordinator waits by the remaining retry budget and recheck before
   sending; retain prior response metadata/transport causes and release unused permits.
 - Publish Justworks' existing private security-reporting contact and mark webhook
@@ -16,11 +27,6 @@
 - Preserve arbitrary OAuth settings JSON numbers without float conversion.
 - Include generator-input/fixture hashes in release artifacts and validate
   generator/dependency inventory drift.
-
-## Unreleased — 1.0.0-rc.1
-
-First v1 release candidate; private until release acceptance and publication review.
-SDK versions are independent of the public API revision.
 
 ### Contract and compatibility
 
@@ -50,8 +56,8 @@ SDK versions are independent of the public API revision.
 - Handles cancellation within a fetched page, bounds retry arithmetic safely,
   rejects invalid scopes/options/limits, and redacts detailed transport formatting.
 - Adds an explicit native credential-store acceptance probe using synthetic data.
-- Requires patched Go 1.26.10+ / 1.27.3+ for GO-2026-6809; CI pins those
-  patched toolchains instead of selecting a cached vulnerable release.
+- Requires patched Go 1.26.11+ / 1.27.4+ for GO-2026-6809 and GO-2026-6859;
+  CI pins supported patched toolchains.
 
 ### Developer experience and delivery
 

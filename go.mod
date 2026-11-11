@@ -1,6 +1,6 @@
 module github.com/justworkshr/justworks-go-sdk
 
-go 1.26.10
+go 1.26.11
 
 require (
 	github.com/gofrs/flock v0.13.1
