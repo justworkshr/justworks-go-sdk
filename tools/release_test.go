@@ -17,6 +17,7 @@ import (
 // fetching are replaced at the process boundary: no production writes/network.
 type releaseFixture struct {
 	repo, remote, candidate, calls, commit, git, version, payload string
+	changelog                                                     string
 	env                                                           []string
 }
 
@@ -65,7 +66,7 @@ func newReleaseFixture(t *testing.T, versions ...string) *releaseFixture {
 			t.Fatal(err)
 		}
 	}
-	for _, name := range []string{"release.sh", "verify-release.sh", "check-release-candidate.sh"} {
+	for _, name := range []string{"release.sh", "verify-release.sh", "check-release-candidate.sh", "release-notes.sh"} {
 		data, err := os.ReadFile(filepath.Join("..", "scripts", name))
 		if err != nil {
 			t.Fatal(err)
@@ -108,6 +109,8 @@ case "$1 $2" in
     ;;
   'release create')
     printf 'release %s\n' "$*" >> "$JW_TEST_CALLS"
+    while [[ "$1" != --notes-file ]]; do shift; done
+    cat "$2" >> "$JW_TEST_CALLS"
     [[ "${JW_TEST_RELEASE_FAIL:-false}" != true ]]
     ;;
   'api repos/justworkshr/justworks-go-sdk') echo "${JW_TEST_VISIBILITY:-internal}" ;;
@@ -139,6 +142,12 @@ func (f *releaseFixture) writeCandidate(t *testing.T, commit string) {
 	var artifacts []item
 	for _, name := range names {
 		data := []byte(f.payload + " " + name)
+		if name == "CHANGELOG.md" {
+			data = []byte("# Changelog\n\n## Unreleased\n\n- FUTURE_CHANGE\n\n## " + f.version + "\n\n### Fixed\n\n- RELEASED_CHANGE\n\n## v0.9.0\n\n- OLD_CHANGE\n")
+			if f.changelog != "" {
+				data = []byte(f.changelog)
+			}
+		}
 		if err := os.WriteFile(filepath.Join(f.candidate, name), data, 0644); err != nil {
 			t.Fatal(err)
 		}
@@ -200,6 +209,9 @@ func TestReleaseCheckAndPublish(t *testing.T) {
 			if tc.visibility == "public" {
 				want = "proxy=https://proxy.golang.org sumdb=sum.golang.org private="
 			}
+			if !strings.Contains(string(log), "RELEASED_CHANGE") || strings.Contains(string(log), "FUTURE_CHANGE") || strings.Contains(string(log), "OLD_CHANGE") {
+				t.Fatal("published notes contain the wrong changelog sections")
+			}
 			if !strings.Contains(string(log), want) || !strings.Contains(string(log), "--verify-tag") {
 				t.Fatalf("incorrect publishing/installation behavior: %s", log)
 			}
@@ -216,7 +228,7 @@ func TestReleaseCheckAndPublish(t *testing.T) {
 }
 
 func TestReleaseRejectsBeforeTagging(t *testing.T) {
-	for _, scenario := range []string{"dirty", "unmerged", "ci-failed", "remote-check-failed", "version", "origin", "local-tag", "remote-tag", "hash", "wrong-source", "unexpected-asset"} {
+	for _, scenario := range []string{"dirty", "unmerged", "ci-failed", "remote-check-failed", "version", "origin", "local-tag", "remote-tag", "hash", "wrong-source", "unexpected-asset", "missing-notes", "empty-notes", "duplicate-notes"} {
 		t.Run(scenario, func(t *testing.T) {
 			f := newReleaseFixture(t)
 			switch scenario {
@@ -247,6 +259,15 @@ func TestReleaseRejectsBeforeTagging(t *testing.T) {
 				}
 			case "wrong-source":
 				f.writeCandidate(t, strings.Repeat("a", 40))
+			case "missing-notes", "empty-notes", "duplicate-notes":
+				f.changelog = "# Changelog\n\n## Unreleased\n\n- pending\n"
+				if scenario == "empty-notes" {
+					f.changelog += "\n## " + f.version + "\n  \n"
+				}
+				if scenario == "duplicate-notes" {
+					f.changelog += "\n## " + f.version + "\nfirst\n\n## " + f.version + "\nsecond\n"
+				}
+				f.writeCandidate(t, f.commit)
 			case "unexpected-asset":
 				if err := os.WriteFile(filepath.Join(f.candidate, "extra.txt"), []byte("unexpected"), 0644); err != nil {
 					t.Fatal(err)

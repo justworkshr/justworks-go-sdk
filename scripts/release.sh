@@ -40,6 +40,7 @@ task_temp=$(mktemp -d)
 trap 'rm -rf "$task_temp"' EXIT
 gh run download "$task_run" --repo "$task_repo" --name "go-sdk-candidate-$task_commit" --dir "$task_temp/candidate"
 ./scripts/check-release-candidate.sh "$task_temp/candidate" "$task_version" "$task_commit"
+./scripts/release-notes.sh "$task_version" "$task_temp/candidate/CHANGELOG.md" > "$task_temp/notes.md"
 if [[ -e "$task_dir" ]]; then
   ./scripts/check-release-candidate.sh "$task_dir" "$task_version" "$task_commit"
   cmp "$task_temp/candidate/SHA256SUMS" "$task_dir/SHA256SUMS" || { echo 'Local candidate differs from CI; use a new RELEASE_DIR and review it' >&2; exit 1; }
@@ -65,7 +66,7 @@ if ! git -c push.followTags=false push origin "refs/tags/$task_version:refs/tags
   echo 'Tag push failed. Inspect local/remote state and permissions; no tag was deleted or replaced.' >&2
   exit 1
 fi
-task_flags=(--verify-tag --title "Justworks Go SDK $task_version" --notes-file "$task_temp/candidate/CHANGELOG.md")
+task_flags=(--verify-tag --title "Justworks Go SDK $task_version" --notes-file "$task_temp/notes.md")
 if [[ "$task_version" == *-* ]]; then
   task_flags+=(--prerelease --latest=false)
 else

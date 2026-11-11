@@ -105,6 +105,28 @@ Before creating a tag or changing visibility:
   code change needs fresh validation. Configure signing/provenance under the
   approved company identity before claiming a signed or attested release.
 
+## Version review
+
+The change author proposes the version bump and describes exported API/behavior
+changes in the release PR. A Solutions maintainer reviews compatibility with the
+last published tag (or approves the initial API baseline for the first release).
+The maintainer approves patch versions for compatible fixes, minor versions for
+compatible additions, and a new major module path for breaking changes after v1.
+Treat exported structs, method signatures, defaults and authentication behavior as
+part of that review. Optional API-diff tools can help; passing tests alone does not
+establish compatibility. The current publishing helper supports v1 tags only; a v2
+requires a separately reviewed module-path and release-tooling change.
+
+The targets check version syntax and agreement with `client.go`; they do not infer
+SemVer compatibility or choose a bump from commits. Conventional Commits are not
+required or enforced. Version selection remains a maintainer decision.
+
+Before merging a release PR, move its entries from `Unreleased` into one nonempty
+`## vX.Y.Z` section (including a prerelease suffix when applicable). `release-check`
+requires that section. GitHub release notes include only its contents; the complete
+changelog remains a supplementary asset. Git tags publish Go versions; a GitHub
+release is supplementary, though the convenience target creates one.
+
 ## Publish from your machine
 
 Publishing uses your existing Git/GitHub authentication and Solutions team access;
@@ -112,7 +134,8 @@ no release App, stored publishing token or write-enabled CI job is needed. Requi
 macOS/Linux, Bash, Make, Git, GitHub CLI (`gh`), Go, `jq` and `shasum`. Authenticate
 `gh` and Git for this repository before running the targets.
 
-1. Update `Version` in `client.go` and the changelog through a PR, then merge it.
+1. Update `Version` in `client.go` and the version-specific changelog section
+   through a PR, complete the maintainer compatibility/version review, then merge it.
 2. Check out that exact merged commit with a clean working tree. Wait for its main
    CI run to finish successfully and complete the release approvals above.
 3. Review and publish using the full commit SHA:
@@ -123,7 +146,8 @@ make release VERSION=v1.0.0-rc.1 COMMIT=<full-reviewed-main-sha>
 ```
 
 `release-check` downloads the successful main CI run's exact-source candidate to
-`dist/<version>/` and checks its source/version, asset inventory and all hashes.
+`dist/<version>/` and checks its source/version, asset inventory, all hashes and
+version-specific changelog notes.
 `release` repeats those checks against a fresh CI download, creates an annotated
 Git tag, pushes only that tag, and creates the matching GitHub release with those
 same CI assets. Prereleases are marked as such; stable releases become GitHub's
@@ -152,9 +176,10 @@ creation failed, revalidate the retained candidate and finish only that step:
 
 ```sh
 ./scripts/check-release-candidate.sh dist/v1.0.0-rc.1 v1.0.0-rc.1 <full-reviewed-main-sha>
+./scripts/release-notes.sh v1.0.0-rc.1 dist/v1.0.0-rc.1/CHANGELOG.md > /tmp/justworks-release-notes.md
 gh release create v1.0.0-rc.1 --repo justworkshr/justworks-go-sdk --verify-tag \
   --prerelease --latest=false --title "Justworks Go SDK v1.0.0-rc.1" \
-  --notes-file dist/v1.0.0-rc.1/CHANGELOG.md dist/v1.0.0-rc.1/*
+  --notes-file /tmp/justworks-release-notes.md dist/v1.0.0-rc.1/*
 ```
 
 For a stable version, omit `--prerelease` and use `--latest=true`. If the GitHub
@@ -169,10 +194,17 @@ After acceptance of the preview, change `Version` to `1.0.0` through a new PR an
 repeat this process with `v1.0.0` and its new source SHA. Never reuse rc artifacts
 for another version or source commit.
 
+Once the first tag is actually available, update the README to lead with
+`go get github.com/justworkshr/justworks-go-sdk@v1.0.0-rc.1` (or the actual released
+version); keep commit-SHA installation as the pre-tag fallback. Do not advertise an
+unpublished tag as installable.
+
 After public publication, verify a clean `go get <module>@<tag>` through the real
 Go proxy/checksum service, inspect the resulting version/sums/license metadata,
 and run the examples outside this checkout. Record the tag/SHA, candidate digest,
-approvals and installation result in the release record. This private preparation
+approvals and installation result in the release record. Local/mock publication
+tests do not establish a successful live release or consumer installation; only
+recorded results from the first actual publication do. This private preparation
 does not make any public proxy requests.
 
 Never rewrite a published tag. Fix defects with a new immutable version; use a

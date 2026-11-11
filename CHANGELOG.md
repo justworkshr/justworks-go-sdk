@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## v1.0.0-rc.1
+
+First v1 release candidate. Publication requires release acceptance and review.
+SDK versions are independent of the public API revision.
+
+### Changes
+
 - Add maintainer-invoked `make release-check`, `make release` and `make verify-release`
   targets using exact successful main CI artifacts, immutable version tags, optional
   Git signing and clean public/private consumption checks. CI stays read-only.
@@ -20,11 +27,6 @@
 - Preserve arbitrary OAuth settings JSON numbers without float conversion.
 - Include generator-input/fixture hashes in release artifacts and validate
   generator/dependency inventory drift.
-
-## Unreleased — 1.0.0-rc.1
-
-First v1 release candidate; private until release acceptance and publication review.
-SDK versions are independent of the public API revision.
 
 ### Contract and compatibility
 
