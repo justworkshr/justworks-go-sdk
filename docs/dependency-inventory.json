@@ -276,7 +276,7 @@
     {
       "area": "runtime",
       "module": "github.com/gofrs/flock",
-      "version": "v0.13.1",
+      "version": "v0.13.2",
       "platforms": [
         "darwin",
         "linux",
