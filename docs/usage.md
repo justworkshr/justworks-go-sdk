@@ -99,9 +99,9 @@ Use generated methods when available for typed results and contract checks.
 
 ## Compatibility and upgrades
 
-The SDK has its own semantic version, separate from `APIVersion`. Candidate
-`v1.0.0-rc.1` prepares the v1 API; stable `v1.0.0` is pending release acceptance.
-Once v1 is released, compatible additions and fixes use minor/patch versions.
+The SDK has its own semantic version, separate from `APIVersion`.
+`v1.0.0` establishes the initial v1 API. Compatible additions and fixes use
+minor/patch versions.
 Breaking Go interfaces or removal of supported runtimes require a major-version
 review; v2 uses a `/v2` module path. Deprecations are documented before removal.
 

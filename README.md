@@ -3,17 +3,16 @@
 A typed Go client for the Justworks Public API, with OAuth, pagination, rate-limit
 handling, and webhook verification helpers.
 
-**Preview:** `1.0.0-rc.1` · Public API `1.39.1` · Go `1.26.11+` (`1.27.4+` for Go 1.27).
-The repository is currently internal, with no published version tags.
+**Version:** `1.0.0` · Public API `1.39.1` · Go `1.26.11+` (`1.27.4+` for Go 1.27).
+The repository is internal; installation requires Justworks GitHub access.
 
 ## Install
 
-Configure GitHub access while the repository is internal, then install a reviewed
-commit. Replace `COMMIT_SHA` with its full SHA:
+Configure GitHub access, then install the tagged version:
 
 ```sh
 export GOPRIVATE='github.com/justworkshr/*'
-go get github.com/justworkshr/justworks-go-sdk@COMMIT_SHA
+go get github.com/justworkshr/justworks-go-sdk@v1.0.0
 ```
 
 ## Quickstart

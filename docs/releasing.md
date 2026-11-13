@@ -6,11 +6,11 @@ separate registry upload. Go proxies and checksum services can retain fetched
 versions indefinitely. The v1 import path has no suffix; a breaking v2 requires
 `/v2` in the module/import paths and matching tags.
 
-## Current candidate
+## Current release
 
-`v1.0.0-rc.1` prepares the first stable Go API against Public API **1.39.1**. The
-repository is internal to Justworks, with no published tag. Apache-2.0 covers owned SDK
-code/examples; public distribution still needs the named approvals in SOL-22.
+`v1.0.0` establishes the first stable Go API against Public API **1.39.1**. The
+repository remains internal to Justworks. Apache-2.0 covers owned SDK code/examples;
+public distribution still needs the named approvals in SOL-22.
 Company API keys are fixture-tested until backend availability is confirmed.
 
 While internal, set `GOPRIVATE=github.com/justworkshr/*` and authenticated Git

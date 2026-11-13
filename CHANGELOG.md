@@ -2,12 +2,14 @@
 
 ## Unreleased
 
-## v1.0.0-rc.1
+## v1.0.0
 
-First v1 release candidate. Publication requires release acceptance and review.
+Initial v1 release of the internal Justworks Go SDK.
 SDK versions are independent of the public API revision.
 
 ### Changes
+
+- Lead documentation and executable examples with explicit `Config` / `New` setup.
 
 - Add maintainer-invoked `make release-check`, `make release` and `make verify-release`
   targets using exact successful main CI artifacts, immutable version tags, optional
@@ -68,4 +70,4 @@ SDK versions are independent of the public API revision.
   consumption; one aggregate required check.
 - Exact-source release candidate workflow with inspected/unpacked module tests,
   CycloneDX SBOMs, SHA256 manifest/checksums and retained review artifacts.
-- Apache-2.0 LICENSE/NOTICE retained. No public tag or stable-release approval implied.
+- Apache-2.0 LICENSE/NOTICE retained; repository access remains internal.

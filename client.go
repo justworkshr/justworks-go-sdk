@@ -18,7 +18,7 @@ import (
 )
 
 // Version is the SDK version, independent of the pinned public APIVersion.
-const Version = "1.0.0-rc.1"
+const Version = "1.0.0"
 
 // Response pairs typed data with a copy of the server's response metadata.
 type Response[T any] struct {
