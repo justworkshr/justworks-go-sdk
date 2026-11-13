@@ -12,7 +12,8 @@ import (
 )
 
 // Config holds one credential type and one company connection. App credentials
-// remain separate from the token cache. Zero values select production defaults.
+// remain separate from the token cache. Zero values select production defaults;
+// environment configuration is read only by the explicit ConfigFromEnv/FromEnv helpers.
 type Config struct {
 	Environment, BaseURL, AuthorizeURL, TokenURL, RedirectURI string
 	ClientID, ClientSecret, APIKey, AccessToken, RefreshToken string

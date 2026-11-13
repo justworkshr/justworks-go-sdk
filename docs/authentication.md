@@ -1,5 +1,8 @@
 # Authentication and token ownership
 
+Pass a `Config` to `New`; the SDK does not discover or merge `JUSTWORKS_*`
+variables by default. Your application owns loading its settings and secrets.
+
 Managed admin connections use one environment, registered app, and explicitly
 named company connection. The cache binding hashes environment, API/consent/token
 endpoints, client ID and `ConnectionID`. Use a different connection ID for each
@@ -94,7 +97,10 @@ after establishing the cache; otherwise a reset can seed that old grant again. A
 exclusive of all other credential sources and must return a valid bare bearer
 string for the intended company. Provider errors and logging belong to the caller.
 
-## Environment configuration
+## Environment configuration (opt-in)
+
+Only `ConfigFromEnv` and `FromEnv` read these variables. The `jw` CLI explicitly
+uses `FromEnv`; `New(Config)` and `NewOAuthClient(Config)` ignore them.
 
 | Variable | Default / meaning |
 | --- | --- |

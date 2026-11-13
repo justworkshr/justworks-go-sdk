@@ -25,16 +25,18 @@ errors must surface with no plaintext fallback.
 
 1. Configure `company.basic:read time_off:read` on the staging app in the portal.
    Set app ID/secret, exact registered loopback redirect and a unique connection
-   ID; leave SDK scopes unset. Verify that consent with no `scope` parameter uses
-   the registered-app permissions. Use the default OS store and keep app
-   configuration separate from tokens. Live default-scope behavior still needs
+   ID in the example's explicit `Config`; leave SDK scopes unset. Verify that
+   consent with no `scope` parameter uses the registered-app permissions. Use the
+   default OS store and keep app configuration separate from tokens. Live default-scope behavior still needs
    server acceptance; fixture tests cannot establish it.
-2. Run `go run ./cmd/jw doctor`. It sends no credentials and compares metadata
-   and the exact public contract hash. Staging can lead/lag production: resolve
+2. Run `JUSTWORKS_ENVIRONMENT=staging go run ./cmd/jw doctor`. This CLI explicitly
+   reads environment settings; the SDK example does not. The command sends no
+   credentials and compares metadata and the exact public contract hash. Staging can lead/lag production: resolve
    meaningful contract differences before acceptance; this is not an auth test.
-3. Run `go run ./cmd/jw reset`, then `go run ./examples/pto-report`. The first
-   resource call must open consent without an application-side login call. Verify
-   the intended synthetic company in consent and via `Company.Get`'s ID (never
+3. Reset that same configured connection with `ClearTokens(ctx)` (or `jw reset`
+   with matching explicit CLI environment settings), then run
+   `go run ./examples/pto-report`. The first resource call must open consent
+   without an application-side login call. Verify the intended synthetic company in consent and via `Company.Get`'s ID (never
    rely on `ConnectionID` alone). Reports go to stdout; consent goes to stderr.
 4. Repeat: valid credentials must reuse the stored connection. Exercise expiry
    and concurrent refresh; rotating replacements must be persisted before use.
@@ -43,14 +45,26 @@ errors must surface with no plaintext fallback.
    URL consent when the automatic browser opener is unavailable.
 6. Reset only tokens and repeat first use with the same app configuration.
    Revoke the grant in the portal: resource 401/403 must be actionable and must
-   not replay the call or loop consent. Explicit `jw login` reconnects. Invalid
-   refresh may begin one new interactive authorization.
-7. Set `JUSTWORKS_INTERACTIVE=false`. A missing/revoked/uncertain grant must return
-   an actionable error and must not open a browser. A valid connection should work.
+   not replay the call or loop consent. Explicit `client.Login(ctx)` reconnects
+   the configured client. Invalid refresh may begin one new interactive authorization.
+7. Set `Headless: true` in the example's `Config` and construct a new client with
+   that config. A missing/revoked/uncertain grant must return an actionable error
+   and must not open a browser. A valid connection should work. Set `Headless`
+   back to `false` before the next interactive test.
 
-Separately establish a new connection with `JUSTWORKS_SCOPES='time_off:read'` and
-verify an explicit subset on consent and the PTO report. This grant need not
-permit `Company.Get`; verify the intended synthetic company in consent.
+For the explicit-subset test, set these fields in the config passed to `New`:
+
+```go
+config.Headless = false
+config.Scopes = []string{"time_off:read"}
+config.ConnectionID = "sdk-acceptance-pto-only" // a fresh, dedicated connection
+```
+
+Construct a new client and run the PTO report with this config. Verify the subset
+on consent and in the returned grant. This grant need not permit `Company.Get`;
+verify the intended synthetic company in consent. Do not reuse a broader cached
+grant for this test. `JUSTWORKS_INTERACTIVE` and `JUSTWORKS_SCOPES` cannot change
+these examples because they call `New(config)`, not `FromEnv`.
 
 Provision enough synthetic records to exercise more than one page. Compare page
 calls and iteration with the same filters, including next-month PTO dates. Verify

@@ -3,19 +3,28 @@ package main
 import (
 	"context"
 	"fmt"
-	justworks "github.com/justworkshr/justworks-go-sdk"
 	"os"
 	"time"
+
+	justworks "github.com/justworkshr/justworks-go-sdk"
 )
 
 func main() {
-	if e := run(); e != nil {
+	// Populate this config from your application's settings or secret provider.
+	config := justworks.Config{
+		Environment:  "staging",
+		ClientID:     "your-client-id",
+		ClientSecret: "your-client-secret",
+		ConnectionID: "my-company",
+		RedirectURI:  "http://127.0.0.1:8765/callback",
+	}
+	if e := run(config); e != nil {
 		fmt.Fprintln(os.Stderr, e)
 		os.Exit(1)
 	}
 }
-func run() error {
-	client, e := justworks.FromEnv()
+func run(config justworks.Config) error {
+	client, e := justworks.New(config)
 	if e != nil {
 		return e
 	}

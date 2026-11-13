@@ -71,6 +71,7 @@ type Client struct {
 }
 
 // New constructs a client without making network requests or opening a browser.
+// It uses only the supplied Config; JUSTWORKS_* environment variables are ignored.
 // Managed OAuth consent is deferred until the first authenticated resource call.
 func New(config Config, options ...Option) (*Client, error) {
 	cfg, err := normalizeConfig(config)
@@ -106,7 +107,8 @@ func New(config Config, options ...Option) (*Client, error) {
 	return c, nil
 }
 
-// FromEnv constructs a client using ConfigFromEnv.
+// FromEnv explicitly opts into JUSTWORKS_* environment configuration.
+// Use New with a Config when your application supplies its own settings.
 func FromEnv(options ...Option) (*Client, error) {
 	cfg, err := ConfigFromEnv()
 	if err != nil {

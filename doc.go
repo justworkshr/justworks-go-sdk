@@ -1,8 +1,11 @@
 // Package justworks provides a typed, context-aware client for the Justworks
-// Public API. Create a reusable Client with New or FromEnv, then call its
+// Public API. Pass a Config to New to create a reusable Client, then call its
 // Company, Members, Payrolls, Paystubs, Deductions, Subscriptions or TimeOff
 // service. Each operation returns a Response containing typed Data, HTTP status,
 // copied headers and a request ID. Cursor resources also provide lazy iterators.
+//
+// New never reads JUSTWORKS_* environment variables. FromEnv is an explicit
+// opt-in convenience for applications that want environment configuration.
 //
 // # Authentication
 //

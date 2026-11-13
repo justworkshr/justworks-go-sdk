@@ -14,15 +14,23 @@ import (
 )
 
 func main() {
-	if e := run(); e != nil {
+	// Populate this config from your application's settings or secret provider.
+	config := justworks.Config{
+		Environment:  "staging",
+		ClientID:     "your-client-id",
+		ClientSecret: "your-client-secret",
+		ConnectionID: "my-company",
+		RedirectURI:  "http://127.0.0.1:8765/callback",
+	}
+	if e := run(config); e != nil {
 		fmt.Fprintln(os.Stderr, e)
 		os.Exit(1)
 	}
 }
-func run() error {
+func run(config justworks.Config) error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
-	client, e := justworks.FromEnv()
+	client, e := justworks.New(config)
 	if e != nil {
 		return e
 	}
