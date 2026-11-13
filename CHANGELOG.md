@@ -1,0 +1,71 @@
+# Changelog
+
+## Unreleased
+
+## v1.0.0-rc.1
+
+First v1 release candidate. Publication requires release acceptance and review.
+SDK versions are independent of the public API revision.
+
+### Changes
+
+- Add maintainer-invoked `make release-check`, `make release` and `make verify-release`
+  targets using exact successful main CI artifacts, immutable version tags, optional
+  Git signing and clean public/private consumption checks. CI stays read-only.
+
+- Bound retry coordinator waits by the remaining retry budget and recheck before
+  sending; retain prior response metadata/transport causes and release unused permits.
+- Publish Justworks' existing private security-reporting contact and mark webhook
+  receiving experimental until deployed signature compatibility is verified.
+
+- Add webhook verification helpers, independently signed fixtures, typed receiving
+  models and a durable receiver example. Deployed compatibility remains unverified.
+- Add typed rate-limit metadata, shared cancelable coordination/hooks and correct
+  server-minimum retry handling, including overflow fail-closed behavior.
+- Preserve complete OAuth responses and avoid constructing managed stores in
+  stateless helper/provider/static-token/API-key paths.
+- Preserve arbitrary OAuth settings JSON numbers without float conversion.
+- Include generator-input/fixture hashes in release artifacts and validate
+  generator/dependency inventory drift.
+
+### Contract and compatibility
+
+- Pin public OpenAPI **1.39.1**, covering all **28 public operations**.
+- PTO approval/decline now returns `Response[TimeOffRequest]` with authoritative
+  status/review notes, matching the live API's 200 response. Adds optional private
+  review notes and paystub compensated-minute fields.
+- Removes `Company.Jurisdictions`, `Jurisdiction` and `ListJurisdictionsResponse`
+  because that operation/schemas were removed from the public contract. This and
+  the PTO response change break the earlier untagged alpha API before v1 freezes.
+- Retains native models, future fields/enums, nullable values, lazy pagination,
+  response metadata, context-aware transport and bounded eligible GET retries.
+
+### Authentication and reliability
+
+- Managed first-use state/S256 consent, platform storage and serialized rotating
+  refresh; GET-only API keys and partner-owned token integrations remain supported.
+- Scopes are optional: omit the OAuth `scope` parameter by default to use the
+  authorization server's registered-app permissions. Explicit subsets remain
+  supported and checked; existing grants retain their permissions until reconnect.
+- Finishes the browser callback response before shutdown, fixing an intermittent
+  first-consent connection reset.
+- Keeps manual consent available after automatic browser-launch failure when
+  instructions are enabled; canceled openers preserve the context error.
+- Persists managed token seeds before use and permits explicit reset/reconnection
+  for seeded managed clients. Documented scope inheritance avoids false re-consent.
+- Handles cancellation within a fetched page, bounds retry arithmetic safely,
+  rejects invalid scopes/options/limits, and redacts detailed transport formatting.
+- Adds an explicit native credential-store acceptance probe using synthetic data.
+- Requires patched Go 1.26.11+ / 1.27.4+ for GO-2026-6809 and GO-2026-6859;
+  CI pins supported patched toolchains.
+
+### Developer experience and delivery
+
+- Go package documentation, executable examples, scoped-write/error/upgrade guides
+  and separate consuming applications, including next-month PTO CSV.
+- CI: four OS/Go jobs, runtime/tools race tests, vet, Staticcheck, gofmt, Actionlint,
+  deterministic generation, module hygiene, vulnerability/secret scans and external
+  consumption; one aggregate required check.
+- Exact-source release candidate workflow with inspected/unpacked module tests,
+  CycloneDX SBOMs, SHA256 manifest/checksums and retained review artifacts.
+- Apache-2.0 LICENSE/NOTICE retained. No public tag or stable-release approval implied.
