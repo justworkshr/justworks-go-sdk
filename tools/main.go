@@ -14,6 +14,7 @@ import (
 	"strings"
 
 	"github.com/getkin/kin-openapi/openapi3"
+	"github.com/justworkshr/justworks-go-sdk/tools/internal/privatefile"
 	"github.com/oapi-codegen/oapi-codegen/v2/pkg/codegen"
 	"go.yaml.in/yaml/v3"
 )
@@ -29,7 +30,7 @@ func write(path string, b []byte) {
 	if e != nil {
 		panic(fmt.Sprintf("%s: %s\n%s", path, e, b))
 	}
-	must(os.WriteFile(path, formatted, 0644))
+	must(privatefile.WriteFile(path, formatted))
 }
 
 func main() {
@@ -451,8 +452,8 @@ func generateFixtures(root string, spec *openapi3.T, names map[string]string) {
 	}
 	raw, e := json.MarshalIndent(cases, "", "  ")
 	must(e)
-	must(os.MkdirAll(filepath.Join(root, "testdata"), 0755))
-	must(os.WriteFile(filepath.Join(root, "testdata/operations.json"), append(raw, '\n'), 0644))
+	must(os.MkdirAll(filepath.Join(root, "testdata"), 0700))
+	must(privatefile.WriteFile(filepath.Join(root, "testdata/operations.json"), append(raw, '\n')))
 }
 
 func generatorVersion() string {

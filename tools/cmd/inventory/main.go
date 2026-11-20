@@ -13,6 +13,8 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+
+	"github.com/justworkshr/justworks-go-sdk/tools/internal/privatefile"
 )
 
 type licenseFile struct {
@@ -135,5 +137,5 @@ func run(root string, check bool) error {
 		}
 		return nil
 	}
-	return os.WriteFile(path, data, 0644)
+	return privatefile.WriteFile(path, data)
 }
