@@ -18,6 +18,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/justworkshr/justworks-go-sdk/tools/internal/privatefile"
 	"golang.org/x/mod/semver"
 )
 
@@ -129,7 +130,7 @@ func prepare(version, commit, source, dir string) error {
 		return err
 	}
 	data = append(data, '\n')
-	if err = os.WriteFile(filepath.Join(dir, "manifest.json"), data, 0644); err != nil {
+	if err = privatefile.WriteFile(filepath.Join(dir, "manifest.json"), data); err != nil {
 		return err
 	}
 	m.Artifacts = append(m.Artifacts, artifact{"manifest.json", fmt.Sprintf("%x", sha256.Sum256(data))})
@@ -138,7 +139,7 @@ func prepare(version, commit, source, dir string) error {
 	for _, a := range m.Artifacts {
 		fmt.Fprintf(&sums, "%s  %s\n", a.SHA256, a.Name)
 	}
-	return os.WriteFile(filepath.Join(dir, "SHA256SUMS"), []byte(sums.String()), 0644)
+	return privatefile.WriteFile(filepath.Join(dir, "SHA256SUMS"), []byte(sums.String()))
 }
 
 // The source export has no .git directory. Bind the scanner's unversioned root
@@ -195,7 +196,7 @@ func bindSBOM(path, version, commit string) error {
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(path, append(raw, '\n'), 0644)
+	return privatefile.WriteFile(path, append(raw, '\n'))
 }
 
 func constant(path, name string) (string, error) {

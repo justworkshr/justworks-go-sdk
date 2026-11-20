@@ -6,13 +6,16 @@ import (
 	"bytes"
 	"flag"
 	"fmt"
-	"golang.org/x/mod/module"
-	"golang.org/x/mod/semver"
-	modzip "golang.org/x/mod/zip"
 	"io"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
+
+	"github.com/justworkshr/justworks-go-sdk/tools/internal/privatefile"
+	"golang.org/x/mod/module"
+	"golang.org/x/mod/semver"
+	modzip "golang.org/x/mod/zip"
 )
 
 func main() {
@@ -45,9 +48,22 @@ func run() error {
 		return e
 	}
 	prefix := version.Path + "@" + version.Version + "/"
+	// Load only these literal source paths; archive entries never become disk paths.
+	license, e := os.ReadFile(filepath.Join(source, "LICENSE"))
+	if e != nil {
+		return e
+	}
+	notice, e := os.ReadFile(filepath.Join(source, "NOTICE"))
+	if e != nil {
+		return e
+	}
+	expectedLicenses := map[string][]byte{"LICENSE": license, "NOTICE": notice}
 	seen := map[string]bool{}
 	for _, file := range reader.File {
-		name := strings.TrimPrefix(file.Name, prefix)
+		name, e := archiveName(file.Name, prefix)
+		if e != nil {
+			return e
+		}
 		seen[name] = true
 		lower := strings.ToLower(name)
 		if err := checkName(lower); err != nil {
@@ -63,11 +79,7 @@ func run() error {
 			if e != nil {
 				return e
 			}
-			expected, e := os.ReadFile(filepath.Join(source, name))
-			if e != nil {
-				return e
-			}
-			if !bytes.Equal(raw, expected) {
+			if !bytes.Equal(raw, expectedLicenses[name]) {
 				return fmt.Errorf("license content mismatch")
 			}
 		}
@@ -78,7 +90,7 @@ func run() error {
 		}
 	}
 	if *output != "" {
-		if err := os.WriteFile(*output, archive.Bytes(), 0644); err != nil {
+		if err := privatefile.WriteFile(*output, archive.Bytes()); err != nil {
 			return err
 		}
 	}
@@ -93,4 +105,13 @@ func checkName(name string) error {
 		}
 	}
 	return nil
+}
+
+// Module archives use slash-separated relative names under one exact module prefix.
+func archiveName(name, prefix string) (string, error) {
+	relative, ok := strings.CutPrefix(name, prefix)
+	if !ok || !fs.ValidPath(relative) || relative == "." || strings.ContainsAny(relative, "\\:\x00") {
+		return "", fmt.Errorf("invalid module archive path: %q", name)
+	}
+	return relative, nil
 }
