@@ -87,6 +87,8 @@ func main() {
 	must(opts.Validate())
 	output, e := codegen.Generate(spec, opts)
 	must(e)
+	output, e = preserveStandardJSON(output)
+	must(e)
 	// OAuth model formatting must not casually print secrets. Serialization stays explicit.
 	for _, name := range []string{"OAuthTokenRequest", "OAuthTokenResponse", "RevokeOAuthTokenRequest"} {
 		output += fmt.Sprintf("\nfunc (%s) String() string { return %q }\nfunc (%s) GoString() string { return %q }\n", name, name+"{redacted}", name, name+"{redacted}")
@@ -131,6 +133,8 @@ func main() {
 	eventSpec, e := loader.LoadFromData(eventRaw)
 	must(e)
 	eventOutput, e := codegen.Generate(eventSpec, opts)
+	must(e)
+	eventOutput, e = preserveStandardJSON(eventOutput)
 	must(e)
 	eventNames := make([]string, 0, len(prefixed))
 	for name := range prefixed {

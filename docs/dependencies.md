@@ -16,8 +16,8 @@ Runtime dependencies across macOS/Linux/Windows:
 | github.com/godbus/dbus/v5 | v5.2.4 | BSD-2-Clause |
 | golang.org/x/sys | v0.49.0 | BSD-3-Clause |
 
-The separate generator module pins oapi-codegen v2.8.2 (Apache-2.0),
-kin-openapi v0.152.0 (MIT), and supporting modules in tools/go.mod/go.sum.
+The separate generator module pins oapi-codegen v2.9.0 (Apache-2.0),
+kin-openapi v0.153.0 (MIT), and supporting modules in tools/go.mod/go.sum.
 [`dependency-inventory.json`](dependency-inventory.json) records compiled runtime
 and generator/release-tool module versions and original license/NOTICE file checksums from
 the module cache. YAML packages include files under MIT and Apache terms; retain

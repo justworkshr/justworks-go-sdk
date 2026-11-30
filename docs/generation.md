@@ -6,9 +6,11 @@ SHA256 `cae9d9efda9d9669b66a943e62de0d6ac72d47b9903a2870d38a60c74760d7c7`.
 
 `go generate ./...` executes the separate `tools` module. It checks the checksum,
 disables external schema references, applies Go initialism naming and native `Date` mappings, and makes
-OpenAPI's omitted additional-properties default explicit in memory. It emits:
+OpenAPI's omitted additional-properties default explicit in memory. The generated models continue to use
+the standard `encoding/json` codec rather than the generator's process-global configurable codec;
+the compatibility transformation rejects unexpected runtime references. It emits:
 
-- `models.gen.go`: oapi-codegen **v2.8.2**, including unknown-field preservation
+- `models.gen.go`: oapi-codegen **v2.9.0**, including unknown-field preservation
   and redacted OAuth model formatting.
 - `webhook_models.gen.go`: receiving-only types from `openapi/webhooks.json`;
   webhook nullability stays separate from REST models.
@@ -16,6 +18,12 @@ OpenAPI's omitted additional-properties default explicit in memory. It emits:
 - `operations.gen.go`: full operation inventory and source identity.
 - `testdata/operations.json`: fabricated type-based request/response fixtures for
   invoking all 28 operations over HTTP; not employee data or live acceptance.
+
+Generator v2.9.0 has no option to retain `encoding/json`; it supports full
+user-template overrides instead. The SDK's union and additional-property models
+would require maintaining several complete upstream templates. The checked AST
+transformation keeps their other upstream behavior and fails if the generator
+introduces an unrecognized runtime reference or changes the expected imports.
 
 The native layer in client/config/oauth/storage/errors/diagnostics is maintained
 code. Generated files are never hand-edited. The tools module is excluded from
