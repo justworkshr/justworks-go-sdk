@@ -1,0 +1,4 @@
+# Default code owners for this repository.
+# Proposed by Security/IAM from team access grants, Backstage catalog ownership and recent commit history.
+# Infra will review. Adjust to the correct owning team(s) before merging.
+* @justworkshr/partner-api @justworkshr/solutions
