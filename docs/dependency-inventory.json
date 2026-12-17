@@ -247,6 +247,22 @@
     },
     {
       "area": "runtime",
+      "module": "github.com/apapsch/go-jsonmerge/v2",
+      "version": "v2.0.0",
+      "platforms": [
+        "darwin",
+        "linux",
+        "windows"
+      ],
+      "license_files": [
+        {
+          "name": "LICENSE",
+          "sha256": "80c0c1f258e2364312f46c5f6dc1a6ced27593f889d2146369e0b1ae033ecff6"
+        }
+      ]
+    },
+    {
+      "area": "runtime",
       "module": "github.com/danieljoos/wincred",
       "version": "v1.2.3",
       "platforms": [
@@ -291,6 +307,22 @@
     },
     {
       "area": "runtime",
+      "module": "github.com/google/uuid",
+      "version": "v1.6.0",
+      "platforms": [
+        "darwin",
+        "linux",
+        "windows"
+      ],
+      "license_files": [
+        {
+          "name": "LICENSE",
+          "sha256": "0a8d61ed3cbfd5312326e8126c31ce9c627a283adc99131b56896d29ada04b2d"
+        }
+      ]
+    },
+    {
+      "area": "runtime",
       "module": "github.com/oapi-codegen/nullable",
       "version": "v1.2.0",
       "platforms": [
@@ -302,6 +334,22 @@
         {
           "name": "LICENSE",
           "sha256": "d41218ff141de28756b85f79958bc33e077e9bfa6bd695b5e2b8736b779f5a9d"
+        }
+      ]
+    },
+    {
+      "area": "runtime",
+      "module": "github.com/oapi-codegen/runtime",
+      "version": "v1.10.0",
+      "platforms": [
+        "darwin",
+        "linux",
+        "windows"
+      ],
+      "license_files": [
+        {
+          "name": "LICENSE",
+          "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
         }
       ]
     },

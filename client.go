@@ -18,7 +18,7 @@ import (
 )
 
 // Version is the SDK version, independent of the pinned public APIVersion.
-const Version = "1.0.0"
+const Version = "1.1.0"
 
 // Response pairs typed data with a copy of the server's response metadata.
 type Response[T any] struct {
@@ -60,6 +60,8 @@ type Client struct {
 	announce         func(string)
 	retry            RetryPolicy
 	maxResponseBytes int64
+	Benefits         *BenefitsService
+	Webhooks         *WebhooksService
 	Company          *CompanyService
 	Members          *MembersService
 	Payrolls         *PayrollsService
@@ -96,6 +98,8 @@ func New(config Config, options ...Option) (*Client, error) {
 	clone := *c.http
 	clone.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
 	c.http = &clone
+	c.Benefits = &BenefitsService{c}
+	c.Webhooks = &WebhooksService{c}
 	c.Company = &CompanyService{c}
 	c.Members = &MembersService{c}
 	c.Payrolls = &PayrollsService{c}

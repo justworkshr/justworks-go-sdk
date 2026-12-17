@@ -21,8 +21,8 @@ The helper supports `X-Justworks-Webhook-Signature-Timestamp` in Unix seconds an
 signatures. It signs timestamp + literal period + exact raw body bytes using the
 literal signing-secret bytes. Constant-time comparison precedes JSON parsing;
 base64/dot alternatives are rejected. Use webhook secrets, never OAuth credentials.
-This matches inspected backend signing code. Pinned OpenAPI1.39.1 prose describes
-a different encoding; deployed compatibility remains unverified.
+This matches the pinned OpenAPI 1.103.0 signature documentation and inspected
+backend signing code; deployed compatibility remains unverified.
 
 Defaults:1MiB body,8KiB headers, eight signatures/secrets, and an inclusive
 five-minute past/future timestamp tolerance. Bounds/tolerance are SDK choices,

@@ -39,8 +39,7 @@ cluster quota enforcement.
 
 Quota and budget scope belong to the API's OpenAPI definition. Configure the
 shared budget key from that API guidance and use response hints; the SDK does not
-invent a quota, fixed refill window or allowance per account/process. This update
-does not change the pinned Public API1.39.1 snapshot or assume upcoming spec content.
+invent a quota, fixed refill window or allowance per account/process. The current pinned contract is Public API 1.103.0.
 
 The optional synchronous `WithRequestHook` provides method, pinned operation name
 (never a raw URL/resource ID), status, duration, attempt, request ID and rate hints;

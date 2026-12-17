@@ -2,6 +2,36 @@
 
 ## Unreleased
 
+## v1.1.0
+
+### Added
+
+- Refresh the checksum-pinned public OpenAPI contract from 1.39.1 to 1.103.0;
+  generate typed coverage for all 43 operations (15 added).
+- Add benefits plans, offerings and enrollments; member creation and member benefits;
+  time-off request reads, updates and cancellation; webhook listing, resume and simulation.
+- Add `Members.UpdateAndGet` for the returned member and `TimeOff.BalancesReportPage`
+  / `IterBalancesReportPage` for the newly paginated balance report.
+- Preserve member-creation union discriminator, inherited fields and unknown JSON fields.
+
+### Compatibility
+
+- Retain v1.0.0 model names, field names, date/null representations and method signatures.
+  `Members.Update` and `TimeOff.BalancesReport` remain available with their original signatures.
+- Use a minor release for the added public API surface; API contract and SDK versions
+  remain independent. Existing release tags are unchanged.
+
+### Security
+
+- Require patched Go 1.26.12+ / 1.27.5+ and update CI to address standard-library
+  advisories GO-2026-7049, GO-2026-7051 and GO-2026-7052.
+
+### Documentation
+
+- Update public installation instructions and package-documentation links; GitHub
+  authentication and `GOPRIVATE` are no longer required for this public module.
+
+
 ## v1.0.0
 
 Initial v1 release of the internal Justworks Go SDK.

@@ -51,31 +51,55 @@ func main() {
 	// Make that default explicit for the model generator, without modifying source.
 	var document map[string]any
 	must(yaml.Unmarshal(raw, &document))
-	var visit func(any)
-	visit = func(node any) {
+	preserveV1GoAPI(document)
+	var visit func(any, bool)
+	visit = func(node any, implicitAdditionalProperties bool) {
 		switch n := node.(type) {
 		case map[string]any:
 			if allowed, ok := n["additionalProperties"].(bool); ok && allowed {
 				n["additionalProperties"] = map[string]any{"x-go-type": "json.RawMessage"}
 			}
-			if n["format"] == "date" {
+			if _, explicit := n["x-go-type"]; n["format"] == "date" && !explicit {
 				n["x-go-type"] = "Date"
 			}
-			if _, ok := n["properties"]; ok {
+			if _, ok := n["properties"]; ok && implicitAdditionalProperties {
 				if _, explicit := n["additionalProperties"]; !explicit {
 					n["additionalProperties"] = map[string]any{"x-go-type": "json.RawMessage"}
 				}
 			}
-			for _, child := range n {
-				visit(child)
+			for key, child := range n {
+				// An allOf extension inherits the referenced object's unknown-field
+				// map. Adding a second map to its inline fragment makes oapi-codegen
+				// unable to merge otherwise compatible object schemas.
+				if key == "allOf" {
+					parts, _ := child.([]any)
+					hasObjectRef := false
+					for _, part := range parts {
+						fragment, _ := part.(map[string]any)
+						ref, _ := fragment["$ref"].(string)
+						if strings.HasPrefix(ref, "#/components/schemas/") {
+							components := document["components"].(map[string]any)["schemas"].(map[string]any)
+							base, _ := components[strings.TrimPrefix(ref, "#/components/schemas/")].(map[string]any)
+							_, hasProperties := base["properties"]
+							hasObjectRef = hasObjectRef || hasProperties
+						}
+					}
+					if hasObjectRef && len(parts) > 1 {
+						for _, part := range parts {
+							visit(part, false)
+						}
+						continue
+					}
+				}
+				visit(child, true)
 			}
 		case []any:
 			for _, child := range n {
-				visit(child)
+				visit(child, true)
 			}
 		}
 	}
-	visit(document)
+	visit(document, true)
 	normalized, e := yaml.Marshal(document)
 	must(e)
 	loader := openapi3.NewLoader()
@@ -125,7 +149,7 @@ func main() {
 		prefixed["Event"+name] = schema
 	}
 	eventDoc := map[string]any{"openapi": "3.0.3", "info": map[string]any{"title": "Webhook receiving events", "version": "1"}, "paths": map[string]any{}, "components": map[string]any{"schemas": prefixed}}
-	visit(eventDoc)
+	visit(eventDoc, true)
 	eventRaw, e := json.Marshal(eventDoc)
 	must(e)
 	eventSpec, e := loader.LoadFromData(eventRaw)
@@ -341,6 +365,18 @@ func sample(s *openapi3.SchemaRef, depth int) any {
 		if scalar != nil {
 			return scalar
 		}
+		// Required fields declared by an allOf extension may live in its
+		// referenced base, rather than in that extension's own properties.
+		for _, part := range v.AllOf {
+			for _, name := range part.Value.Required {
+				if _, exists := out[name]; exists {
+					continue
+				}
+				if property := composedProperty(v, name); property != nil {
+					out[name] = sample(property, depth+1)
+				}
+			}
+		}
 		return out
 	}
 	if len(v.OneOf) > 0 {
@@ -381,6 +417,18 @@ func sample(s *openapi3.SchemaRef, depth int) any {
 		}
 		return "fixture"
 	}
+}
+
+func composedProperty(schema *openapi3.Schema, name string) *openapi3.SchemaRef {
+	if property := schema.Properties[name]; property != nil {
+		return property
+	}
+	for _, part := range schema.AllOf {
+		if property := composedProperty(part.Value, name); property != nil {
+			return property
+		}
+	}
+	return nil
 }
 func generateFixtures(root string, spec *openapi3.T, names map[string]string) {
 	cases := []map[string]any{}

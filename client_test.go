@@ -58,7 +58,7 @@ func TestEveryPublicOperation(t *testing.T) {
 	if e = json.Unmarshal(raw, &cases); e != nil {
 		t.Fatal(e)
 	}
-	if len(cases) != 28 || len(Operations()) != 28 {
+	if len(cases) != 43 || len(Operations()) != 43 {
 		t.Fatal("incomplete public inventory")
 	}
 	seen := map[string]bool{}
@@ -554,7 +554,7 @@ func TestEveryCursorResource(t *testing.T) {
 			}
 		})
 	}
-	if count != 7 {
+	if count != 16 {
 		t.Fatal("cursor inventory changed", count)
 	}
 }

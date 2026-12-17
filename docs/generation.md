@@ -1,7 +1,7 @@
 # Contract and generation
 
-`openapi/public-api.yaml` is the unchanged published Public API 1.39.1 contract,
-SHA256 `cae9d9efda9d9669b66a943e62de0d6ac72d47b9903a2870d38a60c74760d7c7`.
+`openapi/public-api.yaml` is the published Public API 1.103.0 contract,
+SHA256 `c6e6d970b6bc56cf6dd9a65b5c7a9e8a7267ec467f188559eb42a2e2df2790d5`.
 `openapi/source.json` records its source URL, inventory and generator pin.
 
 `go generate ./...` executes the separate `tools` module. It checks the checksum,
@@ -15,7 +15,7 @@ OpenAPI's omitted additional-properties default explicit in memory. It emits:
 - `resources.gen.go`: native context-aware typed resource methods and iterators.
 - `operations.gen.go`: full operation inventory and source identity.
 - `testdata/operations.json`: fabricated type-based request/response fixtures for
-  invoking all 28 operations over HTTP; not employee data or live acceptance.
+  invoking all 43 operations over HTTP; not employee data or live acceptance.
 
 The native layer in client/config/oauth/storage/errors/diagnostics is maintained
 code. Generated files are never hand-edited. The tools module is excluded from
@@ -32,5 +32,16 @@ models. It comes from backend source d0b7e60c4d00ae4b15c0a9308cd3c19435edf826,
 `api/v1/docs/webhook.yaml`; the maintained helper implements verification directly.
 Independent OpenSSL-signed receiving vectors live in `testdata/webhooks/`, and rate
 parser cases live in `testdata/rate-limit-vectors.json`. Release artifacts hash
-these inputs directly. API rate-limit definitions belong to OpenAPI; the pinned
-Public API1.39.1 snapshot is unchanged by this SDK update.
+these inputs directly. API rate-limit definitions belong to the pinned OpenAPI contract.
+
+## Go v1 compatibility
+
+`tools/compatibility.go` preserves the v1.0.0 Go names and scalar/date/null
+representations in the generator's in-memory document when upstream annotations
+change. The downloaded source is never edited. Composed object extensions share
+the base object's unknown-field map, including lossless raw JSON numbers.
+
+Legacy schema names remain aliases in `compatibility.go`. `Members.Update` keeps
+its empty response type; `UpdateAndGet` exposes the returned member.
+`TimeOff.BalancesReport` keeps its two-argument signature for the first page;
+`BalancesReportPage` and `IterBalancesReportPage` accept pagination options.
