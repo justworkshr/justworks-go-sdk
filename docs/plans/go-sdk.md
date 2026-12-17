@@ -5,7 +5,7 @@ Private standalone module for SOL-12, following the
 Apache-2.0 for owned SDK code/examples. Source publication and registry/proxy
 distribution remain subject to SOL-22 review.
 
-- Go 1.26.11+ / Go 1.27.4+ (CI: both supported branches), context-aware net/http, typed calls for all 28 public operations.
+- Go 1.26.12+ / Go 1.27.5+ (CI: both supported branches), context-aware net/http, typed calls for all 28 public operations.
 - Pinned unmodified public OpenAPI, pinned oapi-codegen, deterministic model,
   operation and lazy iterator generation, unknown fields/enums retained.
 - Exclusive GET-only keys or OAuth, automatic admin consent and rotating refresh,

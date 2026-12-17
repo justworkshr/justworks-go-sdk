@@ -3,7 +3,7 @@
 A typed Go client for the Justworks Public API, with OAuth, pagination, rate-limit
 handling, and webhook verification helpers.
 
-**Version:** `1.0.0` · Public API `1.39.1` · Go `1.26.11+` (`1.27.4+` for Go 1.27).
+**Version:** `1.0.0` · Public API `1.39.1` · Go `1.26.12+` (`1.27.5+` for Go 1.27).
 The repository is public; installation does not require GitHub authentication or
 a `GOPRIVATE` setting.
 
