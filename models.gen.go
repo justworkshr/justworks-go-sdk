@@ -5,10 +5,13 @@ package justworks
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"time"
 
 	"github.com/oapi-codegen/nullable"
+	"github.com/oapi-codegen/runtime"
+	openapi_types "github.com/oapi-codegen/runtime/types"
 )
 
 // Defines values for AddressType.
@@ -29,6 +32,54 @@ func (e AddressType) Valid() bool {
 	case AddressTypeOffice:
 		return true
 	case AddressTypePrimary:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CompensationType.
+const (
+	Hourly CompensationType = "hourly"
+	Salary CompensationType = "salary"
+)
+
+// Valid indicates whether the value is a known member of the CompensationType enum.
+func (e CompensationType) Valid() bool {
+	switch e {
+	case Hourly:
+		return true
+	case Salary:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CreateContractorMemberType.
+const (
+	Contractor CreateContractorMemberType = "contractor"
+)
+
+// Valid indicates whether the value is a known member of the CreateContractorMemberType enum.
+func (e CreateContractorMemberType) Valid() bool {
+	switch e {
+	case Contractor:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CreateEmployeeFullTimeMemberType.
+const (
+	EmployeeFullTime CreateEmployeeFullTimeMemberType = "employee_full_time"
+)
+
+// Valid indicates whether the value is a known member of the CreateEmployeeFullTimeMemberType enum.
+func (e CreateEmployeeFullTimeMemberType) Valid() bool {
+	switch e {
+	case EmployeeFullTime:
 		return true
 	default:
 		return false
@@ -188,6 +239,24 @@ func (e EmploymentLocationType) Valid() bool {
 	case EmploymentLocationTypeOffice:
 		return true
 	case EmploymentLocationTypeRemote:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ExemptionStatus.
+const (
+	Exempt    ExemptionStatus = "exempt"
+	Nonexempt ExemptionStatus = "nonexempt"
+)
+
+// Valid indicates whether the value is a known member of the ExemptionStatus enum.
+func (e ExemptionStatus) Valid() bool {
+	switch e {
+	case Exempt:
+		return true
+	case Nonexempt:
 		return true
 	default:
 		return false
@@ -698,6 +767,24 @@ func (e PhoneType) Valid() bool {
 	}
 }
 
+// Defines values for RecipientEmail.
+const (
+	HomeEmail RecipientEmail = "home_email"
+	WorkEmail RecipientEmail = "work_email"
+)
+
+// Valid indicates whether the value is a known member of the RecipientEmail enum.
+func (e RecipientEmail) Valid() bool {
+	switch e {
+	case HomeEmail:
+		return true
+	case WorkEmail:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ReportStatus.
 const (
 	ReportStatusError   ReportStatus = "error"
@@ -848,6 +935,108 @@ func (e TokenTypeHint) Valid() bool {
 	}
 }
 
+// Defines values for WebhookEventType.
+const (
+	WebhookEventTypeDepartmentCreated          WebhookEventType = "department.created"
+	WebhookEventTypeDepartmentDeleted          WebhookEventType = "department.deleted"
+	WebhookEventTypeDepartmentUpdated          WebhookEventType = "department.updated"
+	WebhookEventTypeMemberProfileCreated       WebhookEventType = "member.profile.created"
+	WebhookEventTypeMemberProfileUpdated       WebhookEventType = "member.profile.updated"
+	WebhookEventTypeMemberTerminationCanceled  WebhookEventType = "member.employment_state.termination_canceled"
+	WebhookEventTypeMemberTerminationScheduled WebhookEventType = "member.employment_state.termination_scheduled"
+)
+
+// Valid indicates whether the value is a known member of the WebhookEventType enum.
+func (e WebhookEventType) Valid() bool {
+	switch e {
+	case WebhookEventTypeDepartmentCreated:
+		return true
+	case WebhookEventTypeDepartmentDeleted:
+		return true
+	case WebhookEventTypeDepartmentUpdated:
+		return true
+	case WebhookEventTypeMemberProfileCreated:
+		return true
+	case WebhookEventTypeMemberProfileUpdated:
+		return true
+	case WebhookEventTypeMemberTerminationCanceled:
+		return true
+	case WebhookEventTypeMemberTerminationScheduled:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for WebhookStatus.
+const (
+	WebhookStatusClosed WebhookStatus = "closed"
+	WebhookStatusOpened WebhookStatus = "opened"
+)
+
+// Valid indicates whether the value is a known member of the WebhookStatus enum.
+func (e WebhookStatus) Valid() bool {
+	switch e {
+	case WebhookStatusClosed:
+		return true
+	case WebhookStatusOpened:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for WorkDay.
+const (
+	Friday    WorkDay = "friday"
+	Monday    WorkDay = "monday"
+	Saturday  WorkDay = "saturday"
+	Sunday    WorkDay = "sunday"
+	Thursday  WorkDay = "thursday"
+	Tuesday   WorkDay = "tuesday"
+	Wednesday WorkDay = "wednesday"
+)
+
+// Valid indicates whether the value is a known member of the WorkDay enum.
+func (e WorkDay) Valid() bool {
+	switch e {
+	case Friday:
+		return true
+	case Monday:
+		return true
+	case Saturday:
+		return true
+	case Sunday:
+		return true
+	case Thursday:
+		return true
+	case Tuesday:
+		return true
+	case Wednesday:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for WorkerType.
+const (
+	Manual    WorkerType = "manual"
+	NonManual WorkerType = "non-manual"
+)
+
+// Valid indicates whether the value is a known member of the WorkerType enum.
+func (e WorkerType) Valid() bool {
+	switch e {
+	case Manual:
+		return true
+	case NonManual:
+		return true
+	default:
+		return false
+	}
+}
+
 // Address defines model for Address.
 type Address struct {
 	// Type Type of the address.
@@ -893,12 +1082,426 @@ type ApproveTimeOffRequestByIDRequest struct {
 	// ReviewNote Optional employee-facing note explaining why the request is approved.
 	//
 	// Example: Approved after confirming coverage with the team.
-	ReviewNote *string `json:"review_note,omitempty"`
+	ReviewNote *MultiLineText `json:"review_note,omitempty"`
 
 	// PrivateReviewNote Optional internal review note.
 	//
 	// Example: Internal coordination note.
-	PrivateReviewNote    *string                    `json:"private_review_note,omitempty"`
+	PrivateReviewNote    *MultiLineText             `json:"private_review_note,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// BenefitCitiBikeEnrollmentDetails citibike member record from benefits-api; member_cdms_id is exposed as member_id.
+type BenefitCitiBikeEnrollmentDetails struct {
+	// CompanyAnnualCost Annual employer contribution for this member’s CitiBike membership.
+	//
+	// Example: {"amount":10000,"currency":"USD","divisor":100}
+	CompanyAnnualCost *Money `json:"company_annual_cost,omitempty"`
+
+	// MemberAnnualCost Annual member cost for the CitiBike membership.
+	//
+	// Example: {"amount":15000,"currency":"USD","divisor":100}
+	MemberAnnualCost *Money `json:"member_annual_cost,omitempty"`
+
+	// StartDate Start date of the member's CitiBike enrollment
+	//
+	// Example: 2026-01-01
+	StartDate            *Date                      `json:"start_date,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// BenefitCommuterEnrollmentDetails commuter member record from benefits-api; member_cdms_id is exposed as member_id.
+type BenefitCommuterEnrollmentDetails struct {
+	// ActiveParkingEnrollment Indicates if the member has an active parking enrollment
+	//
+	// Example: true
+	ActiveParkingEnrollment bool `json:"active_parking_enrollment"`
+
+	// ActiveTransitEnrollment Indicates if the member has an active transit enrollment
+	//
+	// Example: true
+	ActiveTransitEnrollment bool `json:"active_transit_enrollment"`
+
+	// Provider Provider from the parent company benefit program.
+	//
+	// Example: HealthEquity
+	Provider             *string                    `json:"provider,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// BenefitCustomEnrollmentDetails custom_benefits member record from benefits-api; member_cdms_id is exposed as member_id.
+type BenefitCustomEnrollmentDetails struct {
+	// Description Parent custom benefit description.
+	//
+	// Example: Reimbursement for eligible fitness and wellness expenses.
+	Description *string `json:"description,omitempty"`
+
+	// Link Parent custom benefit link.
+	//
+	// Example: https://benefits.example.com/wellness
+	Link *string `json:"link,omitempty"`
+
+	// Provider Provider from the parent company benefit program.
+	//
+	// Example: Employer wellness program
+	Provider *string `json:"provider,omitempty"`
+
+	// Title Parent custom benefit title.
+	//
+	// Example: Wellness reimbursement
+	Title                *string                    `json:"title,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// BenefitEnrollmentType [Extensible enum](https://github.com/justworkshr/spectral/blob/main/docs/api-standards.md#closed-and-extensible-enums). Benefit enrollment type. Clients must tolerate new values.
+//
+// Example: health_savings_account
+type BenefitEnrollmentType = string
+
+// BenefitFlexibleSpendingAccountEnrollmentDetails flexible_spending_account member record from benefits-api; member_cdms_id is exposed as member_id.
+type BenefitFlexibleSpendingAccountEnrollmentDetails struct {
+	// ElectionType Type of FSA election - Health FSA for health flexible spending accounts, DCRA for dependent care reimbursement accounts
+	//
+	// Example: Health FSA
+	ElectionType string `json:"election_type"`
+
+	// MemberMonthlyContributionAmount Monthly member contribution. For an annual election, this is the monthly average over 12 months, rounded to the nearest cent.
+	//
+	// Example: {"amount":15000,"currency":"USD","divisor":100}
+	MemberMonthlyContributionAmount *Money `json:"member_monthly_contribution_amount,omitempty"`
+
+	// Provider Provider from the parent company benefit program.
+	//
+	// Example: Optum Financial
+	Provider *string `json:"provider,omitempty"`
+
+	// StartDate Start date of the FSA enrollment for the member
+	//
+	// Example: 2026-01-01
+	StartDate            *Date                      `json:"start_date,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// BenefitHealthSavingsAccountEnrollmentDetails health_savings_account member record from benefits-api; member_cdms_id is exposed as member_id.
+type BenefitHealthSavingsAccountEnrollmentDetails struct {
+	// CompanyContributionCycleType Funding period for company_per_cycle_cost, from the company's contribution scheme. Omitted when unavailable.
+	//
+	// Example: monthly
+	CompanyContributionCycleType *string `json:"company_contribution_cycle_type,omitempty"`
+
+	// CompanyPerCycleCost Employer HSA contribution per funding cycle.
+	//
+	// Example: {"amount":10000,"currency":"USD","divisor":100}
+	CompanyPerCycleCost *Money `json:"company_per_cycle_cost,omitempty"`
+
+	// EndDate End date of the HSA enrollment for the member, omitted when unavailable or ongoing. End dates are inclusive.
+	//
+	// Example: 2026-12-31
+	EndDate *Date `json:"end_date,omitempty"`
+
+	// MemberMonthlyCost Monthly member HSA contribution.
+	//
+	// Example: {"amount":15000,"currency":"USD","divisor":100}
+	MemberMonthlyCost *Money `json:"member_monthly_cost,omitempty"`
+
+	// Provider Provider from the parent company benefit program.
+	//
+	// Example: Optum Financial
+	Provider *string `json:"provider,omitempty"`
+
+	// StartDate Start date of the HSA enrollment for the member
+	//
+	// Example: 2026-01-01
+	StartDate            *Date                      `json:"start_date,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// BenefitKindbodyEnrollmentDetails kindbody member record from benefits-api; member_cdms_id is exposed as member_id.
+type BenefitKindbodyEnrollmentDetails struct {
+	// EndDate End date of the member's Kindbody enrollment, omitted when unavailable or ongoing.
+	//
+	// Example: 2026-12-31
+	EndDate *Date `json:"end_date,omitempty"`
+
+	// StartDate Start date of the member's Kindbody enrollment
+	//
+	// Example: 2026-01-01
+	StartDate            *Date                      `json:"start_date,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// BenefitLifeADDInsuranceEnrollmentDetails life_add_insurance member record from benefits-api; member_cdms_id is exposed as member_id.
+type BenefitLifeADDInsuranceEnrollmentDetails struct {
+	// AddMonthlyCost Monthly cost for AD&D insurance portion (Clockwork-specific)
+	//
+	// Example: {"amount":500,"currency":"USD","divisor":100}
+	AddMonthlyCost *Money `json:"add_monthly_cost,omitempty"`
+
+	// CompanyMonthlyCost Total monthly cost paid by the company
+	//
+	// Example: {"amount":2000,"currency":"USD","divisor":100}
+	CompanyMonthlyCost *Money `json:"company_monthly_cost,omitempty"`
+
+	// CoverageAmount Life and accidental death/dismemberment insured payout amount, expressed as money. This is coverage, not a recurring premium.
+	//
+	// Example: {"amount":15000,"currency":"USD","divisor":100}
+	CoverageAmount *Money `json:"coverage_amount,omitempty"`
+
+	// CoverageType Member's coverage type (Sage-specific)
+	//
+	// Example: flat
+	CoverageType *string `json:"coverage_type,omitempty"`
+
+	// LifeMonthlyCost Monthly cost for life insurance portion (Clockwork-specific)
+	//
+	// Example: {"amount":1500,"currency":"USD","divisor":100}
+	LifeMonthlyCost *Money `json:"life_monthly_cost,omitempty"`
+
+	// MemberMonthlyCost Total monthly cost paid by the member
+	//
+	// Example: {"amount":0,"currency":"USD","divisor":100}
+	MemberMonthlyCost *Money `json:"member_monthly_cost,omitempty"`
+
+	// Provider Provider from the parent company benefit program.
+	//
+	// Example: MetLife
+	Provider *string `json:"provider,omitempty"`
+
+	// StartDate Start date of the Life and AD&D enrollment for the member
+	//
+	// Example: 2026-01-01
+	StartDate            *Date                      `json:"start_date,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// BenefitLongTermDisabilityEnrollmentDetails long_term_disability member record from benefits-api; member_cdms_id is exposed as member_id.
+type BenefitLongTermDisabilityEnrollmentDetails struct {
+	// CompanyMonthlyCost Total monthly cost paid by the company
+	//
+	// Example: {"amount":2000,"currency":"USD","divisor":100}
+	CompanyMonthlyCost *Money `json:"company_monthly_cost,omitempty"`
+
+	// MemberMonthlyCost Total monthly cost paid by the member (typically 0 for non-voluntary LTD)
+	//
+	// Example: {"amount":0,"currency":"USD","divisor":100}
+	MemberMonthlyCost *Money `json:"member_monthly_cost,omitempty"`
+
+	// Provider Provider from the parent company benefit program.
+	//
+	// Example: MetLife
+	Provider *string `json:"provider,omitempty"`
+
+	// StartDate Start date of the LTD enrollment for the member
+	//
+	// Example: 2026-01-01
+	StartDate *Date `json:"start_date,omitempty"`
+
+	// TotalMonthlyCost Total monthly cost of the LTD insurance plan for the member (member + company)
+	//
+	// Example: {"amount":2000,"currency":"USD","divisor":100}
+	TotalMonthlyCost     *Money                     `json:"total_monthly_cost,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// BenefitOffering A benefit the company offers or can set up.
+type BenefitOffering struct {
+	// BenefitType Benefit group. A flexible_spending_account offering may cover multiple FSA account types.
+	//
+	// Example: health_savings_account
+	BenefitType BenefitType `json:"benefit_type"`
+
+	// Provider Provider name. Omitted when unavailable.
+	//
+	// Example: Optum Financial
+	Provider *SingleLineText `json:"provider,omitempty"`
+
+	// Status Offering status.
+	//
+	// Example: enrolled
+	Status               BenefitOfferingStatus      `json:"status"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// BenefitOfferingStatus Current status of the benefit offering.
+//
+// Example: enrolled
+type BenefitOfferingStatus = string
+
+// BenefitPelotonEnrollmentDetails peloton member record from benefits-api; member_cdms_id is exposed as member_id.
+type BenefitPelotonEnrollmentDetails struct {
+	// EligibilityStartDate Start date of the member's eligibility for the Peloton benefits plan
+	//
+	// Example: 2026-01-01
+	EligibilityStartDate *Date `json:"eligibility_start_date,omitempty"`
+
+	// Provider Provider from the parent company benefit program.
+	//
+	// Example: Peloton
+	Provider             *string                    `json:"provider,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// BenefitPetBenefitEnrollmentDetails pet_benefit member record from benefits-api; member_cdms_id is exposed as member_id.
+type BenefitPetBenefitEnrollmentDetails struct {
+	// EligibilityStartDate Date the member becomes eligible for the pet benefit
+	//
+	// Example: 2026-01-01
+	EligibilityStartDate *Date `json:"eligibility_start_date,omitempty"`
+
+	// Provider Provider from the parent company benefit program.
+	//
+	// Example: MetLife
+	Provider             *string                    `json:"provider,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// BenefitRetirement401KEnrollmentDetails retirement_401k member record from benefits-api; member_cdms_id is exposed as member_id.
+type BenefitRetirement401KEnrollmentDetails struct {
+	// EndDate End date of the 401(k) enrollment for the member, omitted when unavailable or ongoing. End dates are inclusive.
+	//
+	// Example: 2026-12-31
+	EndDate *Date `json:"end_date,omitempty"`
+
+	// EstimatedCompanyMatchDescription Description of the company match for this member
+	//
+	// Example: Employer matches up to 4% of eligible compensation.
+	EstimatedCompanyMatchDescription string `json:"estimated_company_match_description"`
+
+	// MemberDeferralOrderDescription Description of the member's deferral order
+	//
+	// Example: 5% of salary before taxes
+	MemberDeferralOrderDescription string `json:"member_deferral_order_description"`
+
+	// Provider Provider from the parent company benefit program.
+	//
+	// Example: Empower
+	Provider *string `json:"provider,omitempty"`
+
+	// StartDate Start date of the 401(k) enrollment for the member
+	//
+	// Example: 2026-01-01
+	StartDate            *Date                      `json:"start_date,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// BenefitShortTermDisabilityEnrollmentDetails short_term_disability member record from benefits-api; member_cdms_id is exposed as member_id.
+type BenefitShortTermDisabilityEnrollmentDetails struct {
+	// CompanyMonthlyCost Total monthly cost paid by the company
+	//
+	// Example: {"amount":2000,"currency":"USD","divisor":100}
+	CompanyMonthlyCost *Money `json:"company_monthly_cost,omitempty"`
+
+	// MemberMonthlyCost Total monthly cost paid by the member (typically 0 for non-voluntary STD)
+	//
+	// Example: {"amount":0,"currency":"USD","divisor":100}
+	MemberMonthlyCost *Money `json:"member_monthly_cost,omitempty"`
+
+	// Provider Provider from the parent company benefit program.
+	//
+	// Example: MetLife
+	Provider *string `json:"provider,omitempty"`
+
+	// StartDate Start date of the STD enrollment for the member
+	//
+	// Example: 2026-01-01
+	StartDate *Date `json:"start_date,omitempty"`
+
+	// TotalMonthlyCost Total monthly cost of the STD insurance plan for the member (Clockwork only)
+	//
+	// Example: {"amount":2000,"currency":"USD","divisor":100}
+	TotalMonthlyCost     *Money                     `json:"total_monthly_cost,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// BenefitSupplementalLifeEnrollmentDetails supplemental_life_insurance member record from benefits-api; member_cdms_id is exposed as member_id.
+type BenefitSupplementalLifeEnrollmentDetails struct {
+	// CompanyMonthlyCost Monthly cost paid by the company for supplemental life insurance
+	//
+	// Example: {"amount":2000,"currency":"USD","divisor":100}
+	CompanyMonthlyCost *Money `json:"company_monthly_cost,omitempty"`
+
+	// CoverageDescription Description of the member's coverage (e.g., "$250,000 coverage")
+	//
+	// Example: $500 per week
+	CoverageDescription string `json:"coverage_description"`
+
+	// MemberMonthlyCost Monthly cost paid by the member for supplemental life insurance
+	//
+	// Example: {"amount":0,"currency":"USD","divisor":100}
+	MemberMonthlyCost *Money `json:"member_monthly_cost,omitempty"`
+
+	// Provider Provider from the parent company benefit program.
+	//
+	// Example: MetLife
+	Provider *string `json:"provider,omitempty"`
+
+	// StartDate Start date of the supplemental life enrollment for the member
+	//
+	// Example: 2026-01-01
+	StartDate            *Date                      `json:"start_date,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// BenefitType Type of benefit.
+//
+// Example: health_savings_account
+type BenefitType = string
+
+// BenefitVoluntaryLongTermDisabilityEnrollmentDetails voluntary_long_term_disability member record from benefits-api; member_cdms_id is exposed as member_id.
+type BenefitVoluntaryLongTermDisabilityEnrollmentDetails struct {
+	// CompanyMonthlyCost Monthly cost paid by the company for voluntary LTD insurance
+	//
+	// Example: {"amount":2000,"currency":"USD","divisor":100}
+	CompanyMonthlyCost *Money `json:"company_monthly_cost,omitempty"`
+
+	// CoverageDescription Description of the member's coverage (e.g., "60% of $5,000 salary")
+	//
+	// Example: $500 per week
+	CoverageDescription string `json:"coverage_description"`
+
+	// MemberMonthlyCost Monthly cost paid by the member for voluntary LTD insurance
+	//
+	// Example: {"amount":0,"currency":"USD","divisor":100}
+	MemberMonthlyCost *Money `json:"member_monthly_cost,omitempty"`
+
+	// Provider Provider from the parent company benefit program.
+	//
+	// Example: MetLife
+	Provider *string `json:"provider,omitempty"`
+
+	// StartDate Start date of the voluntary LTD enrollment for the member
+	//
+	// Example: 2026-01-01
+	StartDate            *Date                      `json:"start_date,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// BenefitVoluntaryShortTermDisabilityEnrollmentDetails voluntary_short_term_disability member record from benefits-api; member_cdms_id is exposed as member_id.
+type BenefitVoluntaryShortTermDisabilityEnrollmentDetails struct {
+	// CompanyMonthlyCost Monthly cost paid by the company for voluntary STD insurance
+	//
+	// Example: {"amount":2000,"currency":"USD","divisor":100}
+	CompanyMonthlyCost *Money `json:"company_monthly_cost,omitempty"`
+
+	// CoverageDescription Description of the member's coverage (e.g., "$500/week")
+	//
+	// Example: $500 per week
+	CoverageDescription string `json:"coverage_description"`
+
+	// MemberMonthlyCost Monthly cost paid by the member for voluntary STD insurance
+	//
+	// Example: {"amount":0,"currency":"USD","divisor":100}
+	MemberMonthlyCost *Money `json:"member_monthly_cost,omitempty"`
+
+	// Provider Provider from the parent company benefit program.
+	//
+	// Example: MetLife
+	Provider *string `json:"provider,omitempty"`
+
+	// StartDate Start date of the voluntary STD enrollment for the member
+	//
+	// Example: 2026-01-01
+	StartDate            *Date                      `json:"start_date,omitempty"`
 	AdditionalProperties map[string]json.RawMessage `json:"-"`
 }
 
@@ -919,12 +1522,10 @@ type CancelDeductionsResponse struct {
 // CancelDeductionsResponseItem defines model for CancelDeductionsResponseItem.
 type CancelDeductionsResponseItem struct {
 	// DeductionID Unique identifier of the canceled deduction.
-	//
-	// Example: 01j6ffn569w683aptpakmzjya3
 	DeductionID string `json:"deduction_id"`
 
 	// MemberID Unique identifier of the member associated with the deduction.
-	MemberID MemberIDString `json:"member_id"`
+	MemberID MemberID `json:"member_id"`
 
 	// Success Whether the deduction was canceled successfully.
 	//
@@ -941,7 +1542,7 @@ type CancelDeductionsResponseItem struct {
 // Company defines model for Company.
 type Company struct {
 	// ID Unique identifier of the company.
-	ID CompanyIDString `json:"id"`
+	ID CompanyID `json:"id"`
 
 	// DisplayName Display name of the company.
 	//
@@ -1009,6 +1610,79 @@ type CompanyBankAccount struct {
 	AdditionalProperties map[string]json.RawMessage `json:"-"`
 }
 
+// CompanyBenefitEnrollment An enrollment with details in the property matching benefit_type. Exactly one detail property is populated for a known kind. Clients must tolerate unknown kinds and ignore unfamiliar properties.
+//
+// Example: {"benefit_type":"health_savings_account","health_savings_account":{"company_contribution_per_cycle":{"amount":10000,"currency":"USD","divisor":100},"company_monthly_cost":{"amount":6000,"currency":"USD","divisor":100},"contribution_scheme":{"child_contribution":{"amount":2500,"currency":"USD","divisor":100},"contribution_cycle_type":"monthly","employee_contribution":{"amount":5000,"currency":"USD","divisor":100},"family_contribution":{"amount":15000,"currency":"USD","divisor":100},"spouse_contribution":{"amount":5000,"currency":"USD","divisor":100}},"end_date":"2026-12-31","member_count":12,"provider":"Optum Financial","start_date":"2026-01-01"}}
+type CompanyBenefitEnrollment struct {
+	// BenefitType [Extensible enum](https://github.com/justworkshr/spectral/blob/main/docs/api-standards.md#closed-and-extensible-enums). Enrollment kind. Clients must tolerate new values.
+	//
+	// Example: health_savings_account
+	BenefitType CompanyBenefitEnrollmentType `json:"benefit_type"`
+
+	// HealthSavingsAccount Details for health_savings_account. Omitted for other kinds.
+	HealthSavingsAccount *CompanyHealthSavingsAccountEnrollmentDetails `json:"health_savings_account,omitempty"`
+
+	// FlexibleSpendingAccount Details for flexible_spending_account. Omitted for other kinds.
+	FlexibleSpendingAccount *CompanyFlexibleSpendingAccountEnrollmentDetails `json:"flexible_spending_account,omitempty"`
+
+	// Retirement401K Details for retirement_401k. Omitted for other kinds.
+	Retirement401K *CompanyRetirement401KEnrollmentDetails `json:"retirement_401k,omitempty"`
+
+	// Commuter Details for commuter. Omitted for other kinds.
+	Commuter *CompanyCommuterEnrollmentDetails `json:"commuter,omitempty"`
+
+	// ShortTermDisability Details for short_term_disability. Omitted for other kinds.
+	ShortTermDisability *CompanyShortTermDisabilityEnrollmentDetails `json:"short_term_disability,omitempty"`
+
+	// LongTermDisability Details for long_term_disability. Omitted for other kinds.
+	LongTermDisability *CompanyLongTermDisabilityEnrollmentDetails `json:"long_term_disability,omitempty"`
+
+	// VoluntaryShortTermDisability Details for voluntary_short_term_disability. Omitted for other kinds.
+	VoluntaryShortTermDisability *CompanyVoluntaryShortTermDisabilityEnrollmentDetails `json:"voluntary_short_term_disability,omitempty"`
+
+	// VoluntaryLongTermDisability Details for voluntary_long_term_disability. Omitted for other kinds.
+	VoluntaryLongTermDisability *CompanyVoluntaryLongTermDisabilityEnrollmentDetails `json:"voluntary_long_term_disability,omitempty"`
+
+	// LifeAddInsurance Details for life_add_insurance. Omitted for other kinds.
+	LifeAddInsurance *CompanyLifeADDInsuranceEnrollmentDetails `json:"life_add_insurance,omitempty"`
+
+	// SupplementalLifeInsurance Details for supplemental_life_insurance. Omitted for other kinds.
+	SupplementalLifeInsurance *CompanySupplementalLifeEnrollmentDetails `json:"supplemental_life_insurance,omitempty"`
+
+	// CustomBenefits Details for custom_benefits. Omitted for other kinds.
+	CustomBenefits *CompanyCustomBenefitEnrollmentDetails `json:"custom_benefits,omitempty"`
+
+	// Peloton Details for peloton. Omitted for other kinds.
+	Peloton *CompanyPelotonEnrollmentDetails `json:"peloton,omitempty"`
+
+	// OneMedical Details for one_medical. Omitted for other kinds.
+	OneMedical *CompanyOneMedicalEnrollmentDetails `json:"one_medical,omitempty"`
+
+	// Talkspace Details for talkspace. Omitted for other kinds.
+	Talkspace *CompanyTalkspaceEnrollmentDetails `json:"talkspace,omitempty"`
+
+	// HealthAdvocate Details for health_advocate. Omitted for other kinds.
+	HealthAdvocate *CompanyHealthAdvocateEnrollmentDetails `json:"health_advocate,omitempty"`
+
+	// Teladoc Details for teladoc. Omitted for other kinds.
+	Teladoc *CompanyTeladocEnrollmentDetails `json:"teladoc,omitempty"`
+
+	// Citibike Details for citibike. Omitted for other kinds.
+	Citibike *CompanyCitiBikeEnrollmentDetails `json:"citibike,omitempty"`
+
+	// Kindbody Details for kindbody. Omitted for other kinds.
+	Kindbody *CompanyKindbodyEnrollmentDetails `json:"kindbody,omitempty"`
+
+	// PetBenefit Details for pet_benefit. Omitted for other kinds.
+	PetBenefit           *CompanyPetBenefitEnrollmentDetails `json:"pet_benefit,omitempty"`
+	AdditionalProperties map[string]json.RawMessage          `json:"-"`
+}
+
+// CompanyBenefitEnrollmentType [Extensible enum](https://github.com/justworkshr/spectral/blob/main/docs/api-standards.md#closed-and-extensible-enums). Company benefit enrollment type. Clients must tolerate new values.
+//
+// Example: health_savings_account
+type CompanyBenefitEnrollmentType = string
+
 // CompanyBusinessInfo defines model for CompanyBusinessInfo.
 type CompanyBusinessInfo struct {
 	// Officers Officers associated with the company.
@@ -1019,6 +1693,103 @@ type CompanyBusinessInfo struct {
 	AdditionalProperties map[string]json.RawMessage `json:"-"`
 }
 
+// CompanyCitiBikeEnrollmentDetails citibike returned by benefits-api.
+type CompanyCitiBikeEnrollmentDetails struct {
+	// CompanyAnnualContributionPerMember Annual employer contribution for one enrolled member.
+	//
+	// Example: {"amount":10000,"currency":"USD","divisor":100}
+	CompanyAnnualContributionPerMember *Money `json:"company_annual_contribution_per_member,omitempty"`
+
+	// CompanyAnnualCost Total annual employer cost across enrolled CitiBike members.
+	//
+	// Example: {"amount":22000,"currency":"USD","divisor":100}
+	CompanyAnnualCost *Money `json:"company_annual_cost,omitempty"`
+
+	// MemberCount Number of members enrolled in the CitiBike plan
+	//
+	// Example: 12
+	MemberCount int32 `json:"member_count"`
+
+	// StartDate Start date of the CitiBike enrollment
+	//
+	// Example: 2026-01-01
+	StartDate            *Date                      `json:"start_date,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// CompanyCommuterEnrollmentDetails commuter returned by benefits-api.
+type CompanyCommuterEnrollmentDetails struct {
+	// CompanyMonthlyCost Monthly cost to the company (admin fees × enrolled members)
+	//
+	// Example: {"amount":6000,"currency":"USD","divisor":100}
+	CompanyMonthlyCost *Money `json:"company_monthly_cost,omitempty"`
+
+	// MemberCount Number of enrolled members
+	//
+	// Example: 12
+	MemberCount int32 `json:"member_count"`
+
+	// Provider Benefit provider name
+	//
+	// Example: HealthEquity
+	Provider string `json:"provider"`
+
+	// StartDate Start date of the enrollment
+	//
+	// Example: 2026-01-01
+	StartDate            *Date                      `json:"start_date,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// CompanyCustomBenefitEnrollmentDetails custom_benefits returned by benefits-api.
+type CompanyCustomBenefitEnrollmentDetails struct {
+	// CreatedDate Date when the custom benefit was created
+	//
+	// Example: 2025-10-01
+	CreatedDate *Date `json:"created_date,omitempty"`
+
+	// Description Description of the custom benefit
+	//
+	// Example: Reimbursement for eligible fitness and wellness expenses.
+	Description *string `json:"description,omitempty"`
+
+	// ItemType Type of custom benefit item
+	//
+	// Example: custom
+	ItemType *string `json:"item_type,omitempty"`
+
+	// Link URL link to more information about the benefit
+	//
+	// Example: https://benefits.example.com/wellness
+	Link *string `json:"link,omitempty"`
+
+	// MemberCount Number of eligible members
+	//
+	// Example: 12
+	MemberCount int32 `json:"member_count"`
+
+	// Provider Provider of the custom benefit
+	//
+	// Example: Employer wellness program
+	Provider *string `json:"provider,omitempty"`
+
+	// PteEligible Whether part-time employees are eligible for this benefit
+	//
+	// Example: true
+	PteEligible *bool `json:"pte_eligible,omitempty"`
+
+	// Title Title of the custom benefit
+	//
+	// Example: Wellness reimbursement
+	Title *string `json:"title,omitempty"`
+
+	// UpdatedDate Date when the custom benefit was last updated
+	//
+	// Example: 2025-10-15
+	UpdatedDate          *Date                      `json:"updated_date,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
 // CompanyDataUS defines model for CompanyDataUS.
 type CompanyDataUS struct {
 	// LegalEntityStructure Legal entity structure of the company.
@@ -1026,10 +1797,286 @@ type CompanyDataUS struct {
 	AdditionalProperties map[string]json.RawMessage `json:"-"`
 }
 
-// CompanyIDString Prefixed ULID identifier for a company.
+// CompanyEnrollmentHSAContributionScheme HSA contribution scheme returned by benefits-api. Unavailable fields are omitted.
+type CompanyEnrollmentHSAContributionScheme struct {
+	// ChildContribution Child contribution amount per cycle
+	//
+	// Example: {"amount":2500,"currency":"USD","divisor":100}
+	ChildContribution *Money `json:"child_contribution,omitempty"`
+
+	// ContributionCycleType The contribution cycle type. Omitted when unavailable.
+	//
+	// Example: monthly
+	ContributionCycleType *string `json:"contribution_cycle_type,omitempty"`
+
+	// EmployeeContribution Employee contribution amount per cycle
+	//
+	// Example: {"amount":5000,"currency":"USD","divisor":100}
+	EmployeeContribution *Money `json:"employee_contribution,omitempty"`
+
+	// FamilyContribution Family contribution amount per cycle
+	//
+	// Example: {"amount":15000,"currency":"USD","divisor":100}
+	FamilyContribution *Money `json:"family_contribution,omitempty"`
+
+	// SpouseContribution Spouse contribution amount per cycle
+	//
+	// Example: {"amount":5000,"currency":"USD","divisor":100}
+	SpouseContribution   *Money                     `json:"spouse_contribution,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// CompanyFlexibleSpendingAccountEnrollmentDetails flexible_spending_account returned by benefits-api.
+type CompanyFlexibleSpendingAccountEnrollmentDetails struct {
+	// CompanyMonthlyCost Monthly cost to the company (admin fees × enrolled members)
+	//
+	// Example: {"amount":6000,"currency":"USD","divisor":100}
+	CompanyMonthlyCost *Money `json:"company_monthly_cost,omitempty"`
+
+	// EndDate End date of the enrollment. Omitted for ongoing enrollments or when unavailable. End dates are inclusive.
+	//
+	// Example: 2026-12-31
+	EndDate *Date `json:"end_date,omitempty"`
+
+	// MemberCount Number of enrolled members
+	//
+	// Example: 12
+	MemberCount int32 `json:"member_count"`
+
+	// Provider Benefit provider name
+	//
+	// Example: Optum Financial
+	Provider string `json:"provider"`
+
+	// StartDate Start date of the enrollment
+	//
+	// Example: 2026-01-01
+	StartDate            *Date                      `json:"start_date,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// CompanyHealthAdvocateEnrollmentDetails health_advocate returned by benefits-api.
+type CompanyHealthAdvocateEnrollmentDetails struct {
+	// MemberCount Number of members enrolled in the Health Advocate plan
+	//
+	// Example: 12
+	MemberCount int32 `json:"member_count"`
+
+	// StartDate Start date of the Health Advocate enrollment
+	//
+	// Example: 2026-01-01
+	StartDate            *Date                      `json:"start_date,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// CompanyHealthSavingsAccountEnrollmentDetails health_savings_account returned by benefits-api.
+type CompanyHealthSavingsAccountEnrollmentDetails struct {
+	// CompanyContributionPerCycle How much the company contributes to the HSA per cycle
+	//
+	// Example: {"amount":10000,"currency":"USD","divisor":100}
+	CompanyContributionPerCycle *Money `json:"company_contribution_per_cycle,omitempty"`
+
+	// CompanyMonthlyCost Monthly cost to the company (admin fees × enrolled members)
+	//
+	// Example: {"amount":6000,"currency":"USD","divisor":100}
+	CompanyMonthlyCost *Money `json:"company_monthly_cost,omitempty"`
+
+	// ContributionScheme The contribution scheme details
+	ContributionScheme *CompanyEnrollmentHSAContributionScheme `json:"contribution_scheme,omitempty"`
+
+	// EndDate End date of the enrollment. Omitted for ongoing enrollments or when unavailable. End dates are inclusive.
+	//
+	// Example: 2026-12-31
+	EndDate *Date `json:"end_date,omitempty"`
+
+	// MemberCount Number of enrolled members
+	//
+	// Example: 12
+	MemberCount int32 `json:"member_count"`
+
+	// Provider Benefit provider name
+	//
+	// Example: Optum Financial
+	Provider string `json:"provider"`
+
+	// StartDate Start date of the enrollment
+	//
+	// Example: 2026-01-01
+	StartDate            *Date                      `json:"start_date,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// CompanyID Prefixed ULID identifier for a company.
 //
 // Example: company_01j6feh5sp5jr16vtnp95kyqby
-type CompanyIDString = string
+type CompanyID = string
+
+// CompanyKindbodyEnrollmentDetails kindbody returned by benefits-api.
+type CompanyKindbodyEnrollmentDetails struct {
+	// EndDate End date of the Kindbody enrollment. Omitted for ongoing enrollments or when unavailable.
+	//
+	// Example: 2026-12-31
+	EndDate *Date `json:"end_date,omitempty"`
+
+	// MemberCount Number of members enrolled in the Kindbody plan
+	//
+	// Example: 12
+	MemberCount int32 `json:"member_count"`
+
+	// StartDate Start date of the Kindbody enrollment
+	//
+	// Example: 2026-01-01
+	StartDate            *Date                      `json:"start_date,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// CompanyLifeADDInsuranceEnrollmentDetails life_add_insurance returned by benefits-api.
+type CompanyLifeADDInsuranceEnrollmentDetails struct {
+	// AssetPath Path to retrieve asset
+	//
+	// Example: /benefits/documents/disability-policy.pdf
+	AssetPath *string `json:"asset_path,omitempty"`
+
+	// CompanyMonthlyCost Total monthly cost of the life insurance plan for the company
+	//
+	// Example: {"amount":24000,"currency":"USD","divisor":100}
+	CompanyMonthlyCost *Money `json:"company_monthly_cost,omitempty"`
+
+	// ContributionPercent Percentage the company covers for monthly premium (typically 100%)
+	//
+	// Example: {"divisor":1000,"value":100000}
+	ContributionPercent Percentage `json:"contribution_percent"`
+
+	// CoverageType Type of policy coverage - either flat amount or salary-based
+	//
+	// Example: flat
+	CoverageType string `json:"coverage_type"`
+
+	// MemberCount Number of members enrolled in the life insurance plan
+	//
+	// Example: 12
+	MemberCount int32 `json:"member_count"`
+
+	// PolicyDescription Amount of the life insurance policy (e.g., "$50,000", "1x salary", "2x salary")
+	//
+	// Example: 60% of weekly salary for up to 26 weeks
+	PolicyDescription string `json:"policy_description"`
+
+	// Provider Benefit provider name
+	//
+	// Example: MetLife
+	Provider string `json:"provider"`
+
+	// StartDate Start date of the Life and AD&D insurance enrollment
+	//
+	// Example: 2026-01-01
+	StartDate            *Date                      `json:"start_date,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// CompanyLongTermDisabilityEnrollmentDetails long_term_disability returned by benefits-api.
+type CompanyLongTermDisabilityEnrollmentDetails struct {
+	// AssetPath Path to retrieve asset
+	//
+	// Example: /benefits/documents/disability-policy.pdf
+	AssetPath *string `json:"asset_path,omitempty"`
+
+	// CompanyMonthlyCost Total monthly cost of the LTD insurance plan for the company
+	//
+	// Example: {"amount":24000,"currency":"USD","divisor":100}
+	CompanyMonthlyCost *Money `json:"company_monthly_cost,omitempty"`
+
+	// ContributionPercent Percentage the company covers for monthly premium (typically 100% for non-voluntary LTD)
+	//
+	// Example: {"divisor":1000,"value":100000}
+	ContributionPercent Percentage `json:"contribution_percent"`
+
+	// MemberCount Number of members enrolled in the LTD insurance plan
+	//
+	// Example: 12
+	MemberCount int32 `json:"member_count"`
+
+	// PolicyDescription Amount of the LTD policy (e.g., "$5,000/month", "60% of salary")
+	//
+	// Example: 60% of weekly salary for up to 26 weeks
+	PolicyDescription string `json:"policy_description"`
+
+	// Provider Benefit provider name
+	//
+	// Example: MetLife
+	Provider string `json:"provider"`
+
+	// StartDate Start date of the Long Term Disability insurance enrollment
+	//
+	// Example: 2026-01-01
+	StartDate            *Date                      `json:"start_date,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// CompanyMemberBenefitEnrollment An enrollment with details in the property matching benefit_type. The matching detail property is populated when that kind has benefit-specific fields. Clients must tolerate unknown kinds and ignore unfamiliar properties.
+//
+// Example: {"benefit_type":"health_savings_account","health_savings_account":{"company_contribution":{"amount":10000,"currency":"USD","divisor":100},"end_date":"2026-12-31","member_contribution":{"amount":15000,"currency":"USD","divisor":100},"provider":"Optum Financial","start_date":"2026-01-01"},"member_id":"member_01j6ffn569w683aptpakmzjya1"}
+type CompanyMemberBenefitEnrollment struct {
+	// BenefitType [Extensible enum](https://github.com/justworkshr/spectral/blob/main/docs/api-standards.md#closed-and-extensible-enums). Enrollment kind. Clients must tolerate new values.
+	//
+	// Example: health_savings_account
+	BenefitType BenefitEnrollmentType `json:"benefit_type"`
+
+	// MemberID Member this enrollment belongs to.
+	MemberID MemberID `json:"member_id"`
+
+	// HealthSavingsAccount Details for health_savings_account. Omitted for other kinds or when no details are available.
+	HealthSavingsAccount *BenefitHealthSavingsAccountEnrollmentDetails `json:"health_savings_account,omitempty"`
+
+	// HealthCareFlexibleSpendingAccount Details for health_care_flexible_spending_account. Omitted for other kinds or when no details are available.
+	HealthCareFlexibleSpendingAccount *BenefitFlexibleSpendingAccountEnrollmentDetails `json:"health_care_flexible_spending_account,omitempty"`
+
+	// Retirement401K Details for retirement_401k. Omitted for other kinds or when no details are available.
+	Retirement401K *BenefitRetirement401KEnrollmentDetails `json:"retirement_401k,omitempty"`
+
+	// Commuter Details for commuter. Omitted for other kinds or when no details are available.
+	Commuter *BenefitCommuterEnrollmentDetails `json:"commuter,omitempty"`
+
+	// ShortTermDisability Details for short_term_disability. Omitted for other kinds or when no details are available.
+	ShortTermDisability *BenefitShortTermDisabilityEnrollmentDetails `json:"short_term_disability,omitempty"`
+
+	// LongTermDisability Details for long_term_disability. Omitted for other kinds or when no details are available.
+	LongTermDisability *BenefitLongTermDisabilityEnrollmentDetails `json:"long_term_disability,omitempty"`
+
+	// VoluntaryShortTermDisability Details for voluntary_short_term_disability. Omitted for other kinds or when no details are available.
+	VoluntaryShortTermDisability *BenefitVoluntaryShortTermDisabilityEnrollmentDetails `json:"voluntary_short_term_disability,omitempty"`
+
+	// VoluntaryLongTermDisability Details for voluntary_long_term_disability. Omitted for other kinds or when no details are available.
+	VoluntaryLongTermDisability *BenefitVoluntaryLongTermDisabilityEnrollmentDetails `json:"voluntary_long_term_disability,omitempty"`
+
+	// LifeAddInsurance Details for life_add_insurance. Omitted for other kinds or when no details are available.
+	LifeAddInsurance *BenefitLifeADDInsuranceEnrollmentDetails `json:"life_add_insurance,omitempty"`
+
+	// SupplementalLifeInsurance Details for supplemental_life_insurance. Omitted for other kinds or when no details are available.
+	SupplementalLifeInsurance *BenefitSupplementalLifeEnrollmentDetails `json:"supplemental_life_insurance,omitempty"`
+
+	// CustomBenefits Details for custom_benefits. Omitted for other kinds or when no details are available.
+	CustomBenefits *BenefitCustomEnrollmentDetails `json:"custom_benefits,omitempty"`
+
+	// Peloton Details for peloton. Omitted for other kinds or when no details are available.
+	Peloton *BenefitPelotonEnrollmentDetails `json:"peloton,omitempty"`
+
+	// Citibike Details for citibike. Omitted for other kinds or when no details are available.
+	Citibike *BenefitCitiBikeEnrollmentDetails `json:"citibike,omitempty"`
+
+	// Kindbody Details for kindbody. Omitted for other kinds or when no details are available.
+	Kindbody *BenefitKindbodyEnrollmentDetails `json:"kindbody,omitempty"`
+
+	// PetBenefit Details for pet_benefit. Omitted for other kinds or when no details are available.
+	PetBenefit *BenefitPetBenefitEnrollmentDetails `json:"pet_benefit,omitempty"`
+
+	// DependentCareFlexibleSpendingAccount Details for dependent_care_flexible_spending_account. Omitted for other kinds or when no details are available.
+	DependentCareFlexibleSpendingAccount *BenefitFlexibleSpendingAccountEnrollmentDetails `json:"dependent_care_flexible_spending_account,omitempty"`
+
+	// FlexibleSpendingAccount FSA details when the election type is unrecognized. Omitted for other kinds or when no details are available.
+	FlexibleSpendingAccount *BenefitFlexibleSpendingAccountEnrollmentDetails `json:"flexible_spending_account,omitempty"`
+	AdditionalProperties    map[string]json.RawMessage                       `json:"-"`
+}
 
 // CompanyOfficer defines model for CompanyOfficer.
 type CompanyOfficer struct {
@@ -1045,6 +2092,276 @@ type CompanyOfficer struct {
 	AdditionalProperties map[string]json.RawMessage `json:"-"`
 }
 
+// CompanyOneMedicalEnrollmentDetails one_medical returned by benefits-api.
+type CompanyOneMedicalEnrollmentDetails struct {
+	// EndDate End date of the One Medical benefits plan
+	//
+	// Example: 2026-12-31
+	EndDate *Date `json:"end_date,omitempty"`
+
+	// MemberCount Number of members enrolled in the One Medical benefits plan
+	//
+	// Example: 12
+	MemberCount int32 `json:"member_count"`
+
+	// MembershipType Type of One Medical membership (free or discount)
+	//
+	// Example: free
+	MembershipType string `json:"membership_type"`
+
+	// StartDate Start date of the One Medical benefits plan
+	//
+	// Example: 2026-01-01
+	StartDate            *Date                      `json:"start_date,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// CompanyPelotonEnrollmentDetails peloton returned by benefits-api.
+type CompanyPelotonEnrollmentDetails struct {
+	// MemberCount Number of members enrolled in the Peloton plan.
+	//
+	// Example: 12
+	MemberCount int32 `json:"member_count"`
+
+	// PlanType Type of Peloton plan.
+	//
+	// Example: Digital
+	PlanType string `json:"plan_type"`
+
+	// Provider Benefit provider name.
+	//
+	// Example: Peloton
+	Provider string `json:"provider"`
+
+	// StartDate Start date of the enrollment. Omitted when unavailable.
+	//
+	// Example: 2026-01-01
+	StartDate            *Date                      `json:"start_date,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// CompanyPetBenefitEnrollmentDetails pet_benefit returned by benefits-api.
+type CompanyPetBenefitEnrollmentDetails struct {
+	// MemberCount Number of members eligible to enroll with the provider (populated regardless of include_member_data)
+	//
+	// Example: 12
+	MemberCount int32 `json:"member_count"`
+
+	// Provider Pet benefit provider name
+	//
+	// Example: MetLife
+	Provider string `json:"provider"`
+
+	// StartDate Date the company's pet benefit becomes available
+	//
+	// Example: 2026-01-01
+	StartDate            *Date                      `json:"start_date,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// CompanyRetirement401KEnrollmentDetails retirement_401k returned by benefits-api.
+type CompanyRetirement401KEnrollmentDetails struct {
+	// ContributionDescription Description of the company's 401(k) contribution policy (e.g., "50% match up to 6% of salary")
+	//
+	// Example: 100% of the first 3% of salary; 50% of the next 2%.
+	ContributionDescription *string `json:"contribution_description,omitempty"`
+
+	// EndDate End date of the 401(k) enrollment. Omitted for ongoing enrollments or when unavailable. End dates are inclusive.
+	//
+	// Example: 2026-12-31
+	EndDate *Date `json:"end_date,omitempty"`
+
+	// MemberCount Number of members enrolled in the 401(k) plan
+	//
+	// Example: 12
+	MemberCount int32 `json:"member_count"`
+
+	// Provider 401(k) provider name
+	//
+	// Example: Empower
+	Provider string `json:"provider"`
+
+	// StartDate Start date of the 401(k) enrollment
+	//
+	// Example: 2026-01-01
+	StartDate            *Date                      `json:"start_date,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// CompanyShortTermDisabilityEnrollmentDetails short_term_disability returned by benefits-api.
+type CompanyShortTermDisabilityEnrollmentDetails struct {
+	// AssetPath Path to retrieve asset
+	//
+	// Example: /benefits/documents/disability-policy.pdf
+	AssetPath *string `json:"asset_path,omitempty"`
+
+	// CompanyMonthlyCost Total monthly cost of the STD insurance plan for the company
+	//
+	// Example: {"amount":24000,"currency":"USD","divisor":100}
+	CompanyMonthlyCost *Money `json:"company_monthly_cost,omitempty"`
+
+	// ContributionPercent Percent the company covers for monthly premium (typically 100% for non-voluntary STD)
+	//
+	// Example: {"divisor":1000,"value":100000}
+	ContributionPercent Percentage `json:"contribution_percent"`
+
+	// MemberCount Number of members enrolled in the STD insurance plan
+	//
+	// Example: 12
+	MemberCount int32 `json:"member_count"`
+
+	// PolicyDescription Amount/terms of the STD policy (e.g., "60% salary", "60% for 26 weeks")
+	//
+	// Example: 60% of weekly salary for up to 26 weeks
+	PolicyDescription *string `json:"policy_description,omitempty"`
+
+	// Provider Benefit provider name
+	//
+	// Example: MetLife
+	Provider string `json:"provider"`
+
+	// StartDate Start date of the Short Term Disability insurance enrollment
+	//
+	// Example: 2026-01-01
+	StartDate            *Date                      `json:"start_date,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// CompanySupplementalLifeEnrollmentDetails supplemental_life_insurance returned by benefits-api.
+type CompanySupplementalLifeEnrollmentDetails struct {
+	// ContributionDescription Description of who pays for the supplemental life insurance
+	//
+	// Example: 100% of the first 3% of salary; 50% of the next 2%.
+	ContributionDescription string `json:"contribution_description"`
+
+	// MemberCount Number of members enrolled in the supplemental life insurance plan
+	//
+	// Example: 12
+	MemberCount int32 `json:"member_count"`
+
+	// PolicyDescription Maximum policy amount available (e.g., "$500,000")
+	//
+	// Example: 60% of weekly salary for up to 26 weeks
+	PolicyDescription string `json:"policy_description"`
+
+	// Provider Supplemental life insurance provider name
+	//
+	// Example: MetLife
+	Provider string `json:"provider"`
+
+	// StartDate Start date of the supplemental life insurance enrollment
+	//
+	// Example: 2026-01-01
+	StartDate *Date `json:"start_date,omitempty"`
+
+	// TypeName Type name of the supplemental life insurance (e.g., "Voluntary Supplemental Life")
+	//
+	// Example: Voluntary STD
+	TypeName             string                     `json:"type_name"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// CompanyTalkspaceEnrollmentDetails talkspace returned by benefits-api.
+type CompanyTalkspaceEnrollmentDetails struct {
+	// MemberCount Number of members enrolled in the Talkspace benefits plan
+	//
+	// Example: 12
+	MemberCount int32 `json:"member_count"`
+
+	// StartDate Start date of the Talkspace benefits plan
+	//
+	// Example: 2026-01-01
+	StartDate            *Date                      `json:"start_date,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// CompanyTeladocEnrollmentDetails teladoc returned by benefits-api.
+type CompanyTeladocEnrollmentDetails struct {
+	// MemberCount Number of members enrolled in the Teladoc plan
+	//
+	// Example: 12
+	MemberCount int32 `json:"member_count"`
+
+	// StartDate Start date of the Teladoc enrollment
+	//
+	// Example: 2026-01-01
+	StartDate            *Date                      `json:"start_date,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// CompanyVoluntaryLongTermDisabilityEnrollmentDetails voluntary_long_term_disability returned by benefits-api.
+type CompanyVoluntaryLongTermDisabilityEnrollmentDetails struct {
+	// ContributionDescription Description of who pays for the voluntary LTD insurance (e.g., "Employee paid 100%")
+	//
+	// Example: 100% of the first 3% of salary; 50% of the next 2%.
+	ContributionDescription string `json:"contribution_description"`
+
+	// MemberCount Number of members enrolled in the voluntary LTD insurance plan
+	//
+	// Example: 12
+	MemberCount int32 `json:"member_count"`
+
+	// PolicyDescription Amount/terms of the voluntary LTD policy (e.g., "60% of salary up to $6,000/month")
+	//
+	// Example: 60% of weekly salary for up to 26 weeks
+	PolicyDescription string `json:"policy_description"`
+
+	// Provider Benefit provider name
+	//
+	// Example: MetLife
+	Provider string `json:"provider"`
+
+	// StartDate Start date of the Voluntary Long Term Disability insurance enrollment
+	//
+	// Example: 2026-01-01
+	StartDate *Date `json:"start_date,omitempty"`
+
+	// TypeName Type name of the voluntary LTD insurance (e.g., "Voluntary LTD")
+	//
+	// Example: Voluntary STD
+	TypeName             string                     `json:"type_name"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// CompanyVoluntaryShortTermDisabilityEnrollmentDetails voluntary_short_term_disability returned by benefits-api.
+type CompanyVoluntaryShortTermDisabilityEnrollmentDetails struct {
+	// ContributionDescription Description of who pays for the voluntary STD insurance (e.g., "Employee paid 100%")
+	//
+	// Example: 100% of the first 3% of salary; 50% of the next 2%.
+	ContributionDescription string `json:"contribution_description"`
+
+	// MemberCount Number of members enrolled in the voluntary STD insurance plan
+	//
+	// Example: 12
+	MemberCount int32 `json:"member_count"`
+
+	// PolicyDescription Amount/terms of the voluntary STD policy (e.g., "60% of salary")
+	//
+	// Example: 60% of weekly salary for up to 26 weeks
+	PolicyDescription string `json:"policy_description"`
+
+	// Provider Benefit provider name
+	//
+	// Example: MetLife
+	Provider string `json:"provider"`
+
+	// StartDate Start date of the Voluntary Short Term Disability insurance enrollment
+	//
+	// Example: 2026-01-01
+	StartDate *Date `json:"start_date,omitempty"`
+
+	// TypeName Type name of the voluntary STD insurance (e.g., "Voluntary STD")
+	//
+	// Example: Voluntary STD
+	TypeName             string                     `json:"type_name"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// CompensationType Type of compensation.
+//
+// Example: salary
+type CompensationType string
+
 // CountryCompanyData defines model for CountryCompanyData.
 type CountryCompanyData struct {
 	// US Country-specific data of the company for the United States.
@@ -1058,6 +2375,85 @@ type CountryPayData struct {
 	US                   *PayDataUS                 `json:"US,omitempty"`
 	AdditionalProperties map[string]json.RawMessage `json:"-"`
 }
+
+// CreateContractor defines model for CreateContractor.
+type CreateContractor struct {
+	// AtsCandidateID Candidate ID from an external applicant tracking system (e.g. Greenhouse).
+	//
+	// Example: candidate_12345
+	AtsCandidateID *SingleLineText `json:"ats_candidate_id,omitempty"`
+
+	// DepartmentID Canonical department ID. Available via GET /v1/company.
+	DepartmentID *DepartmentID `json:"department_id,omitempty"`
+
+	// FirstName First name of the member.
+	//
+	// Example: Jane
+	FirstName SingleLineText `json:"first_name"`
+
+	// HomeEmail Home email address for the member. Must not exceed 254 bytes in UTF-8.
+	//
+	// Example: jane@personal.com
+	HomeEmail *openapi_types.Email `json:"home_email,omitempty"`
+
+	// JobTitle Job title for the member.
+	//
+	// Example: Software Engineer
+	JobTitle SingleLineText `json:"job_title"`
+
+	// LastName Last name of the member.
+	//
+	// Example: Doe
+	LastName SingleLineText `json:"last_name"`
+
+	// ManagerID Canonical member ID of the member's manager.
+	ManagerID *MemberID `json:"manager_id,omitempty"`
+
+	// MemberType Must be "contractor". US/domestic only; international contractors are not currently supported.
+	MemberType CreateContractorMemberType `json:"member_type"`
+
+	// Message Custom welcome message included in the onboarding email.
+	//
+	// Example: Welcome to the team!
+	Message *MultiLineText `json:"message,omitempty"`
+
+	// OfficeID Canonical office ID to assign the member to. Available via GET /v1/company.
+	OfficeID *OfficeID `json:"office_id,omitempty"`
+
+	// PrepaidAmountYtd Amount already paid to the contractor this year prior to joining, in cents. For 1099-NEC reporting. Must be greater than 0 if provided.
+	//
+	// Example: 500000
+	PrepaidAmountYtd *int32 `json:"prepaid_amount_ytd,omitempty"`
+
+	// RecipientEmail Which email address to send the onboarding email to.
+	//
+	// Example: work_email
+	RecipientEmail RecipientEmail `json:"recipient_email"`
+
+	// SendNow Whether to send the onboarding email immediately.
+	//
+	// Example: true
+	SendNow bool `json:"send_now"`
+
+	// ShowInDirectory Whether the member should appear in the company directory. Defaults to true. Typically used to hide contractors.
+	//
+	// Example: true
+	ShowInDirectory *bool `json:"show_in_directory,omitempty"`
+
+	// StartDate Start date for the member (YYYY-MM-DD).
+	//
+	// Example: 2026-08-01
+	StartDate Date `json:"start_date"`
+
+	// WorkEmail Work email address for the member. Must not exceed 254 bytes in UTF-8.
+	//
+	// Example: jane.doe@example.com
+	WorkEmail            openapi_types.Email        `json:"work_email"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// CreateContractorMemberType Must be "contractor". US/domestic only; international contractors are not currently supported.
+type CreateContractorMemberType string
 
 // CreateDeductionsRequest defines model for CreateDeductionsRequest.
 type CreateDeductionsRequest struct {
@@ -1074,7 +2470,7 @@ type CreateDeductionsRequestItem struct {
 	OperationID *string `json:"operation_id,omitempty"`
 
 	// MemberID Unique identifier of the member to create the deduction for.
-	MemberID MemberIDString `json:"member_id"`
+	MemberID MemberID `json:"member_id"`
 
 	// DeductionTypeCode External deduction type code.
 	//
@@ -1133,12 +2529,10 @@ type CreateDeductionsResponseItem struct {
 	OperationID *string `json:"operation_id,omitempty"`
 
 	// DeductionID Unique identifier of the created deduction.
-	//
-	// Example: 01j6ffn569w683aptpakmzjya3
 	DeductionID string `json:"deduction_id"`
 
 	// MemberID Unique identifier of the member associated with the deduction.
-	MemberID MemberIDString `json:"member_id"`
+	MemberID MemberID `json:"member_id"`
 
 	// Success Whether the deduction was created successfully.
 	//
@@ -1152,6 +2546,168 @@ type CreateDeductionsResponseItem struct {
 	AdditionalProperties map[string]json.RawMessage `json:"-"`
 }
 
+// CreateEmployeeFullTime defines model for CreateEmployeeFullTime.
+type CreateEmployeeFullTime struct {
+	// AtsCandidateID Candidate ID from an external applicant tracking system (e.g. Greenhouse).
+	//
+	// Example: candidate_12345
+	AtsCandidateID *SingleLineText `json:"ats_candidate_id,omitempty"`
+
+	// CompensationAmount Annual compensation in subunits (cents for USD).
+	//
+	// Example: 7500000
+	CompensationAmount int32 `json:"compensation_amount"`
+
+	// CompensationType Type of compensation.
+	//
+	// Example: salary
+	CompensationType CompensationType `json:"compensation_type"`
+
+	// DepartmentID Canonical department ID. Available via GET /v1/company.
+	DepartmentID *DepartmentID `json:"department_id,omitempty"`
+
+	// ExemptionStatus Exemption status of the member.
+	//
+	// Example: exempt
+	ExemptionStatus ExemptionStatus `json:"exemption_status"`
+
+	// FirstName First name of the member.
+	//
+	// Example: Jane
+	FirstName SingleLineText `json:"first_name"`
+
+	// HomeEmail Home email address for the member. Must not exceed 254 bytes in UTF-8.
+	//
+	// Example: jane@personal.com
+	HomeEmail *openapi_types.Email `json:"home_email,omitempty"`
+
+	// JobTitle Job title for the member.
+	//
+	// Example: Software Engineer
+	JobTitle SingleLineText `json:"job_title"`
+
+	// LastName Last name of the member.
+	//
+	// Example: Doe
+	LastName SingleLineText `json:"last_name"`
+
+	// ManagerID Canonical member ID of the member's manager.
+	ManagerID *MemberID `json:"manager_id,omitempty"`
+
+	// MemberType Must be "employee_full_time". US/domestic only; international employees are not currently supported.
+	MemberType CreateEmployeeFullTimeMemberType `json:"member_type"`
+
+	// Message Custom welcome message included in the onboarding email.
+	//
+	// Example: Welcome to the team!
+	Message *MultiLineText `json:"message,omitempty"`
+
+	// OfficeID Canonical office ID to assign the member to. Available via GET /v1/company.
+	OfficeID *OfficeID `json:"office_id,omitempty"`
+
+	// RecipientEmail Which email address to send the onboarding email to.
+	//
+	// Example: work_email
+	RecipientEmail RecipientEmail `json:"recipient_email"`
+
+	// SendNow Whether to send the onboarding email immediately.
+	//
+	// Example: true
+	SendNow bool `json:"send_now"`
+
+	// StartDate Start date for the member (YYYY-MM-DD).
+	//
+	// Example: 2026-08-01
+	StartDate Date `json:"start_date"`
+
+	// WorkDays Array of at least 5 unique valid work days.
+	//
+	// Example: ["monday","tuesday","wednesday","thursday","friday"]
+	WorkDays []WorkDay `json:"work_days"`
+
+	// WorkEmail Work email address for the member. Must not exceed 254 bytes in UTF-8.
+	//
+	// Example: jane.doe@example.com
+	WorkEmail openapi_types.Email `json:"work_email"`
+
+	// WorkerType Worker type classification.
+	//
+	// Example: non-manual
+	WorkerType           WorkerType                 `json:"worker_type"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// CreateEmployeeFullTimeMemberType Must be "employee_full_time". US/domestic only; international employees are not currently supported.
+type CreateEmployeeFullTimeMemberType string
+
+// CreateMemberBase defines model for CreateMemberBase.
+type CreateMemberBase struct {
+	// AtsCandidateID Candidate ID from an external applicant tracking system (e.g. Greenhouse).
+	//
+	// Example: candidate_12345
+	AtsCandidateID *SingleLineText `json:"ats_candidate_id,omitempty"`
+
+	// DepartmentID Canonical department ID. Available via GET /v1/company.
+	DepartmentID *DepartmentID `json:"department_id,omitempty"`
+
+	// FirstName First name of the member.
+	//
+	// Example: Jane
+	FirstName *SingleLineText `json:"first_name,omitempty"`
+
+	// HomeEmail Home email address for the member. Must not exceed 254 bytes in UTF-8.
+	//
+	// Example: jane@personal.com
+	HomeEmail *openapi_types.Email `json:"home_email,omitempty"`
+
+	// JobTitle Job title for the member.
+	//
+	// Example: Software Engineer
+	JobTitle *SingleLineText `json:"job_title,omitempty"`
+
+	// LastName Last name of the member.
+	//
+	// Example: Doe
+	LastName *SingleLineText `json:"last_name,omitempty"`
+
+	// ManagerID Canonical member ID of the member's manager.
+	ManagerID *MemberID `json:"manager_id,omitempty"`
+
+	// Message Custom welcome message included in the onboarding email.
+	//
+	// Example: Welcome to the team!
+	Message *MultiLineText `json:"message,omitempty"`
+
+	// OfficeID Canonical office ID to assign the member to. Available via GET /v1/company.
+	OfficeID *OfficeID `json:"office_id,omitempty"`
+
+	// RecipientEmail Which email address to send the onboarding email to.
+	//
+	// Example: work_email
+	RecipientEmail *RecipientEmail `json:"recipient_email,omitempty"`
+
+	// SendNow Whether to send the onboarding email immediately.
+	//
+	// Example: true
+	SendNow *bool `json:"send_now,omitempty"`
+
+	// StartDate Start date for the member (YYYY-MM-DD).
+	//
+	// Example: 2026-08-01
+	StartDate *Date `json:"start_date,omitempty"`
+
+	// WorkEmail Work email address for the member. Must not exceed 254 bytes in UTF-8.
+	//
+	// Example: jane.doe@example.com
+	WorkEmail            *openapi_types.Email       `json:"work_email,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// CreateMemberRequest defines model for CreateMemberRequest.
+type CreateMemberRequest struct {
+	union json.RawMessage
+}
+
 // CreateTimeOffBalancesReportRequestBody defines model for CreateTimeOffBalancesReportRequestBody.
 type CreateTimeOffBalancesReportRequestBody struct {
 	// AsOfDate Date to calculate balances as of.
@@ -1160,32 +2716,26 @@ type CreateTimeOffBalancesReportRequestBody struct {
 	AsOfDate *Date `json:"as_of_date,omitempty"`
 
 	// MemberID Filter the report to a specific member.
-	MemberID *MemberIDString `json:"member_id,omitempty"`
+	MemberID *MemberID `json:"member_id,omitempty"`
 
 	// PolicyID Filter the report to a specific policy.
-	//
-	// Example: d6975141-e0f7-46c0-b375-578ff12f03fd-topl
-	PolicyID             *string                    `json:"policy_id,omitempty"`
+	PolicyID             *TimeOffPolicyID           `json:"policy_id,omitempty"`
 	AdditionalProperties map[string]json.RawMessage `json:"-"`
 }
 
 // CreateTimeOffBalancesReportResponse defines model for CreateTimeOffBalancesReportResponse.
 type CreateTimeOffBalancesReportResponse struct {
 	// ReportID Unique identifier of the generated report.
-	//
-	// Example: f45e466467e4ab69f186a582c54e71a5
-	ReportID             string                     `json:"report_id"`
+	ReportID             TimeOffBalanceReportID     `json:"report_id"`
 	AdditionalProperties map[string]json.RawMessage `json:"-"`
 }
 
-// CursorString Opaque pagination cursor.
-type CursorString = string
+// Cursor Opaque pagination cursor.
+type Cursor = string
 
 // CustomField defines model for CustomField.
 type CustomField struct {
 	// ID Unique identifier of the custom field.
-	//
-	// Example: 3748d9d0-f248-48e4-8281-8bea43ce04ed
 	ID string `json:"id"`
 
 	// Category Category of member information captured by the custom field.
@@ -1227,8 +2777,6 @@ type CustomFieldType string
 // CustomFieldValue defines model for CustomFieldValue.
 type CustomFieldValue struct {
 	// ID Unique identifier of the custom field.
-	//
-	// Example: 3748d9d0-f248-48e4-8281-8bea43ce04ed
 	ID string `json:"id"`
 
 	// Values Values assigned to the custom field for the member.
@@ -1238,27 +2786,17 @@ type CustomFieldValue struct {
 	AdditionalProperties map[string]json.RawMessage `json:"-"`
 }
 
-// DateString Date in YYYY-MM-DD format.
-//
-// Example: 2024-01-15
-type DateString = string
-
-// DateTimeString Timestamp in ISO 8601 date-time format.
-//
-// Example: 2024-01-15T00:00:00Z
-type DateTimeString = string
-
 // DeclineTimeOffRequestByIDRequest defines model for DeclineTimeOffRequestByIDRequest.
 type DeclineTimeOffRequestByIDRequest struct {
 	// ReviewNote Optional employee-facing note explaining why the request is declined.
 	//
 	// Example: Declined because the requested dates overlap with a company blackout period.
-	ReviewNote *string `json:"review_note,omitempty"`
+	ReviewNote *MultiLineText `json:"review_note,omitempty"`
 
 	// PrivateReviewNote Optional internal review note.
 	//
 	// Example: Internal coordination note.
-	PrivateReviewNote    *string                    `json:"private_review_note,omitempty"`
+	PrivateReviewNote    *MultiLineText             `json:"private_review_note,omitempty"`
 	AdditionalProperties map[string]json.RawMessage `json:"-"`
 }
 
@@ -1285,12 +2823,10 @@ type DeductionType struct {
 // DeductionsListItem defines model for DeductionsListItem.
 type DeductionsListItem struct {
 	// ID Unique identifier of the deduction.
-	//
-	// Example: 01j6ffn569w683aptpakmzjya3
 	ID string `json:"id"`
 
 	// MemberID Unique identifier of the member associated with the deduction.
-	MemberID MemberIDString `json:"member_id"`
+	MemberID MemberID `json:"member_id"`
 
 	// DeductionTypeCode Type code of the deduction.
 	//
@@ -1337,7 +2873,7 @@ type DeductionsListItem struct {
 // Department defines model for Department.
 type Department struct {
 	// ID Unique identifier of the department.
-	ID DepartmentIDString `json:"id"`
+	ID DepartmentID `json:"id"`
 
 	// Name Name of the department.
 	//
@@ -1346,16 +2882,14 @@ type Department struct {
 	AdditionalProperties map[string]json.RawMessage `json:"-"`
 }
 
-// DepartmentIDString Prefixed ULID identifier for a department.
+// DepartmentID Prefixed ULID identifier for a department.
 //
 // Example: dept_01j6fjwbgwrdb9datd7wp27zvf
-type DepartmentIDString = string
+type DepartmentID = string
 
 // Discount defines model for Discount.
 type Discount struct {
 	// ID Unique identifier for the discount.
-	//
-	// Example: disc_01abc
 	ID string `json:"id"`
 
 	// Name Display name of the discount.
@@ -1363,7 +2897,7 @@ type Discount struct {
 	// Example: Early Adopter
 	Name SingleLineText `json:"name"`
 
-	// Amount Discount amount broken down by entity type. Which fields are populated depends on the discount strategy and the entity types it applies to.
+	// Amount Discount amount broken down by entity type.
 	Amount DiscountAmount `json:"amount"`
 
 	// Strategy How the discount is calculated: FIXED_ENTITY, FIXED_TOTAL, PERCENTAGE, or PREPAID_SEAT.
@@ -1379,42 +2913,42 @@ type Discount struct {
 	// StartDate ISO 8601 date-time when the discount takes effect.
 	//
 	// Example: 2024-01-01T00:00:00Z
-	StartDate DateTimeString `json:"start_date"`
+	StartDate string `json:"start_date"`
 
 	// EndDate ISO 8601 date-time when the discount ends.
 	//
 	// Example: 2025-01-01T00:00:00Z
-	EndDate              nullable.Nullable[DateTimeString] `json:"end_date,omitempty"`
-	AdditionalProperties map[string]json.RawMessage        `json:"-"`
+	EndDate              nullable.Nullable[string]  `json:"end_date,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
 }
 
 // DiscountAmount Discount amount broken down by entity type. Which fields are populated depends on the discount strategy and the entity types it applies to.
 type DiscountAmount struct {
-	// EmployeeFullTime Tier-based adjustment amounts for a single entity type.
+	// EmployeeFullTime Tier-based discount amounts for full-time employees.
 	EmployeeFullTime *DiscountAmountTiers `json:"employee_full_time,omitempty"`
 
-	// EmployeePartTime Tier-based adjustment amounts for a single entity type.
+	// EmployeePartTime Tier-based discount amounts for part-time employees.
 	EmployeePartTime *DiscountAmountTiers `json:"employee_part_time,omitempty"`
 
-	// EmployeeAny Tier-based adjustment amounts for a single entity type.
+	// EmployeeAny Tier-based discount amounts for employees of any type.
 	EmployeeAny *DiscountAmountTiers `json:"employee_any,omitempty"`
 
-	// Administrator Tier-based adjustment amounts for a single entity type.
+	// Administrator Tier-based discount amounts for administrators.
 	Administrator *DiscountAmountTiers `json:"administrator,omitempty"`
 
-	// Workplace Tier-based adjustment amounts for a single entity type.
+	// Workplace Tier-based discount amounts for workplaces.
 	Workplace *DiscountAmountTiers `json:"workplace,omitempty"`
 
-	// Company Tier-based adjustment amounts for a single entity type.
+	// Company Tier-based discount amounts for companies.
 	Company *DiscountAmountTiers `json:"company,omitempty"`
 
-	// IntlContractor Tier-based adjustment amounts for a single entity type.
+	// IntlContractor Tier-based discount amounts for international contractors.
 	IntlContractor *DiscountAmountTiers `json:"intl_contractor,omitempty"`
 
-	// Contractor Tier-based adjustment amounts for a single entity type.
+	// Contractor Tier-based discount amounts for contractors.
 	Contractor *DiscountAmountTiers `json:"contractor,omitempty"`
 
-	// VendorCompany Tier-based adjustment amounts for a single entity type.
+	// VendorCompany Tier-based discount amounts for vendor companies.
 	VendorCompany        *DiscountAmountTiers       `json:"vendor_company,omitempty"`
 	AdditionalProperties map[string]json.RawMessage `json:"-"`
 }
@@ -1511,8 +3045,101 @@ type ErrorResponse struct {
 	AdditionalProperties map[string]json.RawMessage `json:"-"`
 }
 
+// ExemptionStatus Exemption status of the member.
+//
+// Example: exempt
+type ExemptionStatus string
+
 // FLSAExemptStatus defines model for FLSAExemptStatus.
 type FLSAExemptStatus string
+
+// FlexibleSpendingAccount An FSA account type offered this plan year.
+type FlexibleSpendingAccount struct {
+	// Type [Extensible enum](https://github.com/justworkshr/spectral/blob/main/docs/api-standards.md#closed-and-extensible-enums). Account type.
+	//
+	// Example: health_care
+	Type string `json:"type"`
+
+	// AnnualLimit Annual employee election limit. For dependent care, the household limit. Omitted only if not yet published.
+	//
+	// Example: {"amount":500000,"currency":"USD","divisor":100}
+	AnnualLimit *Money `json:"annual_limit,omitempty"`
+
+	// AnnualLimitMarriedFilingSeparately Dependent care only. Limit for members married filing separately.
+	//
+	// Example: {"amount":375000,"currency":"USD","divisor":100}
+	AnnualLimitMarriedFilingSeparately *Money                     `json:"annual_limit_married_filing_separately,omitempty"`
+	AdditionalProperties               map[string]json.RawMessage `json:"-"`
+}
+
+// FlexibleSpendingAccountElectionChanges Rules for changing elections.
+type FlexibleSpendingAccountElectionChanges struct {
+	// Policy [Extensible enum](https://github.com/justworkshr/spectral/blob/main/docs/api-standards.md#closed-and-extensible-enums). When members can change elections.
+	//
+	// Example: open_enrollment_or_qualifying_event
+	Policy string `json:"policy"`
+
+	// ChangeEffective [Extensible enum](https://github.com/justworkshr/spectral/blob/main/docs/api-standards.md#closed-and-extensible-enums). When an accepted change takes effect.
+	//
+	// Example: qualifying_event_date
+	ChangeEffective      string                     `json:"change_effective"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// FlexibleSpendingAccountPlan Flexible spending account (FSA) plan configuration.
+type FlexibleSpendingAccountPlan struct {
+	// Provider Plan provider name.
+	//
+	// Example: Optum Financial
+	Provider string `json:"provider"`
+
+	// EffectiveStartDate First day the plan is in effect.
+	//
+	// Example: 2026-01-01
+	EffectiveStartDate Date `json:"effective_start_date"`
+
+	// EffectiveEndDate Last day the plan is in effect (inclusive). Omitted if open-ended.
+	//
+	// Example: 2026-12-31
+	EffectiveEndDate *Date `json:"effective_end_date,omitempty"`
+
+	// ConfigurationEffectiveDate Date the plan configuration took effect.
+	//
+	// Example: 2026-01-01
+	ConfigurationEffectiveDate Date `json:"configuration_effective_date"`
+
+	// PlanYearStartDate First day of the plan year.
+	//
+	// Example: 2026-01-01
+	PlanYearStartDate Date `json:"plan_year_start_date"`
+
+	// PlanYearEndDate Last day of the plan year (inclusive).
+	//
+	// Example: 2026-12-31
+	PlanYearEndDate Date `json:"plan_year_end_date"`
+
+	// OpenEnrollmentStartDate First day of open enrollment. Omitted when no period is scheduled.
+	//
+	// Example: 2025-11-01
+	OpenEnrollmentStartDate *Date `json:"open_enrollment_start_date,omitempty"`
+
+	// OpenEnrollmentEndDate Last day of open enrollment (inclusive).
+	//
+	// Example: 2025-12-15
+	OpenEnrollmentEndDate *Date `json:"open_enrollment_end_date,omitempty"`
+
+	// PartTimeEligible Whether part-time employees can participate.
+	//
+	// Example: true
+	PartTimeEligible *bool `json:"part_time_eligible,omitempty"`
+
+	// Accounts Account type settings offered this plan year, returned together as one configuration value.
+	Accounts []FlexibleSpendingAccount `json:"accounts"`
+
+	// ElectionChanges When members can change elections.
+	ElectionChanges      FlexibleSpendingAccountElectionChanges `json:"election_changes"`
+	AdditionalProperties map[string]json.RawMessage             `json:"-"`
+}
 
 // GetTimeOffBalancesReportResponse defines model for GetTimeOffBalancesReportResponse.
 type GetTimeOffBalancesReportResponse struct {
@@ -1526,13 +3153,158 @@ type GetTimeOffBalancesReportResponse struct {
 	// Example: Report is ready
 	Message *MultiLineText `json:"message,omitempty"`
 
-	// Items Time off balances returned in the report.
-	Items                []TimeOffBalance           `json:"items"`
+	// Items Time off balances returned in the report response.
+	Items []TimeOffBalanceReport `json:"items"`
+
+	// NextCursor Cursor for fetching the next page of this report. Omitted when no additional pages are available.
+	NextCursor           *Cursor                    `json:"next_cursor,omitempty"`
 	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// HealthSavingsAccountElectionChanges Rules for changing elections.
+type HealthSavingsAccountElectionChanges struct {
+	// Policy [Extensible enum](https://github.com/justworkshr/spectral/blob/main/docs/api-standards.md#closed-and-extensible-enums). When members can change elections.
+	//
+	// Example: open_enrollment_or_qualifying_event
+	Policy string `json:"policy"`
+
+	// ChangeEffective [Extensible enum](https://github.com/justworkshr/spectral/blob/main/docs/api-standards.md#closed-and-extensible-enums). When an accepted change takes effect.
+	//
+	// Example: qualifying_event_date
+	ChangeEffective      string                     `json:"change_effective"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// HealthSavingsAccountEmployerContribution Employer contribution by medical coverage tier. Each tier amount is the total employer contribution for that tier, not an increment over self-only. Unavailable amounts are omitted; explicit zero contributions are retained.
+type HealthSavingsAccountEmployerContribution struct {
+	// Cadence [Extensible enum](https://github.com/justworkshr/spectral/blob/main/docs/api-standards.md#closed-and-extensible-enums). How often the amounts are contributed.
+	//
+	// Example: monthly
+	Cadence string `json:"cadence"`
+
+	// SelfOnly Employer contribution for self-only coverage.
+	//
+	// Example: {"amount":10000,"currency":"USD","divisor":100}
+	SelfOnly *Money `json:"self_only,omitempty"`
+
+	// EmployeeSpouse Employer contribution for employee + spouse coverage (total, not an increment over self-only).
+	//
+	// Example: {"amount":20000,"currency":"USD","divisor":100}
+	EmployeeSpouse *Money `json:"employee_spouse,omitempty"`
+
+	// EmployeeChildren Employer contribution for employee + children coverage (total, not an increment over self-only).
+	//
+	// Example: {"amount":20000,"currency":"USD","divisor":100}
+	EmployeeChildren *Money `json:"employee_children,omitempty"`
+
+	// Family Employer contribution for family coverage (total, not an increment over self-only).
+	//
+	// Example: {"amount":25000,"currency":"USD","divisor":100}
+	Family               *Money                     `json:"family,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// HealthSavingsAccountIRSLimits IRS limits for the calendar year of `as_of`. Unavailable amounts are omitted.
+type HealthSavingsAccountIRSLimits struct {
+	// Year Calendar year.
+	//
+	// Example: 2026
+	Year int32 `json:"year"`
+
+	// SelfOnly Annual limit for self-only coverage.
+	//
+	// Example: {"amount":440000,"currency":"USD","divisor":100}
+	SelfOnly *Money `json:"self_only,omitempty"`
+
+	// Family Annual limit for every other coverage tier.
+	//
+	// Example: {"amount":875000,"currency":"USD","divisor":100}
+	Family *Money `json:"family,omitempty"`
+
+	// CatchUp Additional amount allowed at or above `catch_up_minimum_age`.
+	//
+	// Example: {"amount":100000,"currency":"USD","divisor":100}
+	CatchUp *Money `json:"catch_up,omitempty"`
+
+	// CatchUpMinimumAge Age at which catch-up contributions apply.
+	//
+	// Example: 55
+	CatchUpMinimumAge    int32                      `json:"catch_up_minimum_age"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// HealthSavingsAccountPlan Health savings account (HSA) plan configuration.
+type HealthSavingsAccountPlan struct {
+	// Provider Plan provider name.
+	//
+	// Example: Optum Financial
+	Provider string `json:"provider"`
+
+	// EffectiveStartDate First day the plan is in effect.
+	//
+	// Example: 2026-01-01
+	EffectiveStartDate Date `json:"effective_start_date"`
+
+	// EffectiveEndDate Last day the plan is in effect (inclusive). Omitted if open-ended.
+	//
+	// Example: 2026-12-31
+	EffectiveEndDate *Date `json:"effective_end_date,omitempty"`
+
+	// ConfigurationEffectiveDate Date the plan configuration took effect.
+	//
+	// Example: 2026-01-01
+	ConfigurationEffectiveDate Date `json:"configuration_effective_date"`
+
+	// EmployerContribution Employer contribution per coverage tier.
+	EmployerContribution HealthSavingsAccountEmployerContribution `json:"employer_contribution"`
+
+	// IrsLimits IRS limits for the calendar year of `as_of`. Unavailable amounts are omitted. Omitted only when the IRS hasn't published them.
+	IrsLimits *HealthSavingsAccountIRSLimits `json:"irs_limits,omitempty"`
+
+	// EligibilityRequirements Eligibility requirements, returned together as one configuration value.
+	EligibilityRequirements []string `json:"eligibility_requirements"`
+
+	// ElectionChanges When members can change elections.
+	ElectionChanges      HealthSavingsAccountElectionChanges `json:"election_changes"`
+	AdditionalProperties map[string]json.RawMessage          `json:"-"`
 }
 
 // LegalEntityStructure defines model for LegalEntityStructure.
 type LegalEntityStructure string
+
+// ListBenefitEnrollmentsResponse defines model for ListBenefitEnrollmentsResponse.
+type ListBenefitEnrollmentsResponse struct {
+	// Items Benefit-specific member enrollments or eligibility opportunities for this page.
+	Items []CompanyMemberBenefitEnrollment `json:"items"`
+
+	// NextCursor Cursor for fetching the next page; omitted on the last page.
+	//
+	// Example: eyJjb21wYW55X2lkIjoiY29tcGFueV8wMWo2ZmZuNTY5dzY4M2FwdHBha216anlhMSIsIm1lbWJlcl9pZCI6Im1lbWJlcl8wMWo2ZmZuNTY5dzY4M2FwdHBha216anlhMSIsImJlbmVmaXRfdHlwZSI6ImhlYWx0aF9zYXZpbmdzX2FjY291bnQiLCJwb3NpdGlvbiI6IjVlMWMzZDhhOWYwNDYyYjdjMWQ1ZTZmODA5YWIyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYwMTIzNDUiLCJmaWx0ZXIiOiJoZWFsdGhfc2F2aW5nc19hY2NvdW50In0
+	NextCursor           *Cursor                    `json:"next_cursor,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// ListBenefitOfferingsResponse defines model for ListBenefitOfferingsResponse.
+type ListBenefitOfferingsResponse struct {
+	// Items Offerings returned in the current page.
+	Items []BenefitOffering `json:"items"`
+
+	// NextCursor Cursor for fetching the next page of results. Omitted when no additional pages are available.
+	NextCursor           *Cursor                    `json:"next_cursor,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// ListCompanyBenefitEnrollmentsResponse defines model for ListCompanyBenefitEnrollmentsResponse.
+type ListCompanyBenefitEnrollmentsResponse struct {
+	// Items Company benefit enrollments for this page, with type-specific fields.
+	Items []CompanyBenefitEnrollment `json:"items"`
+
+	// NextCursor Cursor for fetching the next page. Omitted when no additional pages are available.
+	//
+	// Example: eyJjb21wYW55X2lkIjoiY29tcGFueV8wMWo2ZmZuNTY5dzY4M2FwdHBha216anlhMSIsImJlbmVmaXRfdHlwZSI6ImhlYWx0aF9zYXZpbmdzX2FjY291bnQiLCJwb3NpdGlvbiI6IjVlMWMzZDhhOWYwNDYyYjdjMWQ1ZTZmODA5YWIyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYwMTIzNDUiLCJmaWx0ZXIiOiJoZWFsdGhfc2F2aW5nc19hY2NvdW50In0
+	NextCursor           *Cursor                    `json:"next_cursor,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
 
 // ListCompanyCustomFieldsResponse defines model for ListCompanyCustomFieldsResponse.
 type ListCompanyCustomFieldsResponse struct {
@@ -1561,9 +3333,7 @@ type ListDeductionsResponse struct {
 	Items []DeductionsListItem `json:"items"`
 
 	// NextCursor Cursor for fetching the next page of results. Omitted when no additional pages are available.
-	//
-	// Example: 4bc68343-f392-45c7-a8db-95a2cc007aa0-mded
-	NextCursor           *CursorString              `json:"next_cursor,omitempty"`
+	NextCursor           *Cursor                    `json:"next_cursor,omitempty"`
 	AdditionalProperties map[string]json.RawMessage `json:"-"`
 }
 
@@ -1573,9 +3343,55 @@ type ListFeesByPayrollIDResponse struct {
 	Items []PayrollFee `json:"items"`
 
 	// NextCursor Cursor for fetching the next page of results. Omitted when no additional pages are available.
+	NextCursor           *Cursor                    `json:"next_cursor,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// ListFlexibleSpendingAccountPlansResponse A page of FSA plan configurations.
+type ListFlexibleSpendingAccountPlansResponse struct {
+	// Items Plans in effect on the requested date. Empty when none are in effect.
+	Items []FlexibleSpendingAccountPlan `json:"items"`
+
+	// NextCursor Cursor for the next page. Omitted on the last page.
 	//
-	// Example: fee_01j6feh5sp5jr16vtnp95kyqby
-	NextCursor           *CursorString              `json:"next_cursor,omitempty"`
+	// Example: eyJjb21wYW55X2lkIjoiY29tcGFueV8wMWo2ZmZuNTY5dzY4M2FwdHBha216anlhMSIsInBsYW5fdHlwZSI6ImZsZXhpYmxlLXNwZW5kaW5nLWFjY291bnQiLCJhc19vZiI6IjIwMjYtMDYtMDEiLCJwb3NpdGlvbiI6IjVlMWMzZDhhOWYwNDYyYjdjMWQ1ZTZmODA5YWIyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYwMTIzNDUifQ
+	NextCursor           *string                    `json:"next_cursor,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// ListHealthSavingsAccountPlansResponse A page of HSA plan configurations.
+type ListHealthSavingsAccountPlansResponse struct {
+	// Items Plans in effect on the requested date. Empty when none are in effect.
+	Items []HealthSavingsAccountPlan `json:"items"`
+
+	// NextCursor Cursor for the next page. Omitted on the last page.
+	//
+	// Example: eyJjb21wYW55X2lkIjoiY29tcGFueV8wMWo2ZmZuNTY5dzY4M2FwdHBha216anlhMSIsInBsYW5fdHlwZSI6ImhlYWx0aC1zYXZpbmdzLWFjY291bnQiLCJhc19vZiI6IjIwMjYtMDYtMDEiLCJwb3NpdGlvbiI6IjVlMWMzZDhhOWYwNDYyYjdjMWQ1ZTZmODA5YWIyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYwMTIzNDUifQ
+	NextCursor           *string                    `json:"next_cursor,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// ListMemberBenefitEnrollmentsResponse defines model for ListMemberBenefitEnrollmentsResponse.
+type ListMemberBenefitEnrollmentsResponse struct {
+	// Items Member enrollments ordered by type and content digest ascending.
+	Items []MemberBenefitEnrollment `json:"items"`
+
+	// NextCursor Cursor for the next page, when available.
+	//
+	// Example: eyJjb21wYW55X2lkIjoiY29tcGFueV8wMWo2ZmZuNTY5dzY4M2FwdHBha216anlhMSIsIm1lbWJlcl9pZCI6Im1lbWJlcl8wMWo2ZmZuNTY5dzY4M2FwdHBha216anlhMSIsImJlbmVmaXRfdHlwZSI6ImhlYWx0aF9zYXZpbmdzX2FjY291bnQiLCJwb3NpdGlvbiI6IjVlMWMzZDhhOWYwNDYyYjdjMWQ1ZTZmODA5YWIyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYwMTIzNDUiLCJmaWx0ZXIiOiJoZWFsdGhfc2F2aW5nc19hY2NvdW50In0
+	NextCursor           *Cursor                    `json:"next_cursor,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// ListMemberBenefitOfferingsResponse defines model for ListMemberBenefitOfferingsResponse.
+type ListMemberBenefitOfferingsResponse struct {
+	// Items Member benefit offerings for this page, with type-specific fields.
+	Items []MemberBenefitOffering `json:"items"`
+
+	// NextCursor Cursor for fetching the next page. Omitted on the last page.
+	//
+	// Example: eyJtZW1iZXJfaWQiOiJtZW1iZXJfMDFqNmZmbjU2OXc2ODNhcHRwYWttemp5YTEiLCJiZW5lZml0X3R5cGUiOiJoZWFsdGhfc2F2aW5nc19hY2NvdW50IiwicG9zaXRpb24iOiI1ZTFjM2Q4YTlmMDQ2MmI3YzFkNWU2ZjgwOWFiMjM0NTY3ODlhYmNkZWYwMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1IiwiZmlsdGVyIjoiaGVhbHRoX3NhdmluZ3NfYWNjb3VudCJ9
+	NextCursor           *Cursor                    `json:"next_cursor,omitempty"`
 	AdditionalProperties map[string]json.RawMessage `json:"-"`
 }
 
@@ -1585,9 +3401,7 @@ type ListMembersResponse struct {
 	Items []Member `json:"items"`
 
 	// NextCursor Cursor for fetching the next page of results. Omitted when no additional pages are available.
-	//
-	// Example: member_01kptz5ykqgcvhphs40k3x1vdj
-	NextCursor           *CursorString              `json:"next_cursor,omitempty"`
+	NextCursor           *Cursor                    `json:"next_cursor,omitempty"`
 	AdditionalProperties map[string]json.RawMessage `json:"-"`
 }
 
@@ -1597,9 +3411,7 @@ type ListPayrollsResponse struct {
 	Items []Payroll `json:"items"`
 
 	// NextCursor Cursor for fetching the next page of results. Omitted when no additional pages are available.
-	//
-	// Example: eyJwYWdlX251bWJlciI6MiwidmFsdWVzIjp7Imludm9pY2VfZGF0ZSI6IjIwMjYtMDMtMDEiLCJpZCI6MTU1MDkyMzIwfX0=
-	NextCursor           *CursorString              `json:"next_cursor,omitempty"`
+	NextCursor           *Cursor                    `json:"next_cursor,omitempty"`
 	AdditionalProperties map[string]json.RawMessage `json:"-"`
 }
 
@@ -1609,9 +3421,19 @@ type ListPaystubsByPayrollIDResponse struct {
 	Items []PaystubListItem `json:"items"`
 
 	// NextCursor Cursor for fetching the next page of results. Omitted when no additional pages are available.
+	NextCursor           *Cursor                    `json:"next_cursor,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// ListRetirement401KPlansResponse A page of 401(k) plan configurations.
+type ListRetirement401KPlansResponse struct {
+	// Items Plans in effect on the requested date. Empty when none are in effect.
+	Items []Retirement401KPlan `json:"items"`
+
+	// NextCursor Cursor for the next page. Omitted on the last page.
 	//
-	// Example: c1f7d719-c2c0-4b55-9cf7-85de2f4c6498
-	NextCursor           *CursorString              `json:"next_cursor,omitempty"`
+	// Example: eyJjb21wYW55X2lkIjoiY29tcGFueV8wMWo2ZmZuNTY5dzY4M2FwdHBha216anlhMSIsInBsYW5fdHlwZSI6InJldGlyZW1lbnQtNDAxayIsImFzX29mIjoiMjAyNi0wNi0wMSIsInBvc2l0aW9uIjoiNWUxYzNkOGE5ZjA0NjJiN2MxZDVlNmY4MDlhYjIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NSJ9
+	NextCursor           *string                    `json:"next_cursor,omitempty"`
 	AdditionalProperties map[string]json.RawMessage `json:"-"`
 }
 
@@ -1624,13 +3446,11 @@ type ListSubscriptionsResponse struct {
 
 // ListTimeOffPoliciesResponse defines model for ListTimeOffPoliciesResponse.
 type ListTimeOffPoliciesResponse struct {
-	// Items Time off policies returned in the current page.
-	Items []TimeOffPolicy `json:"items"`
+	// Items Policies returned in the current page.
+	Items []TimeOffPolicyListItem `json:"items"`
 
 	// NextCursor Cursor for fetching the next page of results. Omitted when no additional pages are available.
-	//
-	// Example: d6975141-e0f7-46c0-b375-578ff12f03fd-topl
-	NextCursor           *CursorString              `json:"next_cursor,omitempty"`
+	NextCursor           *Cursor                    `json:"next_cursor,omitempty"`
 	AdditionalProperties map[string]json.RawMessage `json:"-"`
 }
 
@@ -1640,14 +3460,14 @@ type ListTimeOffRequestsResponse struct {
 	Items []TimeOffRequest `json:"items"`
 
 	// NextCursor Cursor for fetching the next page of results. Omitted when no additional pages are available.
-	NextCursor           *CursorString              `json:"next_cursor,omitempty"`
+	NextCursor           *Cursor                    `json:"next_cursor,omitempty"`
 	AdditionalProperties map[string]json.RawMessage `json:"-"`
 }
 
 // Manager defines model for Manager.
 type Manager struct {
 	// ID Unique identifier of the manager.
-	ID MemberIDString `json:"id"`
+	ID MemberID `json:"id"`
 
 	// FullPreferredName Full preferred name of the manager.
 	//
@@ -1659,10 +3479,10 @@ type Manager struct {
 // Member defines model for Member.
 type Member struct {
 	// ID Unique identifier of the member.
-	ID MemberIDString `json:"id"`
+	ID MemberID `json:"id"`
 
 	// CompanyID Unique identifier of the company the member belongs to.
-	CompanyID CompanyIDString `json:"company_id"`
+	CompanyID CompanyID `json:"company_id"`
 
 	// WorkID Company-assigned work identifier of the member.
 	//
@@ -1755,14 +3575,670 @@ type Member struct {
 	// UpdatedAt Timestamp when the member record was last updated.
 	//
 	// Example: 2024-01-15T14:30:00Z
-	UpdatedAt            time.Time                  `json:"updated_at"`
+	UpdatedAt time.Time `json:"updated_at"`
+
+	// Pronouns Pronouns of the member. Requires the **member.detail:read** scope.
+	//
+	// Example: she/her
+	Pronouns             *SingleLineText            `json:"pronouns,omitempty"`
 	AdditionalProperties map[string]json.RawMessage `json:"-"`
 }
 
-// MemberIDString Prefixed ULID identifier for a member.
+// MemberBenefitEnrollment An enrollment with details in the property matching benefit_type. The matching detail property is populated when that kind has benefit-specific fields. Clients must tolerate unknown kinds and ignore unfamiliar properties.
+//
+// Example: {"benefit_type":"commuter","commuter":{"contribution_scheme":{"parking_after_tax":{"amount":0,"currency":"USD","divisor":100},"parking_pretax":{"amount":10000,"currency":"USD","divisor":100},"transit_after_tax":{"amount":0,"currency":"USD","divisor":100},"transit_pretax":{"amount":15000,"currency":"USD","divisor":100}},"provider":"HealthEquity","start_date":"2026-01-01"}}
+type MemberBenefitEnrollment struct {
+	// Commuter Details for commuter. Omitted for other kinds.
+	Commuter *MemberCommuterEnrollmentDetails `json:"commuter,omitempty"`
+
+	// HealthSavingsAccount Details for health_savings_account. Omitted for other kinds.
+	HealthSavingsAccount *MemberHealthSavingsAccountEnrollmentDetails `json:"health_savings_account,omitempty"`
+
+	// HealthCareFlexibleSpendingAccount Details for health_care_flexible_spending_account. Omitted for other kinds.
+	HealthCareFlexibleSpendingAccount *MemberHealthCareFlexibleSpendingAccountEnrollmentDetails `json:"health_care_flexible_spending_account,omitempty"`
+
+	// DependentCareFlexibleSpendingAccount Details for dependent_care_flexible_spending_account. Omitted for other kinds.
+	DependentCareFlexibleSpendingAccount *MemberDependentCareFlexibleSpendingAccountEnrollmentDetails `json:"dependent_care_flexible_spending_account,omitempty"`
+
+	// LifeAddInsurance Details for life_add_insurance. Omitted for other kinds.
+	LifeAddInsurance *MemberLifeAddInsuranceEnrollmentDetails `json:"life_add_insurance,omitempty"`
+
+	// LongTermDisability Details for long_term_disability. Omitted for other kinds.
+	LongTermDisability *MemberLongTermDisabilityEnrollmentDetails `json:"long_term_disability,omitempty"`
+
+	// ShortTermDisability Details for short_term_disability. Omitted for other kinds.
+	ShortTermDisability *MemberShortTermDisabilityEnrollmentDetails `json:"short_term_disability,omitempty"`
+
+	// Retirement401K Details for retirement_401k. Omitted for other kinds.
+	Retirement401K *MemberRetirement401KEnrollmentDetails `json:"retirement_401k,omitempty"`
+
+	// SupplementalLifeInsurance Details for supplemental_life_insurance. Omitted for other kinds.
+	SupplementalLifeInsurance *MemberSupplementalLifeInsuranceEnrollmentDetails `json:"supplemental_life_insurance,omitempty"`
+
+	// VoluntaryShortTermDisability Details for voluntary_short_term_disability. Omitted for other kinds.
+	VoluntaryShortTermDisability *MemberVoluntaryShortTermDisabilityEnrollmentDetails `json:"voluntary_short_term_disability,omitempty"`
+
+	// VoluntaryLongTermDisability Details for voluntary_long_term_disability. Omitted for other kinds.
+	VoluntaryLongTermDisability *MemberVoluntaryLongTermDisabilityEnrollmentDetails `json:"voluntary_long_term_disability,omitempty"`
+
+	// Citibike Details for citibike. Omitted for other kinds.
+	Citibike *MemberCitibikeEnrollmentDetails `json:"citibike,omitempty"`
+
+	// OneMedical Details for one_medical. Omitted for other kinds.
+	OneMedical *MemberOneMedicalEnrollmentDetails `json:"one_medical,omitempty"`
+
+	// Talkspace Details for talkspace. Omitted for other kinds.
+	Talkspace *MemberTalkspaceEnrollmentDetails `json:"talkspace,omitempty"`
+
+	// Peloton Details for peloton. Omitted for other kinds.
+	Peloton *MemberPelotonEnrollmentDetails `json:"peloton,omitempty"`
+
+	// HealthAdvocate Details for health_advocate. Omitted for other kinds.
+	HealthAdvocate *MemberHealthAdvocateEnrollmentDetails `json:"health_advocate,omitempty"`
+
+	// Teladoc Details for teladoc. Omitted for other kinds.
+	Teladoc *MemberTeladocEnrollmentDetails `json:"teladoc,omitempty"`
+
+	// Kindbody Details for kindbody. Omitted for other kinds.
+	Kindbody *MemberKindbodyEnrollmentDetails `json:"kindbody,omitempty"`
+
+	// NewYorkDisabilityLawInsurance Details for new_york_disability_law_insurance. Omitted for other kinds.
+	NewYorkDisabilityLawInsurance *MemberNewYorkDisabilityLawInsuranceEnrollmentDetails `json:"new_york_disability_law_insurance,omitempty"`
+
+	// NewYorkPaidFamilyLeave Details for new_york_paid_family_leave. Omitted for other kinds.
+	NewYorkPaidFamilyLeave *MemberNewYorkPaidFamilyLeaveEnrollmentDetails `json:"new_york_paid_family_leave,omitempty"`
+
+	// PetBenefit Details for pet_benefit. Omitted for other kinds.
+	PetBenefit *MemberPetBenefitEnrollmentDetails `json:"pet_benefit,omitempty"`
+
+	// BenefitType [Extensible enum](https://github.com/justworkshr/spectral/blob/main/docs/api-standards.md#closed-and-extensible-enums). Member enrollment type. Requests must use a documented value.
+	//
+	// Example: health_savings_account
+	BenefitType MemberBenefitEnrollmentType `json:"benefit_type"`
+
+	// CustomBenefits Details for custom_benefits. Omitted for other kinds.
+	CustomBenefits       *MemberCustomBenefitsEnrollmentDetails `json:"custom_benefits,omitempty"`
+	AdditionalProperties map[string]json.RawMessage             `json:"-"`
+}
+
+// MemberBenefitEnrollmentType [Extensible enum](https://github.com/justworkshr/spectral/blob/main/docs/api-standards.md#closed-and-extensible-enums). Member enrollment type. Requests must use a documented value.
+//
+// Example: health_savings_account
+type MemberBenefitEnrollmentType = string
+
+// MemberBenefitOffering A member offering with details in the property matching its benefit_type. Exactly one detail property is populated for a known type. Clients must tolerate new type values and ignore unknown properties.
+//
+// Example: {"benefit_type":"health_savings_account","health_savings_account":{"enrollment_end_date":"2026-12-31","enrollment_start_date":"2026-01-01","offer_end_date":"2025-12-15","offer_start_date":"2025-11-01","provider":"Optum Financial","status":"enrolled"}}
+type MemberBenefitOffering struct {
+	// BenefitType [Extensible enum](https://github.com/justworkshr/spectral/blob/main/docs/api-standards.md#closed-and-extensible-enums). Offering kind. New values may be added; clients must tolerate unknown values.
+	//
+	// Example: health_savings_account
+	BenefitType string `json:"benefit_type"`
+
+	// HealthSavingsAccount Details for health_savings_account. Omitted for other types.
+	HealthSavingsAccount *MemberHealthSavingsAccountOfferingDetails `json:"health_savings_account,omitempty"`
+
+	// HealthCareFlexibleSpendingAccount Details for health_care_flexible_spending_account. Omitted for other types.
+	HealthCareFlexibleSpendingAccount *MemberHealthCareFlexibleSpendingAccountOfferingDetails `json:"health_care_flexible_spending_account,omitempty"`
+
+	// DependentCareFlexibleSpendingAccount Details for dependent_care_flexible_spending_account. Omitted for other types.
+	DependentCareFlexibleSpendingAccount *MemberDependentCareFlexibleSpendingAccountOfferingDetails `json:"dependent_care_flexible_spending_account,omitempty"`
+
+	// Retirement401K Details for retirement_401k. Omitted for other types.
+	Retirement401K *MemberRetirement401KOfferingDetails `json:"retirement_401k,omitempty"`
+
+	// SupplementalLifeInsurance Details for supplemental_life_insurance. Omitted for other types.
+	SupplementalLifeInsurance *MemberSupplementalLifeOfferingDetails `json:"supplemental_life_insurance,omitempty"`
+
+	// VoluntaryShortTermDisability Details for voluntary_short_term_disability. Omitted for other types.
+	VoluntaryShortTermDisability *MemberVoluntarySTDOfferingDetails `json:"voluntary_short_term_disability,omitempty"`
+
+	// VoluntaryLongTermDisability Details for voluntary_long_term_disability. Omitted for other types.
+	VoluntaryLongTermDisability *MemberVoluntaryLTDOfferingDetails `json:"voluntary_long_term_disability,omitempty"`
+
+	// Citibike Details for citibike. Omitted for other types.
+	Citibike *MemberCitiBikeOfferingDetails `json:"citibike,omitempty"`
+
+	// Peloton Details for peloton. Omitted for other types.
+	Peloton *MemberPelotonOfferingDetails `json:"peloton,omitempty"`
+
+	// Commuter Details for commuter. Omitted for other types.
+	Commuter             *MemberCommuterOfferingDetails `json:"commuter,omitempty"`
+	AdditionalProperties map[string]json.RawMessage     `json:"-"`
+}
+
+// MemberCitiBikeOfferingDetails citibike offering returned by benefits-api.
+type MemberCitiBikeOfferingDetails struct {
+	// OfferEndDate Last day of the offer window, inclusive. Omitted when open-ended.
+	//
+	// Example: 2025-12-15
+	OfferEndDate *Date `json:"offer_end_date,omitempty"`
+
+	// OfferStartDate First day of the offer window. Omitted when unavailable.
+	//
+	// Example: 2025-11-01
+	OfferStartDate *Date `json:"offer_start_date,omitempty"`
+
+	// ProviderName Benefit provider name.
+	//
+	// Example: Citi Bike
+	ProviderName         string                     `json:"provider_name"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// MemberCitibikeEnrollmentDetails citibike member enrollment from benefits-api.
+type MemberCitibikeEnrollmentDetails struct {
+	// BenefitDescription Description of the benefit
+	//
+	// Example: Access to the employer-sponsored membership program.
+	BenefitDescription *string `json:"benefit_description,omitempty"`
+
+	// MembershipActive Whether the membership is currently active
+	//
+	// Example: true
+	MembershipActive bool `json:"membership_active"`
+
+	// MembershipCanRenew Whether the membership can be renewed
+	//
+	// Example: true
+	MembershipCanRenew bool `json:"membership_can_renew"`
+
+	// MembershipEndDate End date of the CitiBike plan. Omitted when unavailable.
+	//
+	// Example: 2026-12-31
+	MembershipEndDate *Date `json:"membership_end_date,omitempty"`
+
+	// MembershipStartDate Start date of the CitiBike plan. Omitted when unavailable.
+	//
+	// Example: 2026-01-01
+	MembershipStartDate *Date `json:"membership_start_date,omitempty"`
+
+	// MembershipTier Membership tier (e.g., "ny_citibike")
+	//
+	// Example: Standard
+	MembershipTier *string `json:"membership_tier,omitempty"`
+
+	// SupportDetails Support details (e.g., "Free Annual Membership", "50% Off Membership")
+	//
+	// Example: Contact your benefits administrator for enrollment assistance.
+	SupportDetails       *string                    `json:"support_details,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// MemberCommuterEnrollmentDetails commuter member enrollment from benefits-api.
+type MemberCommuterEnrollmentDetails struct {
+	// ContributionScheme Contribution amounts broken down by parking and transit, pre- and post-tax. Omitted when all amounts are unavailable.
+	ContributionScheme *MemberEnrollmentCommuterContributions `json:"contribution_scheme,omitempty"`
+
+	// Provider Benefit provider name
+	//
+	// Example: HealthEquity
+	Provider *string `json:"provider,omitempty"`
+
+	// StartDate Start date of the commuter enrollment. Omitted when unavailable.
+	//
+	// Example: 2026-01-01
+	StartDate            *Date                      `json:"start_date,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// MemberCommuterOfferingDetails commuter offering returned by benefits-api.
+type MemberCommuterOfferingDetails struct {
+	// CommuterPortalURL URL or path to the commuter benefits portal. Omitted when unavailable.
+	//
+	// Example: https://benefits.example.com/commuter
+	CommuterPortalURL *string `json:"commuter_portal_url,omitempty"`
+
+	// ProviderName Benefit provider name.
+	//
+	// Example: HealthEquity
+	ProviderName         string                     `json:"provider_name"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// MemberCustomBenefitsEnrollmentDetails custom_benefits member enrollment from benefits-api.
+type MemberCustomBenefitsEnrollmentDetails struct {
+	// Description Description of the custom benefit opportunity
+	//
+	// Example: Reimbursement for eligible fitness and wellness expenses.
+	Description *string `json:"description,omitempty"`
+
+	// Link Provider Link
+	//
+	// Example: https://benefits.example.com/wellness
+	Link *string `json:"link,omitempty"`
+
+	// Provider Provider of the benefit
+	//
+	// Example: Employer wellness program
+	Provider *string `json:"provider,omitempty"`
+
+	// Title Benefit Title
+	//
+	// Example: Wellness reimbursement
+	Title                *string                    `json:"title,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// MemberDependentCareFlexibleSpendingAccountEnrollmentDetails dependent_care_flexible_spending_account member enrollment from benefits-api.
+type MemberDependentCareFlexibleSpendingAccountEnrollmentDetails struct {
+	// AnnualElection Total annual election amount for the plan year
+	//
+	// Example: {"amount":180000,"currency":"USD","divisor":100}
+	AnnualElection *Money `json:"annual_election,omitempty"`
+
+	// EndDate End date of the Dependent Care FSA enrollment. End dates are inclusive. Omitted when unavailable.
+	//
+	// Example: 2026-12-31
+	EndDate *Date `json:"end_date,omitempty"`
+
+	// MemberMonthlyCost Monthly contribution amount
+	//
+	// Example: {"amount":15000,"currency":"USD","divisor":100}
+	MemberMonthlyCost *Money `json:"member_monthly_cost,omitempty"`
+
+	// Provider Benefit provider name
+	//
+	// Example: Optum Financial
+	Provider *string `json:"provider,omitempty"`
+
+	// StartDate Start date of the Dependent Care FSA enrollment. Omitted when unavailable.
+	//
+	// Example: 2026-01-01
+	StartDate            *Date                      `json:"start_date,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// MemberDependentCareFlexibleSpendingAccountOfferingDetails dependent care flexible spending account offering returned by benefits-api.
+type MemberDependentCareFlexibleSpendingAccountOfferingDetails struct {
+	// EnrollmentStartDate First day of the enrollment period.
+	//
+	// Example: 2026-01-01
+	EnrollmentStartDate Date `json:"enrollment_start_date"`
+
+	// OfferEndDate Last day of the offer window, inclusive. Omitted when open-ended.
+	//
+	// Example: 2025-12-15
+	OfferEndDate *Date `json:"offer_end_date,omitempty"`
+
+	// OfferStartDate First day of the offer window. Omitted when unavailable.
+	//
+	// Example: 2025-11-01
+	OfferStartDate *Date `json:"offer_start_date,omitempty"`
+
+	// Provider Benefit provider name.
+	//
+	// Example: Optum Financial
+	Provider string `json:"provider"`
+
+	// Status Current status of the offer, as reported by benefits-api.
+	//
+	// Example: enrolled
+	Status               string                     `json:"status"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// MemberEnrollmentCommuterContributions Benefit-specific CommuterContributionScheme fields.
+type MemberEnrollmentCommuterContributions struct {
+	// ParkingAfterTax Member's monthly after-tax parking contribution
+	//
+	// Example: {"amount":0,"currency":"USD","divisor":100}
+	ParkingAfterTax *Money `json:"parking_after_tax,omitempty"`
+
+	// ParkingPretax Member's monthly pre-tax parking contribution
+	//
+	// Example: {"amount":10000,"currency":"USD","divisor":100}
+	ParkingPretax *Money `json:"parking_pretax,omitempty"`
+
+	// TransitAfterTax Member's monthly after-tax transit contribution
+	//
+	// Example: {"amount":0,"currency":"USD","divisor":100}
+	TransitAfterTax *Money `json:"transit_after_tax,omitempty"`
+
+	// TransitPretax Member's monthly pre-tax transit contribution
+	//
+	// Example: {"amount":15000,"currency":"USD","divisor":100}
+	TransitPretax        *Money                     `json:"transit_pretax,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// MemberEnrollmentRetirementContributions Benefit-specific MemberRetirement401kContributions fields.
+type MemberEnrollmentRetirementContributions struct {
+	// SalaryAfterTaxAmount After-tax salary deferral as a fixed amount
+	//
+	// Example: {"amount":5000,"currency":"USD","divisor":100}
+	SalaryAfterTaxAmount *Money `json:"salary_after_tax_amount,omitempty"`
+
+	// SalaryAfterTaxPercent After-tax salary deferral as a percentage
+	//
+	// Example: {"divisor":1000,"value":2000}
+	SalaryAfterTaxPercent *Percentage `json:"salary_after_tax_percent,omitempty"`
+
+	// SalaryPretaxAmount Pre-tax salary deferral as a fixed amount
+	//
+	// Example: {"amount":20000,"currency":"USD","divisor":100}
+	SalaryPretaxAmount *Money `json:"salary_pretax_amount,omitempty"`
+
+	// SalaryPretaxPercent Pre-tax salary deferral as a percentage
+	//
+	// Example: {"divisor":1000,"value":5000}
+	SalaryPretaxPercent *Percentage `json:"salary_pretax_percent,omitempty"`
+
+	// SupplementalAfterTaxAmount After-tax supplemental deferral as a fixed amount
+	//
+	// Example: {"amount":2500,"currency":"USD","divisor":100}
+	SupplementalAfterTaxAmount *Money `json:"supplemental_after_tax_amount,omitempty"`
+
+	// SupplementalAfterTaxPercent After-tax supplemental deferral as a percentage
+	//
+	// Example: {"divisor":1000,"value":2000}
+	SupplementalAfterTaxPercent *Percentage `json:"supplemental_after_tax_percent,omitempty"`
+
+	// SupplementalPretaxAmount Pre-tax supplemental deferral as a fixed amount
+	//
+	// Example: {"amount":10000,"currency":"USD","divisor":100}
+	SupplementalPretaxAmount *Money `json:"supplemental_pretax_amount,omitempty"`
+
+	// SupplementalPretaxPercent Pre-tax supplemental deferral as a percentage
+	//
+	// Example: {"divisor":1000,"value":5000}
+	SupplementalPretaxPercent *Percentage                `json:"supplemental_pretax_percent,omitempty"`
+	AdditionalProperties      map[string]json.RawMessage `json:"-"`
+}
+
+// MemberHealthAdvocateEnrollmentDetails health_advocate member enrollment from benefits-api.
+type MemberHealthAdvocateEnrollmentDetails struct {
+	// BenefitDescription Benefit Description
+	//
+	// Example: Access to the employer-sponsored membership program.
+	BenefitDescription *string `json:"benefit_description,omitempty"`
+
+	// MembershipTier Membership Tier
+	//
+	// Example: Standard
+	MembershipTier *string `json:"membership_tier,omitempty"`
+
+	// SupportDetails Support Details
+	//
+	// Example: Contact your benefits administrator for enrollment assistance.
+	SupportDetails       *string                    `json:"support_details,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// MemberHealthCareFlexibleSpendingAccountEnrollmentDetails health_care_flexible_spending_account member enrollment from benefits-api.
+type MemberHealthCareFlexibleSpendingAccountEnrollmentDetails struct {
+	// AnnualElection Total annual election amount for the plan year
+	//
+	// Example: {"amount":180000,"currency":"USD","divisor":100}
+	AnnualElection *Money `json:"annual_election,omitempty"`
+
+	// EndDate End date of the Health Care FSA enrollment. End dates are inclusive. Omitted when unavailable.
+	//
+	// Example: 2026-12-31
+	EndDate *Date `json:"end_date,omitempty"`
+
+	// MemberMonthlyCost Monthly contribution amount
+	//
+	// Example: {"amount":15000,"currency":"USD","divisor":100}
+	MemberMonthlyCost *Money `json:"member_monthly_cost,omitempty"`
+
+	// Provider Benefit provider name
+	//
+	// Example: Optum Financial
+	Provider *string `json:"provider,omitempty"`
+
+	// StartDate Start date of the Health Care FSA enrollment. Omitted when unavailable.
+	//
+	// Example: 2026-01-01
+	StartDate            *Date                      `json:"start_date,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// MemberHealthCareFlexibleSpendingAccountOfferingDetails health care flexible spending account offering returned by benefits-api.
+type MemberHealthCareFlexibleSpendingAccountOfferingDetails struct {
+	// EnrollmentStartDate First day of the enrollment period.
+	//
+	// Example: 2026-01-01
+	EnrollmentStartDate Date `json:"enrollment_start_date"`
+
+	// OfferEndDate Last day of the offer window, inclusive. Omitted when open-ended.
+	//
+	// Example: 2025-12-15
+	OfferEndDate *Date `json:"offer_end_date,omitempty"`
+
+	// OfferStartDate First day of the offer window. Omitted when unavailable.
+	//
+	// Example: 2025-11-01
+	OfferStartDate *Date `json:"offer_start_date,omitempty"`
+
+	// Provider Benefit provider name.
+	//
+	// Example: Optum Financial
+	Provider string `json:"provider"`
+
+	// Status Current status of the offer, as reported by benefits-api.
+	//
+	// Example: enrolled
+	Status               string                     `json:"status"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// MemberHealthSavingsAccountEnrollmentDetails health_savings_account member enrollment from benefits-api.
+type MemberHealthSavingsAccountEnrollmentDetails struct {
+	// CompanyMonthlyCost Company's monthly contribution amount
+	//
+	// Example: {"amount":10000,"currency":"USD","divisor":100}
+	CompanyMonthlyCost *Money `json:"company_monthly_cost,omitempty"`
+
+	// EndDate End date of the HSA enrollment. End dates are inclusive. Omitted for an ongoing enrollment or when unavailable.
+	//
+	// Example: 2026-12-31
+	EndDate *Date `json:"end_date,omitempty"`
+
+	// MemberMonthlyCost Member's monthly contribution amount
+	//
+	// Example: {"amount":15000,"currency":"USD","divisor":100}
+	MemberMonthlyCost *Money `json:"member_monthly_cost,omitempty"`
+
+	// Provider Benefit provider name
+	//
+	// Example: Optum Financial
+	Provider *string `json:"provider,omitempty"`
+
+	// StartDate Start date of the HSA enrollment. Omitted when unavailable.
+	//
+	// Example: 2026-01-01
+	StartDate            *Date                      `json:"start_date,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// MemberHealthSavingsAccountOfferingDetails health savings account offering returned by benefits-api.
+type MemberHealthSavingsAccountOfferingDetails struct {
+	// EnrollmentEndDate Last day of the enrollment period, inclusive. Omitted when open-ended.
+	//
+	// Example: 2026-12-31
+	EnrollmentEndDate *Date `json:"enrollment_end_date,omitempty"`
+
+	// EnrollmentStartDate First day of the enrollment period.
+	//
+	// Example: 2026-01-01
+	EnrollmentStartDate Date `json:"enrollment_start_date"`
+
+	// OfferEndDate Last day of the offer window, inclusive. Omitted when open-ended.
+	//
+	// Example: 2025-12-15
+	OfferEndDate *Date `json:"offer_end_date,omitempty"`
+
+	// OfferStartDate First day of the offer window. Omitted when unavailable.
+	//
+	// Example: 2025-11-01
+	OfferStartDate *Date `json:"offer_start_date,omitempty"`
+
+	// Provider Benefit provider name.
+	//
+	// Example: Optum Financial
+	Provider string `json:"provider"`
+
+	// Status Current status of the offer, as reported by benefits-api.
+	//
+	// Example: enrolled
+	Status               string                     `json:"status"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// MemberID Prefixed ULID identifier for a member.
 //
 // Example: member_01j6ffn569w683aptpakmzjya1
-type MemberIDString = string
+type MemberID = string
+
+// MemberKindbodyEnrollmentDetails kindbody member enrollment from benefits-api.
+type MemberKindbodyEnrollmentDetails struct {
+	// BenefitDescription Benefit Description
+	//
+	// Example: Access to the employer-sponsored membership program.
+	BenefitDescription *string `json:"benefit_description,omitempty"`
+
+	// MembershipTier Membership Tier
+	//
+	// Example: Standard
+	MembershipTier *string `json:"membership_tier,omitempty"`
+
+	// SupportDetails Support Details
+	//
+	// Example: Contact your benefits administrator for enrollment assistance.
+	SupportDetails       *string                    `json:"support_details,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// MemberLifeAddInsuranceEnrollmentDetails life_add_insurance member enrollment from benefits-api.
+type MemberLifeAddInsuranceEnrollmentDetails struct {
+	// CoverageType Type of coverage (e.g., "flat", "salary")
+	//
+	// Example: flat
+	CoverageType *string `json:"coverage_type,omitempty"`
+
+	// MemberMonthlyCost Member's monthly cost for the policy
+	//
+	// Example: {"amount":0,"currency":"USD","divisor":100}
+	MemberMonthlyCost *Money `json:"member_monthly_cost,omitempty"`
+
+	// PolicyAmount Insured payout amount in the stated currency, not a premium or recurring cost.
+	//
+	// Example: {"amount":5000000,"currency":"USD","divisor":100}
+	PolicyAmount *Money `json:"policy_amount,omitempty"`
+
+	// Provider Benefit provider name
+	//
+	// Example: MetLife
+	Provider *string `json:"provider,omitempty"`
+
+	// StartDate Start date of the Life and AD&D enrollment. Omitted when unavailable.
+	//
+	// Example: 2026-01-01
+	StartDate            *Date                      `json:"start_date,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// MemberLongTermDisabilityEnrollmentDetails long_term_disability member enrollment from benefits-api.
+type MemberLongTermDisabilityEnrollmentDetails struct {
+	// EndDate End date of the LTD enrollment. Omitted for an ongoing enrollment or when unavailable.
+	//
+	// Example: 2026-12-31
+	EndDate *Date `json:"end_date,omitempty"`
+
+	// MaxBenefitAmount Maximum monthly benefit amount
+	//
+	// Example: {"amount":600000,"currency":"USD","divisor":100}
+	MaxBenefitAmount *Money `json:"max_benefit_amount,omitempty"`
+
+	// Provider Benefit provider name
+	//
+	// Example: MetLife
+	Provider *string `json:"provider,omitempty"`
+
+	// StartDate Start date of the LTD enrollment. Omitted when unavailable.
+	//
+	// Example: 2026-01-01
+	StartDate *Date `json:"start_date,omitempty"`
+
+	// Status Enrollment status
+	//
+	// Example: enrolled
+	Status               *string                    `json:"status,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// MemberNewYorkDisabilityLawInsuranceEnrollmentDetails new_york_disability_law_insurance member enrollment from benefits-api.
+type MemberNewYorkDisabilityLawInsuranceEnrollmentDetails struct {
+	// BenefitAmount Maximum weekly benefit amount. Clockwork returns the fixed statutory cap of USD 170.
+	//
+	// Example: {"amount":17000,"currency":"USD","divisor":100}
+	BenefitAmount *Money `json:"benefit_amount,omitempty"`
+
+	// ClaimsFilingURL URL for filing claims
+	//
+	// Example: https://benefits.example.com/insurance/claims
+	ClaimsFilingURL *string `json:"claims_filing_url,omitempty"`
+
+	// MemberMonthlyCost Monthly cost for the member
+	//
+	// Example: {"amount":260,"currency":"USD","divisor":100}
+	MemberMonthlyCost *Money `json:"member_monthly_cost,omitempty"`
+
+	// StartDate Start date of the NY Disability enrollment. Omitted when unavailable.
+	//
+	// Example: 2026-01-01
+	StartDate            *Date                      `json:"start_date,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// MemberNewYorkPaidFamilyLeaveEnrollmentDetails new_york_paid_family_leave member enrollment from benefits-api.
+type MemberNewYorkPaidFamilyLeaveEnrollmentDetails struct {
+	// ClaimsFilingURL URL for filing claims
+	//
+	// Example: https://benefits.example.com/insurance/claims
+	ClaimsFilingURL *string `json:"claims_filing_url,omitempty"`
+
+	// MaxAnnualMemberContribution Maximum member contribution for the calendar year in the stated currency.
+	//
+	// Example: {"amount":41191,"currency":"USD","divisor":100}
+	MaxAnnualMemberContribution *Money `json:"max_annual_member_contribution,omitempty"`
+
+	// MaxBenefitAmount Maximum weekly benefit amount for the applicable calendar year.
+	//
+	// Example: {"amount":122853,"currency":"USD","divisor":100}
+	MaxBenefitAmount *Money `json:"max_benefit_amount,omitempty"`
+
+	// Rate Contribution rate as a percentage; 0.455% is {value: 455, divisor: 1000}.
+	//
+	// Example: {"divisor":1000,"value":455}
+	Rate *Percentage `json:"rate,omitempty"`
+
+	// StartDate Start date of the NY Paid Family Leave enrollment. Omitted when unavailable.
+	//
+	// Example: 2026-01-01
+	StartDate            *Date                      `json:"start_date,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// MemberOneMedicalEnrollmentDetails one_medical member enrollment from benefits-api.
+type MemberOneMedicalEnrollmentDetails struct {
+	// BenefitDescription Description of the benefit
+	//
+	// Example: Access to the employer-sponsored membership program.
+	BenefitDescription *string `json:"benefit_description,omitempty"`
+
+	// MembershipTier OneMedical membership tier (e.g., "Free membership", "$50 off membership")
+	//
+	// Example: Standard
+	MembershipTier *string `json:"membership_tier,omitempty"`
+
+	// SupportDetails Usage terms and support details
+	//
+	// Example: Contact your benefits administrator for enrollment assistance.
+	SupportDetails       *string                    `json:"support_details,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
 
 // MemberPay defines model for MemberPay.
 type MemberPay struct {
@@ -1789,8 +4265,182 @@ type MemberPay struct {
 	AdditionalProperties map[string]json.RawMessage `json:"-"`
 }
 
+// MemberPelotonEnrollmentDetails peloton member enrollment from benefits-api.
+type MemberPelotonEnrollmentDetails struct {
+	// BenefitDescription Description of the benefit
+	//
+	// Example: Access to the employer-sponsored membership program.
+	BenefitDescription *string `json:"benefit_description,omitempty"`
+
+	// MembershipTier Peloton membership tier (e.g., "Free membership")
+	//
+	// Example: Standard
+	MembershipTier *string `json:"membership_tier,omitempty"`
+
+	// SupportDetails Usage terms and support details
+	//
+	// Example: Contact your benefits administrator for enrollment assistance.
+	SupportDetails       *string                    `json:"support_details,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// MemberPelotonOfferingDetails peloton offering returned by benefits-api.
+type MemberPelotonOfferingDetails struct {
+	// BenefitDescription Description of the benefit.
+	//
+	// Example: Access to the employer-sponsored membership program.
+	BenefitDescription string `json:"benefit_description"`
+
+	// EnrollmentPath Path to the benefit enrollment page.
+	//
+	// Example: /benefits/peloton/enroll
+	EnrollmentPath string `json:"enrollment_path"`
+
+	// MembershipTier Membership tier offered to the member.
+	//
+	// Example: Standard
+	MembershipTier string `json:"membership_tier"`
+
+	// SupportDetails Additional usage terms and support details.
+	//
+	// Example: Contact your benefits administrator for enrollment assistance.
+	SupportDetails       string                     `json:"support_details"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// MemberPetBenefitEnrollmentDetails pet_benefit member enrollment from benefits-api.
+type MemberPetBenefitEnrollmentDetails struct {
+	// Provider Pet benefit provider name
+	//
+	// Example: MetLife
+	Provider             *string                    `json:"provider,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// MemberRetirement401KEnrollmentDetails retirement_401k member enrollment from benefits-api.
+type MemberRetirement401KEnrollmentDetails struct {
+	// Contributions Member's 401(k) contribution elections. Omitted when all elections are unavailable.
+	Contributions *MemberEnrollmentRetirementContributions `json:"contributions,omitempty"`
+
+	// Provider 401(k) provider name
+	//
+	// Example: Empower
+	Provider             *string                    `json:"provider,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// MemberRetirement401KOfferingDetails retirement 401k offering returned by benefits-api.
+type MemberRetirement401KOfferingDetails struct {
+	// CompanyHasMatch Whether the company offers matching contributions. Omitted when unavailable.
+	//
+	// Example: true
+	CompanyHasMatch *bool `json:"company_has_match,omitempty"`
+
+	// Provider Benefit provider name.
+	//
+	// Example: Empower
+	Provider             string                     `json:"provider"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// MemberShortTermDisabilityEnrollmentDetails short_term_disability member enrollment from benefits-api.
+type MemberShortTermDisabilityEnrollmentDetails struct {
+	// EndDate End date of the STD enrollment. Omitted for an ongoing enrollment or when unavailable.
+	//
+	// Example: 2026-12-31
+	EndDate *Date `json:"end_date,omitempty"`
+
+	// MaxBenefitAmount Maximum weekly benefit amount
+	//
+	// Example: {"amount":600000,"currency":"USD","divisor":100}
+	MaxBenefitAmount *Money `json:"max_benefit_amount,omitempty"`
+
+	// Provider Benefit provider name
+	//
+	// Example: MetLife
+	Provider *string `json:"provider,omitempty"`
+
+	// StartDate Start date of the STD enrollment. Omitted when unavailable.
+	//
+	// Example: 2026-01-01
+	StartDate *Date `json:"start_date,omitempty"`
+
+	// Status Enrollment status
+	//
+	// Example: enrolled
+	Status               *string                    `json:"status,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
 // MemberStatus defines model for MemberStatus.
 type MemberStatus string
+
+// MemberSupplementalLifeInsuranceEnrollmentDetails supplemental_life_insurance member enrollment from benefits-api.
+type MemberSupplementalLifeInsuranceEnrollmentDetails struct {
+	// MemberMonthlyCost Member's monthly cost for supplemental life insurance
+	//
+	// Example: {"amount":0,"currency":"USD","divisor":100}
+	MemberMonthlyCost *Money `json:"member_monthly_cost,omitempty"`
+
+	// PlanType Type of supplemental life plan
+	//
+	// Example: Digital
+	PlanType *string `json:"plan_type,omitempty"`
+
+	// PolicyAmount Insured payout amount in the stated currency, not a premium or recurring cost.
+	//
+	// Example: {"amount":5000000,"currency":"USD","divisor":100}
+	PolicyAmount *Money `json:"policy_amount,omitempty"`
+
+	// Provider Benefit provider name
+	//
+	// Example: MetLife
+	Provider *string `json:"provider,omitempty"`
+
+	// StartDate Start date of the supplemental life enrollment. Omitted when unavailable.
+	//
+	// Example: 2026-01-01
+	StartDate *Date `json:"start_date,omitempty"`
+
+	// Status Enrollment status
+	//
+	// Example: enrolled
+	Status               *string                    `json:"status,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// MemberSupplementalLifeOfferingDetails supplemental life insurance offering returned by benefits-api.
+type MemberSupplementalLifeOfferingDetails struct {
+	// EnrollByDate Deadline by which the member must enroll.
+	//
+	// Example: 2025-12-15
+	EnrollByDate Date `json:"enroll_by_date"`
+
+	// Future Whether the offer is for a future plan year.
+	//
+	// Example: false
+	Future               bool                       `json:"future"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// MemberTalkspaceEnrollmentDetails talkspace member enrollment from benefits-api.
+type MemberTalkspaceEnrollmentDetails struct {
+	// BenefitDescription Description of the benefit
+	//
+	// Example: Access to the employer-sponsored membership program.
+	BenefitDescription *string `json:"benefit_description,omitempty"`
+
+	// MembershipTier Talkspace membership tier (e.g., "Free membership")
+	//
+	// Example: Standard
+	MembershipTier *string `json:"membership_tier,omitempty"`
+
+	// SupportDetails Usage terms and support details
+	//
+	// Example: Contact your benefits administrator for enrollment assistance.
+	SupportDetails       *string                    `json:"support_details,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
 
 // MemberTaxID defines model for MemberTaxID.
 type MemberTaxID struct {
@@ -1808,8 +4458,134 @@ type MemberTaxIDUS struct {
 	AdditionalProperties map[string]json.RawMessage `json:"-"`
 }
 
+// MemberTeladocEnrollmentDetails teladoc member enrollment from benefits-api.
+type MemberTeladocEnrollmentDetails struct {
+	// BenefitDescription Benefit Description
+	//
+	// Example: Access to the employer-sponsored membership program.
+	BenefitDescription *string `json:"benefit_description,omitempty"`
+
+	// MembershipTier Membership Tier
+	//
+	// Example: Standard
+	MembershipTier *string `json:"membership_tier,omitempty"`
+
+	// SupportDetails Support Details
+	//
+	// Example: Contact your benefits administrator for enrollment assistance.
+	SupportDetails       *string                    `json:"support_details,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
 // MemberType defines model for MemberType.
 type MemberType string
+
+// MemberVoluntaryLTDOfferingDetails voluntary long term disability offering returned by benefits-api.
+type MemberVoluntaryLTDOfferingDetails struct {
+	// EnrollByDate Deadline by which the member must enroll.
+	//
+	// Example: 2025-12-15
+	EnrollByDate         Date                       `json:"enroll_by_date"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// MemberVoluntaryLongTermDisabilityEnrollmentDetails voluntary_long_term_disability member enrollment from benefits-api.
+type MemberVoluntaryLongTermDisabilityEnrollmentDetails struct {
+	// CoverageDescription Human-readable description of coverage (e.g., "60% of salary up to $6,000/month")
+	//
+	// Example: $500 per week
+	CoverageDescription *string `json:"coverage_description,omitempty"`
+
+	// MemberMonthlyCost Member's monthly cost for voluntary LTD
+	//
+	// Example: {"amount":0,"currency":"USD","divisor":100}
+	MemberMonthlyCost *Money `json:"member_monthly_cost,omitempty"`
+
+	// PlanURL URL to the plan details
+	//
+	// Example: https://benefits.example.com/insurance/plan
+	PlanURL *string `json:"plan_url,omitempty"`
+
+	// Provider Benefit provider name
+	//
+	// Example: MetLife
+	Provider *string `json:"provider,omitempty"`
+
+	// StartDate Start date of the voluntary LTD enrollment. Omitted when unavailable.
+	//
+	// Example: 2026-01-01
+	StartDate *Date `json:"start_date,omitempty"`
+
+	// Status Enrollment status
+	//
+	// Example: enrolled
+	Status               *string                    `json:"status,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// MemberVoluntarySTDOfferingDetails voluntary short term disability offering returned by benefits-api.
+type MemberVoluntarySTDOfferingDetails struct {
+	// EnrollByDate Deadline by which the member must enroll.
+	//
+	// Example: 2025-12-15
+	EnrollByDate         Date                       `json:"enroll_by_date"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// MemberVoluntaryShortTermDisabilityEnrollmentDetails voluntary_short_term_disability member enrollment from benefits-api.
+type MemberVoluntaryShortTermDisabilityEnrollmentDetails struct {
+	// CoverageDescription Human-readable description of coverage (e.g., "60% of salary up to $1,500/week")
+	//
+	// Example: $500 per week
+	CoverageDescription *string `json:"coverage_description,omitempty"`
+
+	// MemberMonthlyCost Member's monthly cost for voluntary STD
+	//
+	// Example: {"amount":0,"currency":"USD","divisor":100}
+	MemberMonthlyCost *Money `json:"member_monthly_cost,omitempty"`
+
+	// PlanURL URL to the plan details
+	//
+	// Example: https://benefits.example.com/insurance/plan
+	PlanURL *string `json:"plan_url,omitempty"`
+
+	// Provider Benefit provider name
+	//
+	// Example: MetLife
+	Provider *string `json:"provider,omitempty"`
+
+	// StartDate Start date of the voluntary STD enrollment. Omitted when unavailable.
+	//
+	// Example: 2026-01-01
+	StartDate *Date `json:"start_date,omitempty"`
+
+	// Status Enrollment status
+	//
+	// Example: enrolled
+	Status               *string                    `json:"status,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// Money Currency amount in the smallest currency unit.
+//
+// Example: {"amount":15000,"currency":"USD","divisor":100}
+type Money struct {
+	// Amount Amount in the smallest currency unit (cents for USD).
+	//
+	// Example: 15000
+	Amount int64 `json:"amount"`
+
+	// Currency ISO 4217 currency code.
+	//
+	// Example: USD
+	Currency string `json:"currency"`
+
+	// Divisor Value to divide the amount by to get currency units (100 for USD).
+	//
+	// Example: 100
+	Divisor              int32                      `json:"divisor"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
 
 // MultiLineText Multi-line text. Rejects ASCII control characters except tab, line feed, and carriage return.
 type MultiLineText = string
@@ -1849,8 +4625,6 @@ type OAuthApplicationSettings map[string]json.RawMessage
 // OAuthTokenRequest defines model for OAuthTokenRequest.
 type OAuthTokenRequest struct {
 	// ClientID Public client identifier for the OAuth application.
-	//
-	// Example: 01j6feh5sp5jr16vtnp95kyqby
 	ClientID string `json:"client_id"`
 
 	// ClientSecret Client secret for the OAuth application. Required for client_credentials grant type.
@@ -1916,7 +4690,7 @@ type OAuthTokenResponse struct {
 // Office defines model for Office.
 type Office struct {
 	// ID Unique identifier of the office.
-	ID OfficeIDString `json:"id"`
+	ID OfficeID `json:"id"`
 
 	// Name Name of the office.
 	//
@@ -1928,10 +4702,10 @@ type Office struct {
 	AdditionalProperties map[string]json.RawMessage `json:"-"`
 }
 
-// OfficeIDString Prefixed ULID identifier for an office.
+// OfficeID Prefixed ULID identifier for an office.
 //
 // Example: office_01j6fjw5y8xje5kn2tsatb0htb
-type OfficeIDString = string
+type OfficeID = string
 
 // PayBasis defines model for PayBasis.
 type PayBasis string
@@ -1952,19 +4726,17 @@ type PaymentMethod string
 // Payroll defines model for Payroll.
 type Payroll struct {
 	// ID Unique identifier of the payroll.
-	//
-	// Example: 00037d29-c6e3-4770-b773-bfb8ec90e547
 	ID string `json:"id"`
 
 	// DebitDate Date when the payroll was debited from the company's account.
 	//
 	// Example: 2024-01-31
-	DebitDate DateString `json:"debit_date"`
+	DebitDate string `json:"debit_date"`
 
 	// PayDate Date when employees were paid.
 	//
 	// Example: 2024-02-02
-	PayDate *DateString `json:"pay_date,omitempty"`
+	PayDate *string `json:"pay_date,omitempty"`
 
 	// PaymentMethod Payment method used for the payroll.
 	PaymentMethod *PaymentMethod `json:"payment_method,omitempty"`
@@ -2009,12 +4781,10 @@ type PayrollFee struct {
 	ReferenceType *PayrollFeeReferenceType `json:"reference_type,omitempty"`
 
 	// ReferenceID Unique identifier of the entity associated with the fee.
-	//
-	// Example: c1f7d719-c2c0-4b55-9cf7-85de2f4c6498
 	ReferenceID *string `json:"reference_id,omitempty"`
 
 	// MemberID Unique identifier of the member associated with the fee.
-	MemberID *MemberIDString `json:"member_id,omitempty"`
+	MemberID *MemberID `json:"member_id,omitempty"`
 
 	// Name Name of the fee.
 	//
@@ -2045,27 +4815,25 @@ type PayrollFeeType string
 // Paystub defines model for Paystub.
 type Paystub struct {
 	// ID Unique identifier of the paystub.
-	//
-	// Example: c1f7d719-c2c0-4b55-9cf7-85de2f4c6498
 	ID string `json:"paystub_id"`
 
 	// MemberID Unique identifier of the member associated with the paystub.
-	MemberID MemberIDString `json:"member_id"`
+	MemberID MemberID `json:"member_id"`
 
 	// PayPeriodStart Start date of the pay period.
 	//
 	// Example: 2024-01-01
-	PayPeriodStart *DateString `json:"pay_period_start,omitempty"`
+	PayPeriodStart *string `json:"pay_period_start,omitempty"`
 
 	// PayPeriodEnd End date of the pay period.
 	//
 	// Example: 2024-01-15
-	PayPeriodEnd *DateString `json:"pay_period_end,omitempty"`
+	PayPeriodEnd *string `json:"pay_period_end,omitempty"`
 
 	// PayDate Date when the paystub was issued.
 	//
 	// Example: 2024-01-19
-	PayDate DateString `json:"pay_date"`
+	PayDate string `json:"pay_date"`
 
 	// Currency Currency of the paystub.
 	//
@@ -2164,7 +4932,10 @@ type PaystubDeductionsItem struct {
 	Type *string `json:"type,omitempty"`
 
 	// Category Category of the deduction.
-	Category             PaystubDeductionCategory   `json:"category"`
+	Category PaystubDeductionCategory `json:"category"`
+
+	// SourceDeductionID Identifier of the deduction that produced this line, matching the `deduction_id` returned by `POST /v1/deductions`. Treat it as an opaque string; it is not always a UUID. Omitted when the line was not produced by a deduction, such as taxes or plan-driven benefits.
+	SourceDeductionID    *string                    `json:"source_deduction_id,omitempty"`
 	AdditionalProperties map[string]json.RawMessage `json:"-"`
 }
 
@@ -2195,27 +4966,25 @@ type PaystubEarningsItem struct {
 // PaystubListItem defines model for PaystubListItem.
 type PaystubListItem struct {
 	// ID Unique identifier of the paystub.
-	//
-	// Example: c1f7d719-c2c0-4b55-9cf7-85de2f4c6498
 	ID string `json:"paystub_id"`
 
 	// MemberID Unique identifier of the member associated with the paystub.
-	MemberID MemberIDString `json:"member_id"`
+	MemberID MemberID `json:"member_id"`
 
 	// PayPeriodStart Start date of the pay period.
 	//
 	// Example: 2024-01-01
-	PayPeriodStart *DateString `json:"pay_period_start,omitempty"`
+	PayPeriodStart *string `json:"pay_period_start,omitempty"`
 
 	// PayPeriodEnd End date of the pay period.
 	//
 	// Example: 2024-01-15
-	PayPeriodEnd *DateString `json:"pay_period_end,omitempty"`
+	PayPeriodEnd *string `json:"pay_period_end,omitempty"`
 
 	// PayDate Date when the paystub was issued.
 	//
 	// Example: 2024-01-19
-	PayDate DateString `json:"pay_date"`
+	PayDate string `json:"pay_date"`
 
 	// Currency Currency of the paystub.
 	//
@@ -2236,6 +5005,22 @@ type PaystubListItem struct {
 	//
 	// Example: semimonthly
 	PayGroup             *string                    `json:"pay_group,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// Percentage Percentage expressed as a value divided by a divisor. May exceed 100 when applicable.
+//
+// Example: {"divisor":1000,"value":5000}
+type Percentage struct {
+	// Value Percentage numerator.
+	//
+	// Example: 5000
+	Value int64 `json:"value"`
+
+	// Divisor Power of 10 used to calculate the percentage.
+	//
+	// Example: 1000
+	Divisor              int32                      `json:"divisor"`
 	AdditionalProperties map[string]json.RawMessage `json:"-"`
 }
 
@@ -2273,27 +5058,206 @@ type Price struct {
 	AdditionalProperties map[string]json.RawMessage `json:"-"`
 }
 
+// RecipientEmail Which email address to send the onboarding email to.
+//
+// Example: work_email
+type RecipientEmail string
+
 // ReportStatus defines model for ReportStatus.
 type ReportStatus string
+
+// Retirement401KAutoEnrollment Auto-enrollment settings.
+type Retirement401KAutoEnrollment struct {
+	// Enabled Whether new members are auto-enrolled.
+	//
+	// Example: true
+	Enabled bool `json:"enabled"`
+
+	// DefaultDeferralRate Default deferral rate for enrolled members.
+	//
+	// Example: {"divisor":10000,"value":50000}
+	DefaultDeferralRate *Percentage `json:"default_deferral_rate,omitempty"`
+
+	// AutoIncrease Automatic deferral increase settings.
+	AutoIncrease         Retirement401KAutoIncrease `json:"auto_increase"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// Retirement401KAutoIncrease Automatic deferral increase settings.
+type Retirement401KAutoIncrease struct {
+	// Enabled Whether the deferral rate increases automatically.
+	//
+	// Example: true
+	Enabled bool `json:"enabled"`
+
+	// IncreaseRate Increase applied at each escalation.
+	//
+	// Example: {"divisor":10000,"value":10000}
+	IncreaseRate         *Percentage                `json:"increase_rate,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// Retirement401KEligibility Who can participate and when.
+type Retirement401KEligibility struct {
+	// WaitingPeriodMonths Months of service before eligibility.
+	//
+	// Example: 3
+	WaitingPeriodMonths int32 `json:"waiting_period_months"`
+
+	// WaitingPeriodWaiver Whether the waiting period is waived for members hired on or before a date.
+	WaitingPeriodWaiver Retirement401KWaitingPeriodWaiver `json:"waiting_period_waiver"`
+
+	// MinimumAge Minimum age to participate. Omitted if none.
+	//
+	// Example: 21
+	MinimumAge *int32 `json:"minimum_age,omitempty"`
+
+	// EntryFrequency [Extensible enum](https://github.com/justworkshr/spectral/blob/main/docs/api-standards.md#closed-and-extensible-enums). When eligible members can join.
+	//
+	// Example: monthly
+	EntryFrequency string `json:"entry_frequency"`
+
+	// OwnerDrawsEligible Whether owners paid by draws (no W-2 payroll) can participate.
+	//
+	// Example: false
+	OwnerDrawsEligible   bool                       `json:"owner_draws_eligible"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// Retirement401KEmployerContributions Employer contributions.
+type Retirement401KEmployerContributions struct {
+	// Summary Summary of employer contributions.
+	//
+	// Example: 100% of the first 3%; 50% of the next 2%
+	Summary string `json:"summary"`
+
+	// Match Matching contribution formula.
+	Match Retirement401KMatch `json:"match"`
+
+	// Nonelective Contribution made regardless of deferral.
+	Nonelective Retirement401KNonelective `json:"nonelective"`
+
+	// DiscretionaryContributionsEnabled Whether discretionary match or profit sharing is allowed.
+	//
+	// Example: false
+	DiscretionaryContributionsEnabled bool `json:"discretionary_contributions_enabled"`
+
+	// Cadence [Extensible enum](https://github.com/justworkshr/spectral/blob/main/docs/api-standards.md#closed-and-extensible-enums). How employer contributions are funded.
+	//
+	// Example: per_payroll
+	Cadence              string                     `json:"cadence"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// Retirement401KMatch Matching contribution formula.
+type Retirement401KMatch struct {
+	// Type [Extensible enum](https://github.com/justworkshr/spectral/blob/main/docs/api-standards.md#closed-and-extensible-enums). Match formula type.
+	//
+	// Example: safe_harbor
+	Type string `json:"type"`
+
+	// Tiers Ordered bands of the matching formula, returned together as one configuration value.
+	Tiers []Retirement401KMatchTier `json:"tiers"`
+
+	// AnnualLimit Annual cap per member.
+	//
+	// Example: {"amount":500000,"currency":"USD","divisor":100}
+	AnnualLimit          *Money                     `json:"annual_limit,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// Retirement401KMatchTier A match band. The match rate applies to the deferral band, after the bands before it.
+type Retirement401KMatchTier struct {
+	// DeferralBand Portion of compensation this tier covers.
+	//
+	// Example: {"divisor":10000,"value":30000}
+	DeferralBand Percentage `json:"deferral_band"`
+
+	// MatchRate Match rate applied to deferrals in this band. May exceed 100%.
+	//
+	// Example: {"divisor":10000,"value":2000000}
+	MatchRate            Percentage                 `json:"match_rate"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// Retirement401KNonelective Contribution made regardless of deferral.
+type Retirement401KNonelective struct {
+	// Type [Extensible enum](https://github.com/justworkshr/spectral/blob/main/docs/api-standards.md#closed-and-extensible-enums). Nonelective contribution type.
+	//
+	// Example: none
+	Type string `json:"type"`
+
+	// Rate Percent of compensation.
+	//
+	// Example: {"divisor":10000,"value":4550}
+	Rate                 *Percentage                `json:"rate,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// Retirement401KPlan 401(k) plan configuration.
+type Retirement401KPlan struct {
+	// Provider Plan provider name.
+	//
+	// Example: Empower
+	Provider string `json:"provider"`
+
+	// EffectiveStartDate First day the plan is in effect.
+	//
+	// Example: 2026-01-01
+	EffectiveStartDate Date `json:"effective_start_date"`
+
+	// EffectiveEndDate Last day the plan is in effect, inclusive.
+	//
+	// Example: 2026-12-31
+	EffectiveEndDate *Date `json:"effective_end_date,omitempty"`
+
+	// ConfigurationEffectiveDate Date the current plan rules took effect.
+	//
+	// Example: 2026-01-01
+	ConfigurationEffectiveDate Date `json:"configuration_effective_date"`
+
+	// RothAllowed Whether Roth deferrals are allowed.
+	//
+	// Example: true
+	RothAllowed bool `json:"roth_allowed"`
+
+	// Eligibility Who can participate and when.
+	Eligibility Retirement401KEligibility `json:"eligibility"`
+
+	// EmployerContributions Match and nonelective contributions.
+	EmployerContributions Retirement401KEmployerContributions `json:"employer_contributions"`
+
+	// AutoEnrollment Auto-enrollment settings.
+	AutoEnrollment       Retirement401KAutoEnrollment `json:"auto_enrollment"`
+	AdditionalProperties map[string]json.RawMessage   `json:"-"`
+}
+
+// Retirement401KWaitingPeriodWaiver Waiting period waiver.
+type Retirement401KWaitingPeriodWaiver struct {
+	// Enabled Whether the waiver applies.
+	//
+	// Example: true
+	Enabled bool `json:"enabled"`
+
+	// AppliesOnOrBefore Hire-date cutoff for the waiver. Omitted if none.
+	//
+	// Example: 2024-01-01
+	AppliesOnOrBefore    *Date                      `json:"applies_on_or_before,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
 
 // RevokeOAuthTokenRequest defines model for RevokeOAuthTokenRequest.
 type RevokeOAuthTokenRequest struct {
 	// ClientID Client ID
-	//
-	// Example: 01j6feh5sp5jr16vtnp95kyqby
 	ClientID string `json:"client_id"`
 
 	// ClientSecret Client secret
-	//
-	// Example: client_secret
 	ClientSecret *string `json:"client_secret,omitempty"`
 
 	// Token Token
-	//
-	// Example: token
 	Token string `json:"token"`
 
-	// TokenTypeHint Token type hint
+	// TokenTypeHint Type of token being revoked.
 	TokenTypeHint        *TokenTypeHint             `json:"token_type_hint,omitempty"`
 	AdditionalProperties map[string]json.RawMessage `json:"-"`
 }
@@ -2301,18 +5265,62 @@ type RevokeOAuthTokenRequest struct {
 // SexAssignedAtBirth defines model for SexAssignedAtBirth.
 type SexAssignedAtBirth string
 
+// SimulateWebhookByIDRequest defines model for SimulateWebhookByIDRequest.
+type SimulateWebhookByIDRequest struct {
+	// URLOverride Destination URL for this simulation. If omitted, the registered webhook URL is used.
+	URLOverride *string `json:"url_override,omitempty"`
+
+	// PayloadOverride Webhook payload to send for this simulation. If omitted, a sample payload is generated.
+	PayloadOverride      *WebhookPayload            `json:"payload_override,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// SimulateWebhookByIDResponse defines model for SimulateWebhookByIDResponse.
+type SimulateWebhookByIDResponse struct {
+	// StatusCode HTTP status code returned by the webhook endpoint.
+	//
+	// Example: 200
+	StatusCode int32 `json:"status_code"`
+
+	// URL Destination URL used for the simulated webhook delivery.
+	//
+	// Example: https://partner.example.com/webhooks/justworks
+	URL string `json:"url"`
+
+	// RequestBody JSON request body sent to the webhook endpoint.
+	RequestBody *MultiLineText `json:"request_body,omitempty"`
+
+	// SentAt Timestamp when the simulated request was sent.
+	//
+	// Example: 2024-01-01T00:00:00Z
+	SentAt string `json:"sent_at"`
+
+	// DurationMs Time taken to complete the simulated request, in milliseconds.
+	//
+	// Example: 125
+	DurationMs int64 `json:"duration_ms"`
+
+	// RequestHeaders HTTP headers sent with the simulated request.
+	RequestHeaders map[string][]string `json:"request_headers"`
+
+	// ErrorMessage Error message returned when the simulated request could not be completed.
+	ErrorMessage *MultiLineText `json:"error_message,omitempty"`
+
+	// ResponseBody Response body returned by the webhook endpoint.
+	ResponseBody         *MultiLineText             `json:"response_body,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
 // SingleLineText Single-line text. Rejects ASCII control characters.
 type SingleLineText = string
 
 // Subscription defines model for Subscription.
 type Subscription struct {
 	// ID Unique identifier for the subscription.
-	//
-	// Example: sub_01abc
 	ID string `json:"id"`
 
 	// CompanyID Canonical ID of the company this subscription belongs to.
-	CompanyID CompanyIDString `json:"company_id"`
+	CompanyID CompanyID `json:"company_id"`
 
 	// ProductName Name of the subscribed product (e.g. PEO, Payroll PEPM, Payroll Base).
 	//
@@ -2322,12 +5330,12 @@ type Subscription struct {
 	// StartDate ISO 8601 date-time when billing for this subscription began.
 	//
 	// Example: 2024-01-01T00:00:00Z
-	StartDate DateTimeString `json:"start_date"`
+	StartDate string `json:"start_date"`
 
 	// EndDate ISO 8601 date-time when the subscription ends.
 	//
 	// Example: 2025-01-01T00:00:00Z
-	EndDate nullable.Nullable[DateTimeString] `json:"end_date,omitempty"`
+	EndDate nullable.Nullable[string] `json:"end_date,omitempty"`
 
 	// Status Lifecycle status of the subscription: ACTIVE, EXPIRED, or PENDING.
 	//
@@ -2345,15 +5353,13 @@ type Subscription struct {
 	AdditionalProperties map[string]json.RawMessage `json:"-"`
 }
 
-// TimeOffBalance defines model for TimeOffBalance.
-type TimeOffBalance struct {
+// TimeOffBalanceReport defines model for TimeOffBalanceReport.
+type TimeOffBalanceReport struct {
 	// MemberID Unique identifier of the member associated with the balance.
-	MemberID MemberIDString `json:"member_id"`
+	MemberID MemberID `json:"member_id"`
 
 	// PolicyID Unique identifier of the time off policy associated with the balance.
-	//
-	// Example: d6975141-e0f7-46c0-b375-578ff12f03fd-topl
-	PolicyID string `json:"policy_id"`
+	PolicyID TimeOffPolicyID `json:"policy_id"`
 
 	// UnitType Unit of time represented by `used` and `available`.
 	UnitType TimeOffUnitType `json:"unit_type"`
@@ -2370,56 +5376,73 @@ type TimeOffBalance struct {
 	AdditionalProperties map[string]json.RawMessage `json:"-"`
 }
 
-// TimeOffPolicy defines model for TimeOffPolicy.
-type TimeOffPolicy struct {
-	// ID Unique identifier of the time off policy.
-	//
-	// Example: d6975141-e0f7-46c0-b375-578ff12f03fd-topl
-	ID string `json:"id"`
+// TimeOffBalanceReportID Opaque identifier of a time off balance report.
+//
+// Example: f45e466467e4ab69f186a582c54e71a5
+type TimeOffBalanceReportID = string
 
-	// Name Name of the time off policy.
+// TimeOffPolicyID UUID with a -topl suffix.
+//
+// Example: d6975141-e0f7-46c0-b375-578ff12f03fd-topl
+type TimeOffPolicyID = string
+
+// TimeOffPolicyListItem defines model for TimeOffPolicyListItem.
+type TimeOffPolicyListItem struct {
+	// ID Unique identifier of the policy.
+	ID TimeOffPolicyID `json:"id"`
+
+	// Name Name of the policy. Limited to 254 UTF-8 bytes.
 	//
 	// Example: Vacation
 	Name SingleLineText `json:"name"`
 
-	// Status Status of the time off policy.
-	Status TimeOffPolicyStatus `json:"status"`
-
-	// Type Type of the time off policy.
+	// Type Type of the policy. The international type is available only to PEO companies for limited-access (Non-US) employees and requires balance_type to be flexible. Balances are not tracked or calculated for international policies.
 	Type TimeOffPolicyType `json:"type"`
 
-	// EffectiveDate Date when the time off policy becomes effective.
+	// Status Status of the policy.
+	Status TimeOffPolicyStatus `json:"status"`
+
+	// EffectiveDate Date when the policy becomes effective.
 	//
 	// Example: 2024-01-01
 	EffectiveDate Date `json:"effective_date"`
 
-	// DeactivationDate Date when the time off policy is deactivated.
+	// DeactivationDate Inclusive last active date of the policy. Omitted when no end date is set.
 	//
 	// Example: 2024-12-31
 	DeactivationDate     *Date                      `json:"deactivation_date,omitempty"`
 	AdditionalProperties map[string]json.RawMessage `json:"-"`
 }
 
-// TimeOffPolicyStatus defines model for TimeOffPolicyStatus.
+// TimeOffPolicyStatus `active`: policy has not ended, including policies with a future effective date. `inactive`: policy has ended.
 type TimeOffPolicyStatus string
 
-// TimeOffPolicyType defines model for TimeOffPolicyType.
+// TimeOffPolicyType `vacation`: time off for vacations and personal use. `sick_leave`: time off for illness or health-related needs. `other`: time off for other purposes. `international`: time off for international employees.
 type TimeOffPolicyType string
 
 // TimeOffRequest defines model for TimeOffRequest.
 type TimeOffRequest struct {
 	// ID Unique identifier of the time off request.
-	//
-	// Example: e1f4b157-a8ba-4c54-bb14-6ba7f89f79e4-torq
 	ID string `json:"id"`
 
-	// MemberID Unique identifier of the member who requested the time off.
-	MemberID MemberIDString `json:"member_id"`
-
 	// PolicyID Unique identifier of the time off policy associated with the request.
+	PolicyID TimeOffPolicyID `json:"policy_id"`
+
+	// MemberID Unique identifier of the member the time off is for.
+	MemberID MemberID `json:"member_id"`
+
+	// Amount Amount of time off requested.
 	//
-	// Example: d6975141-e0f7-46c0-b375-578ff12f03fd-topl
-	PolicyID string `json:"policy_id"`
+	// Example: 400
+	Amount float32 `json:"amount"`
+
+	// UnitType Unit of time represented by `amount`.
+	UnitType TimeOffUnitType `json:"unit_type"`
+
+	// Notes Notes submitted by the employee for the request.
+	//
+	// Example: Vacation
+	Notes *MultiLineText `json:"notes,omitempty"`
 
 	// StartDate Date when the time off request starts.
 	//
@@ -2431,21 +5454,18 @@ type TimeOffRequest struct {
 	// Example: 2024-01-02
 	EndDate Date `json:"end_date"`
 
-	// UnitType Unit of time represented by `amount`.
-	UnitType TimeOffUnitType `json:"unit_type"`
-
-	// Amount Amount of time off requested.
-	//
-	// Example: 400
-	Amount float32 `json:"amount"`
-
 	// Status Status of the time off request.
 	Status TimeOffRequestStatus `json:"status"`
 
-	// Notes Notes submitted by the employee for the request.
+	// ReviewNote Employee-facing explanation of the review decision.
 	//
-	// Example: Vacation
-	Notes *MultiLineText `json:"notes,omitempty"`
+	// Example: Coverage confirmed with the team.
+	ReviewNote *string `json:"review_note,omitempty"`
+
+	// PrivateReviewNote Internal review note. Visible to company tokens, admins with manage_all_paid_time_off, and managers with manage_paid_time_off. Omitted for callers without those permissions.
+	//
+	// Example: Internal coordination note.
+	PrivateReviewNote nullable.Nullable[string] `json:"private_review_note,omitempty"`
 
 	// CreatedAt Timestamp when the time off request was created.
 	//
@@ -2455,19 +5475,28 @@ type TimeOffRequest struct {
 	// UpdatedAt Timestamp when the time off request was last updated.
 	//
 	// Example: 2024-01-01T00:00:00Z
-	UpdatedAt time.Time `json:"updated_at"`
-
-	// ReviewNote Employee-facing explanation of the review decision.
-	//
-	// Example: Coverage confirmed with the team.
-	ReviewNote *string `json:"review_note,omitempty"`
-
-	// PrivateReviewNote Internal review note.
-	//
-	// Example: Internal coordination note.
-	PrivateReviewNote    nullable.Nullable[string]  `json:"private_review_note,omitempty"`
+	UpdatedAt            time.Time                  `json:"updated_at"`
 	AdditionalProperties map[string]json.RawMessage `json:"-"`
 }
+
+// TimeOffRequestDayInput Time off for one calendar day of a request.
+type TimeOffRequestDayInput struct {
+	// Date Calendar date. Must be unique within `days`.
+	//
+	// Example: 2026-10-26
+	Date Date `json:"date"`
+
+	// Minutes Time off for this date, in minutes.
+	//
+	// Example: 480
+	Minutes              int32                      `json:"minutes"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// TimeOffRequestID UUID with a -torq suffix.
+//
+// Example: e1f4b157-a8ba-4c54-bb14-6ba7f89f79e4-torq
+type TimeOffRequestID = string
 
 // TimeOffRequestStatus defines model for TimeOffRequestStatus.
 type TimeOffRequestStatus string
@@ -2488,8 +5517,6 @@ type UpdateDeductionsRequest struct {
 // UpdateDeductionsRequestItem defines model for UpdateDeductionsRequestItem.
 type UpdateDeductionsRequestItem struct {
 	// DeductionID Unique identifier of the deduction to update.
-	//
-	// Example: 01j6ffn569w683aptpakmzjya3
 	DeductionID string `json:"deduction_id"`
 
 	// DeductionTypeCode Type code of the deduction.
@@ -2549,12 +5576,10 @@ type UpdateDeductionsResponseItem struct {
 	OperationID *string `json:"operation_id,omitempty"`
 
 	// DeductionID Unique identifier of the updated deduction.
-	//
-	// Example: 01j6ffn569w683aptpakmzjya3
 	DeductionID string `json:"deduction_id"`
 
 	// MemberID Unique identifier of the member associated with the deduction.
-	MemberID MemberIDString `json:"member_id"`
+	MemberID MemberID `json:"member_id"`
 
 	// Success Whether the deduction was updated successfully.
 	//
@@ -2573,14 +5598,206 @@ type UpdateMemberByIDRequest struct {
 	// JobTitle Job title for the member.
 	//
 	// Example: Software Engineer
-	JobTitle *string `json:"job_title,omitempty"`
+	JobTitle *SingleLineText `json:"job_title,omitempty"`
 
 	// DepartmentID Canonical department ID.
-	DepartmentID *DepartmentIDString `json:"department_id,omitempty"`
+	DepartmentID *DepartmentID `json:"department_id,omitempty"`
 
 	// ManagerID Canonical member ID of the member's manager.
-	ManagerID            *MemberIDString            `json:"manager_id,omitempty"`
+	ManagerID *MemberID `json:"manager_id,omitempty"`
+
+	// PreferredName Preferred first name of the member, used in place of the given name.
+	//
+	// Example: Johnny
+	PreferredName *SingleLineText `json:"preferred_name,omitempty"`
+
+	// Pronouns Pronouns of the member, as free text.
+	//
+	// Example: she/her
+	Pronouns *SingleLineText `json:"pronouns,omitempty"`
+
+	// DateOfBirth Date of birth of the member. Must not be in the future.
+	//
+	// Example: 1990-05-15
+	DateOfBirth          *Date                      `json:"date_of_birth,omitempty"`
 	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// UpdateTimeOffRequestByIDRequest Details for updating a time off request. Omitted fields remain unchanged.
+type UpdateTimeOffRequestByIDRequest struct {
+	// PolicyID Unique identifier of the policy to move the request to. When `days` is omitted, the request keeps its existing days.
+	PolicyID *TimeOffPolicyID `json:"policy_id,omitempty"`
+
+	// Days Complete time off for each day of the request, replacing the existing days. When `policy_id` is omitted, the request stays on its current policy. Dates must be unique and at least one entry must have minutes greater than zero. The request starts on the earliest date and ends on the latest date with minutes greater than zero. Dates do not need to be consecutive, and dates that are omitted count as zero.
+	Days *[]TimeOffRequestDayInput `json:"days,omitempty"`
+
+	// Notes Notes submitted by the employee for the request. Only the member the request belongs to can update them, and only on their own request. When omitted, the notes are unchanged. Clearing notes is not supported, so an empty string is rejected. Limited to 65,535 bytes of UTF-8, so multi-byte characters count for more than one.
+	//
+	// Example: Vacation
+	Notes                *MultiLineText             `json:"notes,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// Webhook defines model for Webhook.
+type Webhook struct {
+	// ID Unique identifier of the webhook registration.
+	ID WebhookID `json:"id"`
+
+	// ApplicationID Unique identifier of the OAuth application associated with the webhook.
+	ApplicationID string `json:"application_id"`
+
+	// URL URL where webhook events are delivered.
+	//
+	// Example: https://partner.example.com/webhooks/justworks
+	URL string `json:"url"`
+
+	// Status Current status of the webhook.
+	Status WebhookStatus `json:"status"`
+
+	// CreatedAt Timestamp when the webhook was created.
+	//
+	// Example: 2024-01-01T00:00:00Z
+	CreatedAt time.Time `json:"created_at"`
+
+	// UpdatedAt Timestamp when the webhook was last updated.
+	//
+	// Example: 2024-01-02T00:00:00Z
+	UpdatedAt time.Time `json:"updated_at"`
+
+	// DeletedAt Timestamp when the webhook was deleted, when applicable.
+	//
+	// Example: 2024-01-03T00:00:00Z
+	DeletedAt            *time.Time                 `json:"deleted_at,omitempty"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// WebhookDeliveryID Prefixed ULID identifier for a webhook delivery. The ID stays the same across retry attempts.
+//
+// Example: whd_01kac64qtsb4fqx1y9tm4mk80f
+type WebhookDeliveryID = string
+
+// WebhookEventType defines model for WebhookEventType.
+type WebhookEventType string
+
+// WebhookID Prefixed ULID identifier for a webhook registration.
+//
+// Example: whk_01j9cqdrkbk4pxp8zymyzrmdae
+type WebhookID = string
+
+// WebhookPayload defines model for WebhookPayload.
+type WebhookPayload struct {
+	// ID Unique delivery identifier shared by all retry attempts.
+	ID WebhookDeliveryID `json:"id"`
+
+	// EventType Type of webhook event being delivered.
+	//
+	// Example: member.profile.updated
+	EventType WebhookEventType `json:"event_type"`
+
+	// EventCreatedAt Timestamp when the event occurred.
+	//
+	// Example: 2024-01-01T00:00:00Z
+	EventCreatedAt time.Time `json:"event_created_at"`
+
+	// EventDeliveredAt Timestamp when the event was delivered.
+	//
+	// Example: 2024-01-01T00:00:05Z
+	EventDeliveredAt time.Time `json:"event_delivered_at"`
+
+	// Data Event-specific payload data.
+	Data                 map[string]interface{}     `json:"data"`
+	AdditionalProperties map[string]json.RawMessage `json:"-"`
+}
+
+// WebhookStatus defines model for WebhookStatus.
+type WebhookStatus string
+
+// WorkDay A day of the week.
+//
+// Example: monday
+type WorkDay string
+
+// WorkerType Worker type classification.
+//
+// Example: non-manual
+type WorkerType string
+
+// RateLimited defines model for RateLimited.
+type RateLimited interface{}
+
+// ListCompanyBenefitEnrollmentsParams defines parameters for ListCompanyBenefitEnrollments.
+type ListCompanyBenefitEnrollmentsParams struct {
+	// BenefitType Filter by one enrollment type or a comma-separated list of documented CompanyBenefitEnrollmentType values. Enrollments matching any value are returned. Omit to return all types.
+	BenefitType *string `form:"benefit_type,omitempty" json:"benefit_type,omitempty"`
+
+	// Limit Maximum number of programs to return per page.
+	Limit *int32 `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Cursor Cursor for fetching the next page of results. Omit for the first page.
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// ListBenefitEnrollmentsParams defines parameters for ListBenefitEnrollments.
+type ListBenefitEnrollmentsParams struct {
+	// MemberID Filter by member ID.
+	MemberID *MemberID `form:"member_id,omitempty" json:"member_id,omitempty"`
+
+	// BenefitType Filter by one member enrollment type or a comma-separated list of documented BenefitEnrollmentType values. The flexible_spending_account filter includes both FSA elections. Enrollments matching any value are returned. Omit to return all types.
+	BenefitType *string `form:"benefit_type,omitempty" json:"benefit_type,omitempty"`
+
+	// Limit Maximum number of enrollments to return per page.
+	Limit *int32 `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Cursor Cursor for fetching the next page of results. Omit for the first page.
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// ListFlexibleSpendingAccountPlansParams defines parameters for ListFlexibleSpendingAccountPlans.
+type ListFlexibleSpendingAccountPlansParams struct {
+	// AsOf Date to return plans for. Defaults to today in America/New_York.
+	AsOf *Date `form:"as_of,omitempty" json:"as_of,omitempty"`
+
+	// Limit Maximum number of plans to return per page.
+	Limit *int32 `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Cursor Cursor for the next page. Omit for the first page.
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// ListHealthSavingsAccountPlansParams defines parameters for ListHealthSavingsAccountPlans.
+type ListHealthSavingsAccountPlansParams struct {
+	// AsOf Date to return plans for. Defaults to today in America/New_York.
+	AsOf *Date `form:"as_of,omitempty" json:"as_of,omitempty"`
+
+	// Limit Maximum number of plans to return per page.
+	Limit *int32 `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Cursor Cursor for the next page. Omit for the first page.
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// ListBenefitOfferingsParams defines parameters for ListBenefitOfferings.
+type ListBenefitOfferingsParams struct {
+	// BenefitType Filter by one benefit type or a comma-separated list of benefit types. `flexible_spending_account` also matches returned FSA account-specific groups. Offerings matching any value are returned. Omit to return all types. If no values match, the list is empty.
+	BenefitType *BenefitType `form:"benefit_type,omitempty" json:"benefit_type,omitempty"`
+
+	// Limit Maximum number of offerings to return per page.
+	Limit *int32 `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Cursor Cursor for fetching the next page of results. Omit for the first page.
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// ListRetirement401KPlansParams defines parameters for ListRetirement401KPlans.
+type ListRetirement401KPlansParams struct {
+	// AsOf Date to return plans for. Defaults to today in America/New_York.
+	AsOf *Date `form:"as_of,omitempty" json:"as_of,omitempty"`
+
+	// Limit Maximum number of plans to return per page.
+	Limit *int32 `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Cursor Cursor for the next page. Omit for the first page.
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
 }
 
 // ListDeductionsParams defines parameters for ListDeductions.
@@ -2595,10 +5812,10 @@ type ListDeductionsParams struct {
 	Description *string `form:"description,omitempty" json:"description,omitempty"`
 
 	// MemberID Member ID
-	MemberID *MemberIDString `form:"member_id,omitempty" json:"member_id,omitempty"`
+	MemberID *MemberID `form:"member_id,omitempty" json:"member_id,omitempty"`
 
 	// Cursor Cursor
-	Cursor *CursorString `form:"cursor,omitempty" json:"cursor,omitempty"`
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
 
 	// Limit Limit
 	Limit *int32 `form:"limit,omitempty" json:"limit,omitempty"`
@@ -2607,7 +5824,7 @@ type ListDeductionsParams struct {
 // ListMembersParams defines parameters for ListMembers.
 type ListMembersParams struct {
 	// Cursor Cursor
-	Cursor *MemberIDString `form:"cursor,omitempty" json:"cursor,omitempty"`
+	Cursor *MemberID `form:"cursor,omitempty" json:"cursor,omitempty"`
 
 	// Limit Limit
 	Limit *int32 `form:"limit,omitempty" json:"limit,omitempty"`
@@ -2634,19 +5851,43 @@ type ListMembersParams struct {
 	UpdatedAtNe *Date `form:"updated_at_ne,omitempty" json:"updated_at_ne,omitempty"`
 }
 
+// ListMemberBenefitEnrollmentsParams defines parameters for ListMemberBenefitEnrollments.
+type ListMemberBenefitEnrollmentsParams struct {
+	// BenefitType Filter by one member enrollment type or a comma-separated list of documented MemberBenefitEnrollmentType values.
+	BenefitType *string `form:"benefit_type,omitempty" json:"benefit_type,omitempty"`
+
+	// Limit Maximum number of enrollments to return per page.
+	Limit *int32 `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Cursor Cursor for fetching the next page of results. Omit for the first page.
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// ListMemberBenefitOfferingsParams defines parameters for ListMemberBenefitOfferings.
+type ListMemberBenefitOfferingsParams struct {
+	// BenefitType Filter by one benefit type or a comma-separated list. Each value matches the top-level benefit_type. The aliases `fsa` and `dcfsa` select health care and dependent care FSA offerings, respectively. `flexible_spending_account` matches both FSA account types. Offerings matching any value are returned. Omit to return all types. If no values match, the list is empty.
+	BenefitType *BenefitType `form:"benefit_type,omitempty" json:"benefit_type,omitempty"`
+
+	// Limit Maximum number of offerings to return per page.
+	Limit *int32 `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Cursor Cursor for fetching the next page of results. Omit for the first page.
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
 // ListPayrollsParams defines parameters for ListPayrolls.
 type ListPayrollsParams struct {
 	// StartDate Processing start date
-	StartDate DateString `form:"start_date" json:"start_date"`
+	StartDate string `form:"start_date" json:"start_date"`
 
 	// EndDate Processing end date
-	EndDate DateString `form:"end_date" json:"end_date"`
+	EndDate string `form:"end_date" json:"end_date"`
 
 	// Limit Limit
 	Limit *int32 `form:"limit,omitempty" json:"limit,omitempty"`
 
 	// Cursor Cursor
-	Cursor *CursorString `form:"cursor,omitempty" json:"cursor,omitempty"`
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
 }
 
 // ListFeesByPayrollIDParams defines parameters for ListFeesByPayrollID.
@@ -2655,7 +5896,7 @@ type ListFeesByPayrollIDParams struct {
 	Limit *int32 `form:"limit,omitempty" json:"limit,omitempty"`
 
 	// Cursor Cursor
-	Cursor *CursorString `form:"cursor,omitempty" json:"cursor,omitempty"`
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
 }
 
 // ListPaystubsByPayrollIDParams defines parameters for ListPaystubsByPayrollID.
@@ -2664,13 +5905,22 @@ type ListPaystubsByPayrollIDParams struct {
 	Limit *int32 `form:"limit,omitempty" json:"limit,omitempty"`
 
 	// Cursor Cursor
-	Cursor *CursorString `form:"cursor,omitempty" json:"cursor,omitempty"`
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
 }
 
 // ListSubscriptionsParams defines parameters for ListSubscriptions.
 type ListSubscriptionsParams struct {
 	// IncludeExpired Whether to include expired subscriptions in the response.
 	IncludeExpired *bool `form:"include_expired,omitempty" json:"include_expired,omitempty"`
+}
+
+// GetTimeOffBalancesReportByIDParams defines parameters for GetTimeOffBalancesReportByID.
+type GetTimeOffBalancesReportByIDParams struct {
+	// Limit Maximum number of balances to return per page.
+	Limit *int32 `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Cursor Cursor from next_cursor for this report. Omit for the first page.
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
 }
 
 // ListTimeOffPoliciesParams defines parameters for ListTimeOffPolicies.
@@ -2682,22 +5932,22 @@ type ListTimeOffPoliciesParams struct {
 	Limit *int32 `form:"limit,omitempty" json:"limit,omitempty"`
 
 	// Cursor Cursor
-	Cursor *CursorString `form:"cursor,omitempty" json:"cursor,omitempty"`
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
 }
 
 // ListTimeOffRequestsParams defines parameters for ListTimeOffRequests.
 type ListTimeOffRequestsParams struct {
 	// StartDate Start Date
-	StartDate DateString `form:"start_date" json:"start_date"`
+	StartDate string `form:"start_date" json:"start_date"`
 
-	// EndDate End Date
-	EndDate DateString `form:"end_date" json:"end_date"`
+	// EndDate End date. Must be on or after `start_date`.
+	EndDate string `form:"end_date" json:"end_date"`
 
 	// MemberID Member ID
-	MemberID *MemberIDString `form:"member_id,omitempty" json:"member_id,omitempty"`
+	MemberID *MemberID `form:"member_id,omitempty" json:"member_id,omitempty"`
 
 	// PolicyID Policy ID
-	PolicyID *string `form:"policy_id,omitempty" json:"policy_id,omitempty"`
+	PolicyID *TimeOffPolicyID `form:"policy_id,omitempty" json:"policy_id,omitempty"`
 
 	// Status Status
 	Status *TimeOffRequestStatus `form:"status,omitempty" json:"status,omitempty"`
@@ -2706,7 +5956,13 @@ type ListTimeOffRequestsParams struct {
 	Limit *int32 `form:"limit,omitempty" json:"limit,omitempty"`
 
 	// Cursor Cursor
-	Cursor *CursorString `form:"cursor,omitempty" json:"cursor,omitempty"`
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// ListWebhooksParams defines parameters for ListWebhooks.
+type ListWebhooksParams struct {
+	// Status Filter webhooks by status.
+	Status *WebhookStatus `form:"status,omitempty" json:"status,omitempty"`
 }
 
 // OAuthTokenFormdataRequestBody defines body for OAuthToken for application/x-www-form-urlencoded ContentType.
@@ -2721,6 +5977,9 @@ type UpdateDeductionsJSONRequestBody = UpdateDeductionsRequest
 // CancelDeductionsJSONRequestBody defines body for CancelDeductions for application/json ContentType.
 type CancelDeductionsJSONRequestBody = CancelDeductionsRequest
 
+// CreateMemberJSONRequestBody defines body for CreateMember for application/json ContentType.
+type CreateMemberJSONRequestBody = CreateMemberRequest
+
 // UpdateMemberByIDJSONRequestBody defines body for UpdateMemberByID for application/json ContentType.
 type UpdateMemberByIDJSONRequestBody = UpdateMemberByIDRequest
 
@@ -2730,11 +5989,17 @@ type RevokeOAuthTokenFormdataRequestBody = RevokeOAuthTokenRequest
 // CreateTimeOffBalancesReportJSONRequestBody defines body for CreateTimeOffBalancesReport for application/json ContentType.
 type CreateTimeOffBalancesReportJSONRequestBody = CreateTimeOffBalancesReportRequestBody
 
+// UpdateTimeOffRequestByIDJSONRequestBody defines body for UpdateTimeOffRequestByID for application/json ContentType.
+type UpdateTimeOffRequestByIDJSONRequestBody = UpdateTimeOffRequestByIDRequest
+
 // ApproveTimeOffRequestByIDJSONRequestBody defines body for ApproveTimeOffRequestByID for application/json ContentType.
 type ApproveTimeOffRequestByIDJSONRequestBody = ApproveTimeOffRequestByIDRequest
 
 // DeclineTimeOffRequestByIDJSONRequestBody defines body for DeclineTimeOffRequestByID for application/json ContentType.
 type DeclineTimeOffRequestByIDJSONRequestBody = DeclineTimeOffRequestByIDRequest
+
+// SimulateWebhookByIDJSONRequestBody defines body for SimulateWebhookByID for application/json ContentType.
+type SimulateWebhookByIDJSONRequestBody = SimulateWebhookByIDRequest
 
 // Getter for additional properties for Address. Returns the specified
 // element and whether it was found
@@ -2951,6 +6216,1839 @@ func (a ApproveTimeOffRequestByIDRequest) MarshalJSON() ([]byte, error) {
 		object["private_review_note"], err = json.Marshal(a.PrivateReviewNote)
 		if err != nil {
 			return nil, fmt.Errorf("error marshaling 'private_review_note': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for BenefitCitiBikeEnrollmentDetails. Returns the specified
+// element and whether it was found
+func (a BenefitCitiBikeEnrollmentDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for BenefitCitiBikeEnrollmentDetails
+func (a *BenefitCitiBikeEnrollmentDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for BenefitCitiBikeEnrollmentDetails to handle AdditionalProperties
+func (a *BenefitCitiBikeEnrollmentDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["company_annual_cost"]; found {
+		err = json.Unmarshal(raw, &a.CompanyAnnualCost)
+		if err != nil {
+			return fmt.Errorf("error reading 'company_annual_cost': %w", err)
+		}
+		delete(object, "company_annual_cost")
+	}
+
+	if raw, found := object["member_annual_cost"]; found {
+		err = json.Unmarshal(raw, &a.MemberAnnualCost)
+		if err != nil {
+			return fmt.Errorf("error reading 'member_annual_cost': %w", err)
+		}
+		delete(object, "member_annual_cost")
+	}
+
+	if raw, found := object["start_date"]; found {
+		err = json.Unmarshal(raw, &a.StartDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'start_date': %w", err)
+		}
+		delete(object, "start_date")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for BenefitCitiBikeEnrollmentDetails to handle AdditionalProperties
+func (a BenefitCitiBikeEnrollmentDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.CompanyAnnualCost != nil {
+		object["company_annual_cost"], err = json.Marshal(a.CompanyAnnualCost)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'company_annual_cost': %w", err)
+		}
+	}
+
+	if a.MemberAnnualCost != nil {
+		object["member_annual_cost"], err = json.Marshal(a.MemberAnnualCost)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'member_annual_cost': %w", err)
+		}
+	}
+
+	if a.StartDate != nil {
+		object["start_date"], err = json.Marshal(a.StartDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'start_date': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for BenefitCommuterEnrollmentDetails. Returns the specified
+// element and whether it was found
+func (a BenefitCommuterEnrollmentDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for BenefitCommuterEnrollmentDetails
+func (a *BenefitCommuterEnrollmentDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for BenefitCommuterEnrollmentDetails to handle AdditionalProperties
+func (a *BenefitCommuterEnrollmentDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["active_parking_enrollment"]; found {
+		err = json.Unmarshal(raw, &a.ActiveParkingEnrollment)
+		if err != nil {
+			return fmt.Errorf("error reading 'active_parking_enrollment': %w", err)
+		}
+		delete(object, "active_parking_enrollment")
+	}
+
+	if raw, found := object["active_transit_enrollment"]; found {
+		err = json.Unmarshal(raw, &a.ActiveTransitEnrollment)
+		if err != nil {
+			return fmt.Errorf("error reading 'active_transit_enrollment': %w", err)
+		}
+		delete(object, "active_transit_enrollment")
+	}
+
+	if raw, found := object["provider"]; found {
+		err = json.Unmarshal(raw, &a.Provider)
+		if err != nil {
+			return fmt.Errorf("error reading 'provider': %w", err)
+		}
+		delete(object, "provider")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for BenefitCommuterEnrollmentDetails to handle AdditionalProperties
+func (a BenefitCommuterEnrollmentDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["active_parking_enrollment"], err = json.Marshal(a.ActiveParkingEnrollment)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'active_parking_enrollment': %w", err)
+	}
+
+	object["active_transit_enrollment"], err = json.Marshal(a.ActiveTransitEnrollment)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'active_transit_enrollment': %w", err)
+	}
+
+	if a.Provider != nil {
+		object["provider"], err = json.Marshal(a.Provider)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'provider': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for BenefitCustomEnrollmentDetails. Returns the specified
+// element and whether it was found
+func (a BenefitCustomEnrollmentDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for BenefitCustomEnrollmentDetails
+func (a *BenefitCustomEnrollmentDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for BenefitCustomEnrollmentDetails to handle AdditionalProperties
+func (a *BenefitCustomEnrollmentDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["description"]; found {
+		err = json.Unmarshal(raw, &a.Description)
+		if err != nil {
+			return fmt.Errorf("error reading 'description': %w", err)
+		}
+		delete(object, "description")
+	}
+
+	if raw, found := object["link"]; found {
+		err = json.Unmarshal(raw, &a.Link)
+		if err != nil {
+			return fmt.Errorf("error reading 'link': %w", err)
+		}
+		delete(object, "link")
+	}
+
+	if raw, found := object["provider"]; found {
+		err = json.Unmarshal(raw, &a.Provider)
+		if err != nil {
+			return fmt.Errorf("error reading 'provider': %w", err)
+		}
+		delete(object, "provider")
+	}
+
+	if raw, found := object["title"]; found {
+		err = json.Unmarshal(raw, &a.Title)
+		if err != nil {
+			return fmt.Errorf("error reading 'title': %w", err)
+		}
+		delete(object, "title")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for BenefitCustomEnrollmentDetails to handle AdditionalProperties
+func (a BenefitCustomEnrollmentDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.Description != nil {
+		object["description"], err = json.Marshal(a.Description)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'description': %w", err)
+		}
+	}
+
+	if a.Link != nil {
+		object["link"], err = json.Marshal(a.Link)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'link': %w", err)
+		}
+	}
+
+	if a.Provider != nil {
+		object["provider"], err = json.Marshal(a.Provider)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'provider': %w", err)
+		}
+	}
+
+	if a.Title != nil {
+		object["title"], err = json.Marshal(a.Title)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'title': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for BenefitFlexibleSpendingAccountEnrollmentDetails. Returns the specified
+// element and whether it was found
+func (a BenefitFlexibleSpendingAccountEnrollmentDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for BenefitFlexibleSpendingAccountEnrollmentDetails
+func (a *BenefitFlexibleSpendingAccountEnrollmentDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for BenefitFlexibleSpendingAccountEnrollmentDetails to handle AdditionalProperties
+func (a *BenefitFlexibleSpendingAccountEnrollmentDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["election_type"]; found {
+		err = json.Unmarshal(raw, &a.ElectionType)
+		if err != nil {
+			return fmt.Errorf("error reading 'election_type': %w", err)
+		}
+		delete(object, "election_type")
+	}
+
+	if raw, found := object["member_monthly_contribution_amount"]; found {
+		err = json.Unmarshal(raw, &a.MemberMonthlyContributionAmount)
+		if err != nil {
+			return fmt.Errorf("error reading 'member_monthly_contribution_amount': %w", err)
+		}
+		delete(object, "member_monthly_contribution_amount")
+	}
+
+	if raw, found := object["provider"]; found {
+		err = json.Unmarshal(raw, &a.Provider)
+		if err != nil {
+			return fmt.Errorf("error reading 'provider': %w", err)
+		}
+		delete(object, "provider")
+	}
+
+	if raw, found := object["start_date"]; found {
+		err = json.Unmarshal(raw, &a.StartDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'start_date': %w", err)
+		}
+		delete(object, "start_date")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for BenefitFlexibleSpendingAccountEnrollmentDetails to handle AdditionalProperties
+func (a BenefitFlexibleSpendingAccountEnrollmentDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["election_type"], err = json.Marshal(a.ElectionType)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'election_type': %w", err)
+	}
+
+	if a.MemberMonthlyContributionAmount != nil {
+		object["member_monthly_contribution_amount"], err = json.Marshal(a.MemberMonthlyContributionAmount)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'member_monthly_contribution_amount': %w", err)
+		}
+	}
+
+	if a.Provider != nil {
+		object["provider"], err = json.Marshal(a.Provider)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'provider': %w", err)
+		}
+	}
+
+	if a.StartDate != nil {
+		object["start_date"], err = json.Marshal(a.StartDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'start_date': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for BenefitHealthSavingsAccountEnrollmentDetails. Returns the specified
+// element and whether it was found
+func (a BenefitHealthSavingsAccountEnrollmentDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for BenefitHealthSavingsAccountEnrollmentDetails
+func (a *BenefitHealthSavingsAccountEnrollmentDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for BenefitHealthSavingsAccountEnrollmentDetails to handle AdditionalProperties
+func (a *BenefitHealthSavingsAccountEnrollmentDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["company_contribution_cycle_type"]; found {
+		err = json.Unmarshal(raw, &a.CompanyContributionCycleType)
+		if err != nil {
+			return fmt.Errorf("error reading 'company_contribution_cycle_type': %w", err)
+		}
+		delete(object, "company_contribution_cycle_type")
+	}
+
+	if raw, found := object["company_per_cycle_cost"]; found {
+		err = json.Unmarshal(raw, &a.CompanyPerCycleCost)
+		if err != nil {
+			return fmt.Errorf("error reading 'company_per_cycle_cost': %w", err)
+		}
+		delete(object, "company_per_cycle_cost")
+	}
+
+	if raw, found := object["end_date"]; found {
+		err = json.Unmarshal(raw, &a.EndDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'end_date': %w", err)
+		}
+		delete(object, "end_date")
+	}
+
+	if raw, found := object["member_monthly_cost"]; found {
+		err = json.Unmarshal(raw, &a.MemberMonthlyCost)
+		if err != nil {
+			return fmt.Errorf("error reading 'member_monthly_cost': %w", err)
+		}
+		delete(object, "member_monthly_cost")
+	}
+
+	if raw, found := object["provider"]; found {
+		err = json.Unmarshal(raw, &a.Provider)
+		if err != nil {
+			return fmt.Errorf("error reading 'provider': %w", err)
+		}
+		delete(object, "provider")
+	}
+
+	if raw, found := object["start_date"]; found {
+		err = json.Unmarshal(raw, &a.StartDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'start_date': %w", err)
+		}
+		delete(object, "start_date")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for BenefitHealthSavingsAccountEnrollmentDetails to handle AdditionalProperties
+func (a BenefitHealthSavingsAccountEnrollmentDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.CompanyContributionCycleType != nil {
+		object["company_contribution_cycle_type"], err = json.Marshal(a.CompanyContributionCycleType)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'company_contribution_cycle_type': %w", err)
+		}
+	}
+
+	if a.CompanyPerCycleCost != nil {
+		object["company_per_cycle_cost"], err = json.Marshal(a.CompanyPerCycleCost)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'company_per_cycle_cost': %w", err)
+		}
+	}
+
+	if a.EndDate != nil {
+		object["end_date"], err = json.Marshal(a.EndDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'end_date': %w", err)
+		}
+	}
+
+	if a.MemberMonthlyCost != nil {
+		object["member_monthly_cost"], err = json.Marshal(a.MemberMonthlyCost)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'member_monthly_cost': %w", err)
+		}
+	}
+
+	if a.Provider != nil {
+		object["provider"], err = json.Marshal(a.Provider)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'provider': %w", err)
+		}
+	}
+
+	if a.StartDate != nil {
+		object["start_date"], err = json.Marshal(a.StartDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'start_date': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for BenefitKindbodyEnrollmentDetails. Returns the specified
+// element and whether it was found
+func (a BenefitKindbodyEnrollmentDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for BenefitKindbodyEnrollmentDetails
+func (a *BenefitKindbodyEnrollmentDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for BenefitKindbodyEnrollmentDetails to handle AdditionalProperties
+func (a *BenefitKindbodyEnrollmentDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["end_date"]; found {
+		err = json.Unmarshal(raw, &a.EndDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'end_date': %w", err)
+		}
+		delete(object, "end_date")
+	}
+
+	if raw, found := object["start_date"]; found {
+		err = json.Unmarshal(raw, &a.StartDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'start_date': %w", err)
+		}
+		delete(object, "start_date")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for BenefitKindbodyEnrollmentDetails to handle AdditionalProperties
+func (a BenefitKindbodyEnrollmentDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.EndDate != nil {
+		object["end_date"], err = json.Marshal(a.EndDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'end_date': %w", err)
+		}
+	}
+
+	if a.StartDate != nil {
+		object["start_date"], err = json.Marshal(a.StartDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'start_date': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for BenefitLifeADDInsuranceEnrollmentDetails. Returns the specified
+// element and whether it was found
+func (a BenefitLifeADDInsuranceEnrollmentDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for BenefitLifeADDInsuranceEnrollmentDetails
+func (a *BenefitLifeADDInsuranceEnrollmentDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for BenefitLifeADDInsuranceEnrollmentDetails to handle AdditionalProperties
+func (a *BenefitLifeADDInsuranceEnrollmentDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["add_monthly_cost"]; found {
+		err = json.Unmarshal(raw, &a.AddMonthlyCost)
+		if err != nil {
+			return fmt.Errorf("error reading 'add_monthly_cost': %w", err)
+		}
+		delete(object, "add_monthly_cost")
+	}
+
+	if raw, found := object["company_monthly_cost"]; found {
+		err = json.Unmarshal(raw, &a.CompanyMonthlyCost)
+		if err != nil {
+			return fmt.Errorf("error reading 'company_monthly_cost': %w", err)
+		}
+		delete(object, "company_monthly_cost")
+	}
+
+	if raw, found := object["coverage_amount"]; found {
+		err = json.Unmarshal(raw, &a.CoverageAmount)
+		if err != nil {
+			return fmt.Errorf("error reading 'coverage_amount': %w", err)
+		}
+		delete(object, "coverage_amount")
+	}
+
+	if raw, found := object["coverage_type"]; found {
+		err = json.Unmarshal(raw, &a.CoverageType)
+		if err != nil {
+			return fmt.Errorf("error reading 'coverage_type': %w", err)
+		}
+		delete(object, "coverage_type")
+	}
+
+	if raw, found := object["life_monthly_cost"]; found {
+		err = json.Unmarshal(raw, &a.LifeMonthlyCost)
+		if err != nil {
+			return fmt.Errorf("error reading 'life_monthly_cost': %w", err)
+		}
+		delete(object, "life_monthly_cost")
+	}
+
+	if raw, found := object["member_monthly_cost"]; found {
+		err = json.Unmarshal(raw, &a.MemberMonthlyCost)
+		if err != nil {
+			return fmt.Errorf("error reading 'member_monthly_cost': %w", err)
+		}
+		delete(object, "member_monthly_cost")
+	}
+
+	if raw, found := object["provider"]; found {
+		err = json.Unmarshal(raw, &a.Provider)
+		if err != nil {
+			return fmt.Errorf("error reading 'provider': %w", err)
+		}
+		delete(object, "provider")
+	}
+
+	if raw, found := object["start_date"]; found {
+		err = json.Unmarshal(raw, &a.StartDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'start_date': %w", err)
+		}
+		delete(object, "start_date")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for BenefitLifeADDInsuranceEnrollmentDetails to handle AdditionalProperties
+func (a BenefitLifeADDInsuranceEnrollmentDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.AddMonthlyCost != nil {
+		object["add_monthly_cost"], err = json.Marshal(a.AddMonthlyCost)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'add_monthly_cost': %w", err)
+		}
+	}
+
+	if a.CompanyMonthlyCost != nil {
+		object["company_monthly_cost"], err = json.Marshal(a.CompanyMonthlyCost)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'company_monthly_cost': %w", err)
+		}
+	}
+
+	if a.CoverageAmount != nil {
+		object["coverage_amount"], err = json.Marshal(a.CoverageAmount)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'coverage_amount': %w", err)
+		}
+	}
+
+	if a.CoverageType != nil {
+		object["coverage_type"], err = json.Marshal(a.CoverageType)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'coverage_type': %w", err)
+		}
+	}
+
+	if a.LifeMonthlyCost != nil {
+		object["life_monthly_cost"], err = json.Marshal(a.LifeMonthlyCost)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'life_monthly_cost': %w", err)
+		}
+	}
+
+	if a.MemberMonthlyCost != nil {
+		object["member_monthly_cost"], err = json.Marshal(a.MemberMonthlyCost)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'member_monthly_cost': %w", err)
+		}
+	}
+
+	if a.Provider != nil {
+		object["provider"], err = json.Marshal(a.Provider)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'provider': %w", err)
+		}
+	}
+
+	if a.StartDate != nil {
+		object["start_date"], err = json.Marshal(a.StartDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'start_date': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for BenefitLongTermDisabilityEnrollmentDetails. Returns the specified
+// element and whether it was found
+func (a BenefitLongTermDisabilityEnrollmentDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for BenefitLongTermDisabilityEnrollmentDetails
+func (a *BenefitLongTermDisabilityEnrollmentDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for BenefitLongTermDisabilityEnrollmentDetails to handle AdditionalProperties
+func (a *BenefitLongTermDisabilityEnrollmentDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["company_monthly_cost"]; found {
+		err = json.Unmarshal(raw, &a.CompanyMonthlyCost)
+		if err != nil {
+			return fmt.Errorf("error reading 'company_monthly_cost': %w", err)
+		}
+		delete(object, "company_monthly_cost")
+	}
+
+	if raw, found := object["member_monthly_cost"]; found {
+		err = json.Unmarshal(raw, &a.MemberMonthlyCost)
+		if err != nil {
+			return fmt.Errorf("error reading 'member_monthly_cost': %w", err)
+		}
+		delete(object, "member_monthly_cost")
+	}
+
+	if raw, found := object["provider"]; found {
+		err = json.Unmarshal(raw, &a.Provider)
+		if err != nil {
+			return fmt.Errorf("error reading 'provider': %w", err)
+		}
+		delete(object, "provider")
+	}
+
+	if raw, found := object["start_date"]; found {
+		err = json.Unmarshal(raw, &a.StartDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'start_date': %w", err)
+		}
+		delete(object, "start_date")
+	}
+
+	if raw, found := object["total_monthly_cost"]; found {
+		err = json.Unmarshal(raw, &a.TotalMonthlyCost)
+		if err != nil {
+			return fmt.Errorf("error reading 'total_monthly_cost': %w", err)
+		}
+		delete(object, "total_monthly_cost")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for BenefitLongTermDisabilityEnrollmentDetails to handle AdditionalProperties
+func (a BenefitLongTermDisabilityEnrollmentDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.CompanyMonthlyCost != nil {
+		object["company_monthly_cost"], err = json.Marshal(a.CompanyMonthlyCost)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'company_monthly_cost': %w", err)
+		}
+	}
+
+	if a.MemberMonthlyCost != nil {
+		object["member_monthly_cost"], err = json.Marshal(a.MemberMonthlyCost)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'member_monthly_cost': %w", err)
+		}
+	}
+
+	if a.Provider != nil {
+		object["provider"], err = json.Marshal(a.Provider)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'provider': %w", err)
+		}
+	}
+
+	if a.StartDate != nil {
+		object["start_date"], err = json.Marshal(a.StartDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'start_date': %w", err)
+		}
+	}
+
+	if a.TotalMonthlyCost != nil {
+		object["total_monthly_cost"], err = json.Marshal(a.TotalMonthlyCost)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'total_monthly_cost': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for BenefitOffering. Returns the specified
+// element and whether it was found
+func (a BenefitOffering) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for BenefitOffering
+func (a *BenefitOffering) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for BenefitOffering to handle AdditionalProperties
+func (a *BenefitOffering) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["benefit_type"]; found {
+		err = json.Unmarshal(raw, &a.BenefitType)
+		if err != nil {
+			return fmt.Errorf("error reading 'benefit_type': %w", err)
+		}
+		delete(object, "benefit_type")
+	}
+
+	if raw, found := object["provider"]; found {
+		err = json.Unmarshal(raw, &a.Provider)
+		if err != nil {
+			return fmt.Errorf("error reading 'provider': %w", err)
+		}
+		delete(object, "provider")
+	}
+
+	if raw, found := object["status"]; found {
+		err = json.Unmarshal(raw, &a.Status)
+		if err != nil {
+			return fmt.Errorf("error reading 'status': %w", err)
+		}
+		delete(object, "status")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for BenefitOffering to handle AdditionalProperties
+func (a BenefitOffering) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["benefit_type"], err = json.Marshal(a.BenefitType)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'benefit_type': %w", err)
+	}
+
+	if a.Provider != nil {
+		object["provider"], err = json.Marshal(a.Provider)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'provider': %w", err)
+		}
+	}
+
+	object["status"], err = json.Marshal(a.Status)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'status': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for BenefitPelotonEnrollmentDetails. Returns the specified
+// element and whether it was found
+func (a BenefitPelotonEnrollmentDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for BenefitPelotonEnrollmentDetails
+func (a *BenefitPelotonEnrollmentDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for BenefitPelotonEnrollmentDetails to handle AdditionalProperties
+func (a *BenefitPelotonEnrollmentDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["eligibility_start_date"]; found {
+		err = json.Unmarshal(raw, &a.EligibilityStartDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'eligibility_start_date': %w", err)
+		}
+		delete(object, "eligibility_start_date")
+	}
+
+	if raw, found := object["provider"]; found {
+		err = json.Unmarshal(raw, &a.Provider)
+		if err != nil {
+			return fmt.Errorf("error reading 'provider': %w", err)
+		}
+		delete(object, "provider")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for BenefitPelotonEnrollmentDetails to handle AdditionalProperties
+func (a BenefitPelotonEnrollmentDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.EligibilityStartDate != nil {
+		object["eligibility_start_date"], err = json.Marshal(a.EligibilityStartDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'eligibility_start_date': %w", err)
+		}
+	}
+
+	if a.Provider != nil {
+		object["provider"], err = json.Marshal(a.Provider)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'provider': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for BenefitPetBenefitEnrollmentDetails. Returns the specified
+// element and whether it was found
+func (a BenefitPetBenefitEnrollmentDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for BenefitPetBenefitEnrollmentDetails
+func (a *BenefitPetBenefitEnrollmentDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for BenefitPetBenefitEnrollmentDetails to handle AdditionalProperties
+func (a *BenefitPetBenefitEnrollmentDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["eligibility_start_date"]; found {
+		err = json.Unmarshal(raw, &a.EligibilityStartDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'eligibility_start_date': %w", err)
+		}
+		delete(object, "eligibility_start_date")
+	}
+
+	if raw, found := object["provider"]; found {
+		err = json.Unmarshal(raw, &a.Provider)
+		if err != nil {
+			return fmt.Errorf("error reading 'provider': %w", err)
+		}
+		delete(object, "provider")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for BenefitPetBenefitEnrollmentDetails to handle AdditionalProperties
+func (a BenefitPetBenefitEnrollmentDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.EligibilityStartDate != nil {
+		object["eligibility_start_date"], err = json.Marshal(a.EligibilityStartDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'eligibility_start_date': %w", err)
+		}
+	}
+
+	if a.Provider != nil {
+		object["provider"], err = json.Marshal(a.Provider)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'provider': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for BenefitRetirement401KEnrollmentDetails. Returns the specified
+// element and whether it was found
+func (a BenefitRetirement401KEnrollmentDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for BenefitRetirement401KEnrollmentDetails
+func (a *BenefitRetirement401KEnrollmentDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for BenefitRetirement401KEnrollmentDetails to handle AdditionalProperties
+func (a *BenefitRetirement401KEnrollmentDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["end_date"]; found {
+		err = json.Unmarshal(raw, &a.EndDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'end_date': %w", err)
+		}
+		delete(object, "end_date")
+	}
+
+	if raw, found := object["estimated_company_match_description"]; found {
+		err = json.Unmarshal(raw, &a.EstimatedCompanyMatchDescription)
+		if err != nil {
+			return fmt.Errorf("error reading 'estimated_company_match_description': %w", err)
+		}
+		delete(object, "estimated_company_match_description")
+	}
+
+	if raw, found := object["member_deferral_order_description"]; found {
+		err = json.Unmarshal(raw, &a.MemberDeferralOrderDescription)
+		if err != nil {
+			return fmt.Errorf("error reading 'member_deferral_order_description': %w", err)
+		}
+		delete(object, "member_deferral_order_description")
+	}
+
+	if raw, found := object["provider"]; found {
+		err = json.Unmarshal(raw, &a.Provider)
+		if err != nil {
+			return fmt.Errorf("error reading 'provider': %w", err)
+		}
+		delete(object, "provider")
+	}
+
+	if raw, found := object["start_date"]; found {
+		err = json.Unmarshal(raw, &a.StartDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'start_date': %w", err)
+		}
+		delete(object, "start_date")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for BenefitRetirement401KEnrollmentDetails to handle AdditionalProperties
+func (a BenefitRetirement401KEnrollmentDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.EndDate != nil {
+		object["end_date"], err = json.Marshal(a.EndDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'end_date': %w", err)
+		}
+	}
+
+	object["estimated_company_match_description"], err = json.Marshal(a.EstimatedCompanyMatchDescription)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'estimated_company_match_description': %w", err)
+	}
+
+	object["member_deferral_order_description"], err = json.Marshal(a.MemberDeferralOrderDescription)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'member_deferral_order_description': %w", err)
+	}
+
+	if a.Provider != nil {
+		object["provider"], err = json.Marshal(a.Provider)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'provider': %w", err)
+		}
+	}
+
+	if a.StartDate != nil {
+		object["start_date"], err = json.Marshal(a.StartDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'start_date': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for BenefitShortTermDisabilityEnrollmentDetails. Returns the specified
+// element and whether it was found
+func (a BenefitShortTermDisabilityEnrollmentDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for BenefitShortTermDisabilityEnrollmentDetails
+func (a *BenefitShortTermDisabilityEnrollmentDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for BenefitShortTermDisabilityEnrollmentDetails to handle AdditionalProperties
+func (a *BenefitShortTermDisabilityEnrollmentDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["company_monthly_cost"]; found {
+		err = json.Unmarshal(raw, &a.CompanyMonthlyCost)
+		if err != nil {
+			return fmt.Errorf("error reading 'company_monthly_cost': %w", err)
+		}
+		delete(object, "company_monthly_cost")
+	}
+
+	if raw, found := object["member_monthly_cost"]; found {
+		err = json.Unmarshal(raw, &a.MemberMonthlyCost)
+		if err != nil {
+			return fmt.Errorf("error reading 'member_monthly_cost': %w", err)
+		}
+		delete(object, "member_monthly_cost")
+	}
+
+	if raw, found := object["provider"]; found {
+		err = json.Unmarshal(raw, &a.Provider)
+		if err != nil {
+			return fmt.Errorf("error reading 'provider': %w", err)
+		}
+		delete(object, "provider")
+	}
+
+	if raw, found := object["start_date"]; found {
+		err = json.Unmarshal(raw, &a.StartDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'start_date': %w", err)
+		}
+		delete(object, "start_date")
+	}
+
+	if raw, found := object["total_monthly_cost"]; found {
+		err = json.Unmarshal(raw, &a.TotalMonthlyCost)
+		if err != nil {
+			return fmt.Errorf("error reading 'total_monthly_cost': %w", err)
+		}
+		delete(object, "total_monthly_cost")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for BenefitShortTermDisabilityEnrollmentDetails to handle AdditionalProperties
+func (a BenefitShortTermDisabilityEnrollmentDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.CompanyMonthlyCost != nil {
+		object["company_monthly_cost"], err = json.Marshal(a.CompanyMonthlyCost)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'company_monthly_cost': %w", err)
+		}
+	}
+
+	if a.MemberMonthlyCost != nil {
+		object["member_monthly_cost"], err = json.Marshal(a.MemberMonthlyCost)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'member_monthly_cost': %w", err)
+		}
+	}
+
+	if a.Provider != nil {
+		object["provider"], err = json.Marshal(a.Provider)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'provider': %w", err)
+		}
+	}
+
+	if a.StartDate != nil {
+		object["start_date"], err = json.Marshal(a.StartDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'start_date': %w", err)
+		}
+	}
+
+	if a.TotalMonthlyCost != nil {
+		object["total_monthly_cost"], err = json.Marshal(a.TotalMonthlyCost)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'total_monthly_cost': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for BenefitSupplementalLifeEnrollmentDetails. Returns the specified
+// element and whether it was found
+func (a BenefitSupplementalLifeEnrollmentDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for BenefitSupplementalLifeEnrollmentDetails
+func (a *BenefitSupplementalLifeEnrollmentDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for BenefitSupplementalLifeEnrollmentDetails to handle AdditionalProperties
+func (a *BenefitSupplementalLifeEnrollmentDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["company_monthly_cost"]; found {
+		err = json.Unmarshal(raw, &a.CompanyMonthlyCost)
+		if err != nil {
+			return fmt.Errorf("error reading 'company_monthly_cost': %w", err)
+		}
+		delete(object, "company_monthly_cost")
+	}
+
+	if raw, found := object["coverage_description"]; found {
+		err = json.Unmarshal(raw, &a.CoverageDescription)
+		if err != nil {
+			return fmt.Errorf("error reading 'coverage_description': %w", err)
+		}
+		delete(object, "coverage_description")
+	}
+
+	if raw, found := object["member_monthly_cost"]; found {
+		err = json.Unmarshal(raw, &a.MemberMonthlyCost)
+		if err != nil {
+			return fmt.Errorf("error reading 'member_monthly_cost': %w", err)
+		}
+		delete(object, "member_monthly_cost")
+	}
+
+	if raw, found := object["provider"]; found {
+		err = json.Unmarshal(raw, &a.Provider)
+		if err != nil {
+			return fmt.Errorf("error reading 'provider': %w", err)
+		}
+		delete(object, "provider")
+	}
+
+	if raw, found := object["start_date"]; found {
+		err = json.Unmarshal(raw, &a.StartDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'start_date': %w", err)
+		}
+		delete(object, "start_date")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for BenefitSupplementalLifeEnrollmentDetails to handle AdditionalProperties
+func (a BenefitSupplementalLifeEnrollmentDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.CompanyMonthlyCost != nil {
+		object["company_monthly_cost"], err = json.Marshal(a.CompanyMonthlyCost)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'company_monthly_cost': %w", err)
+		}
+	}
+
+	object["coverage_description"], err = json.Marshal(a.CoverageDescription)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'coverage_description': %w", err)
+	}
+
+	if a.MemberMonthlyCost != nil {
+		object["member_monthly_cost"], err = json.Marshal(a.MemberMonthlyCost)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'member_monthly_cost': %w", err)
+		}
+	}
+
+	if a.Provider != nil {
+		object["provider"], err = json.Marshal(a.Provider)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'provider': %w", err)
+		}
+	}
+
+	if a.StartDate != nil {
+		object["start_date"], err = json.Marshal(a.StartDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'start_date': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for BenefitVoluntaryLongTermDisabilityEnrollmentDetails. Returns the specified
+// element and whether it was found
+func (a BenefitVoluntaryLongTermDisabilityEnrollmentDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for BenefitVoluntaryLongTermDisabilityEnrollmentDetails
+func (a *BenefitVoluntaryLongTermDisabilityEnrollmentDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for BenefitVoluntaryLongTermDisabilityEnrollmentDetails to handle AdditionalProperties
+func (a *BenefitVoluntaryLongTermDisabilityEnrollmentDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["company_monthly_cost"]; found {
+		err = json.Unmarshal(raw, &a.CompanyMonthlyCost)
+		if err != nil {
+			return fmt.Errorf("error reading 'company_monthly_cost': %w", err)
+		}
+		delete(object, "company_monthly_cost")
+	}
+
+	if raw, found := object["coverage_description"]; found {
+		err = json.Unmarshal(raw, &a.CoverageDescription)
+		if err != nil {
+			return fmt.Errorf("error reading 'coverage_description': %w", err)
+		}
+		delete(object, "coverage_description")
+	}
+
+	if raw, found := object["member_monthly_cost"]; found {
+		err = json.Unmarshal(raw, &a.MemberMonthlyCost)
+		if err != nil {
+			return fmt.Errorf("error reading 'member_monthly_cost': %w", err)
+		}
+		delete(object, "member_monthly_cost")
+	}
+
+	if raw, found := object["provider"]; found {
+		err = json.Unmarshal(raw, &a.Provider)
+		if err != nil {
+			return fmt.Errorf("error reading 'provider': %w", err)
+		}
+		delete(object, "provider")
+	}
+
+	if raw, found := object["start_date"]; found {
+		err = json.Unmarshal(raw, &a.StartDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'start_date': %w", err)
+		}
+		delete(object, "start_date")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for BenefitVoluntaryLongTermDisabilityEnrollmentDetails to handle AdditionalProperties
+func (a BenefitVoluntaryLongTermDisabilityEnrollmentDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.CompanyMonthlyCost != nil {
+		object["company_monthly_cost"], err = json.Marshal(a.CompanyMonthlyCost)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'company_monthly_cost': %w", err)
+		}
+	}
+
+	object["coverage_description"], err = json.Marshal(a.CoverageDescription)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'coverage_description': %w", err)
+	}
+
+	if a.MemberMonthlyCost != nil {
+		object["member_monthly_cost"], err = json.Marshal(a.MemberMonthlyCost)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'member_monthly_cost': %w", err)
+		}
+	}
+
+	if a.Provider != nil {
+		object["provider"], err = json.Marshal(a.Provider)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'provider': %w", err)
+		}
+	}
+
+	if a.StartDate != nil {
+		object["start_date"], err = json.Marshal(a.StartDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'start_date': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for BenefitVoluntaryShortTermDisabilityEnrollmentDetails. Returns the specified
+// element and whether it was found
+func (a BenefitVoluntaryShortTermDisabilityEnrollmentDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for BenefitVoluntaryShortTermDisabilityEnrollmentDetails
+func (a *BenefitVoluntaryShortTermDisabilityEnrollmentDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for BenefitVoluntaryShortTermDisabilityEnrollmentDetails to handle AdditionalProperties
+func (a *BenefitVoluntaryShortTermDisabilityEnrollmentDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["company_monthly_cost"]; found {
+		err = json.Unmarshal(raw, &a.CompanyMonthlyCost)
+		if err != nil {
+			return fmt.Errorf("error reading 'company_monthly_cost': %w", err)
+		}
+		delete(object, "company_monthly_cost")
+	}
+
+	if raw, found := object["coverage_description"]; found {
+		err = json.Unmarshal(raw, &a.CoverageDescription)
+		if err != nil {
+			return fmt.Errorf("error reading 'coverage_description': %w", err)
+		}
+		delete(object, "coverage_description")
+	}
+
+	if raw, found := object["member_monthly_cost"]; found {
+		err = json.Unmarshal(raw, &a.MemberMonthlyCost)
+		if err != nil {
+			return fmt.Errorf("error reading 'member_monthly_cost': %w", err)
+		}
+		delete(object, "member_monthly_cost")
+	}
+
+	if raw, found := object["provider"]; found {
+		err = json.Unmarshal(raw, &a.Provider)
+		if err != nil {
+			return fmt.Errorf("error reading 'provider': %w", err)
+		}
+		delete(object, "provider")
+	}
+
+	if raw, found := object["start_date"]; found {
+		err = json.Unmarshal(raw, &a.StartDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'start_date': %w", err)
+		}
+		delete(object, "start_date")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for BenefitVoluntaryShortTermDisabilityEnrollmentDetails to handle AdditionalProperties
+func (a BenefitVoluntaryShortTermDisabilityEnrollmentDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.CompanyMonthlyCost != nil {
+		object["company_monthly_cost"], err = json.Marshal(a.CompanyMonthlyCost)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'company_monthly_cost': %w", err)
+		}
+	}
+
+	object["coverage_description"], err = json.Marshal(a.CoverageDescription)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'coverage_description': %w", err)
+	}
+
+	if a.MemberMonthlyCost != nil {
+		object["member_monthly_cost"], err = json.Marshal(a.MemberMonthlyCost)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'member_monthly_cost': %w", err)
+		}
+	}
+
+	if a.Provider != nil {
+		object["provider"], err = json.Marshal(a.Provider)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'provider': %w", err)
+		}
+	}
+
+	if a.StartDate != nil {
+		object["start_date"], err = json.Marshal(a.StartDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'start_date': %w", err)
 		}
 	}
 
@@ -3527,6 +8625,357 @@ func (a CompanyBankAccount) MarshalJSON() ([]byte, error) {
 	return json.Marshal(object)
 }
 
+// Getter for additional properties for CompanyBenefitEnrollment. Returns the specified
+// element and whether it was found
+func (a CompanyBenefitEnrollment) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for CompanyBenefitEnrollment
+func (a *CompanyBenefitEnrollment) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for CompanyBenefitEnrollment to handle AdditionalProperties
+func (a *CompanyBenefitEnrollment) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["benefit_type"]; found {
+		err = json.Unmarshal(raw, &a.BenefitType)
+		if err != nil {
+			return fmt.Errorf("error reading 'benefit_type': %w", err)
+		}
+		delete(object, "benefit_type")
+	}
+
+	if raw, found := object["health_savings_account"]; found {
+		err = json.Unmarshal(raw, &a.HealthSavingsAccount)
+		if err != nil {
+			return fmt.Errorf("error reading 'health_savings_account': %w", err)
+		}
+		delete(object, "health_savings_account")
+	}
+
+	if raw, found := object["flexible_spending_account"]; found {
+		err = json.Unmarshal(raw, &a.FlexibleSpendingAccount)
+		if err != nil {
+			return fmt.Errorf("error reading 'flexible_spending_account': %w", err)
+		}
+		delete(object, "flexible_spending_account")
+	}
+
+	if raw, found := object["retirement_401k"]; found {
+		err = json.Unmarshal(raw, &a.Retirement401K)
+		if err != nil {
+			return fmt.Errorf("error reading 'retirement_401k': %w", err)
+		}
+		delete(object, "retirement_401k")
+	}
+
+	if raw, found := object["commuter"]; found {
+		err = json.Unmarshal(raw, &a.Commuter)
+		if err != nil {
+			return fmt.Errorf("error reading 'commuter': %w", err)
+		}
+		delete(object, "commuter")
+	}
+
+	if raw, found := object["short_term_disability"]; found {
+		err = json.Unmarshal(raw, &a.ShortTermDisability)
+		if err != nil {
+			return fmt.Errorf("error reading 'short_term_disability': %w", err)
+		}
+		delete(object, "short_term_disability")
+	}
+
+	if raw, found := object["long_term_disability"]; found {
+		err = json.Unmarshal(raw, &a.LongTermDisability)
+		if err != nil {
+			return fmt.Errorf("error reading 'long_term_disability': %w", err)
+		}
+		delete(object, "long_term_disability")
+	}
+
+	if raw, found := object["voluntary_short_term_disability"]; found {
+		err = json.Unmarshal(raw, &a.VoluntaryShortTermDisability)
+		if err != nil {
+			return fmt.Errorf("error reading 'voluntary_short_term_disability': %w", err)
+		}
+		delete(object, "voluntary_short_term_disability")
+	}
+
+	if raw, found := object["voluntary_long_term_disability"]; found {
+		err = json.Unmarshal(raw, &a.VoluntaryLongTermDisability)
+		if err != nil {
+			return fmt.Errorf("error reading 'voluntary_long_term_disability': %w", err)
+		}
+		delete(object, "voluntary_long_term_disability")
+	}
+
+	if raw, found := object["life_add_insurance"]; found {
+		err = json.Unmarshal(raw, &a.LifeAddInsurance)
+		if err != nil {
+			return fmt.Errorf("error reading 'life_add_insurance': %w", err)
+		}
+		delete(object, "life_add_insurance")
+	}
+
+	if raw, found := object["supplemental_life_insurance"]; found {
+		err = json.Unmarshal(raw, &a.SupplementalLifeInsurance)
+		if err != nil {
+			return fmt.Errorf("error reading 'supplemental_life_insurance': %w", err)
+		}
+		delete(object, "supplemental_life_insurance")
+	}
+
+	if raw, found := object["custom_benefits"]; found {
+		err = json.Unmarshal(raw, &a.CustomBenefits)
+		if err != nil {
+			return fmt.Errorf("error reading 'custom_benefits': %w", err)
+		}
+		delete(object, "custom_benefits")
+	}
+
+	if raw, found := object["peloton"]; found {
+		err = json.Unmarshal(raw, &a.Peloton)
+		if err != nil {
+			return fmt.Errorf("error reading 'peloton': %w", err)
+		}
+		delete(object, "peloton")
+	}
+
+	if raw, found := object["one_medical"]; found {
+		err = json.Unmarshal(raw, &a.OneMedical)
+		if err != nil {
+			return fmt.Errorf("error reading 'one_medical': %w", err)
+		}
+		delete(object, "one_medical")
+	}
+
+	if raw, found := object["talkspace"]; found {
+		err = json.Unmarshal(raw, &a.Talkspace)
+		if err != nil {
+			return fmt.Errorf("error reading 'talkspace': %w", err)
+		}
+		delete(object, "talkspace")
+	}
+
+	if raw, found := object["health_advocate"]; found {
+		err = json.Unmarshal(raw, &a.HealthAdvocate)
+		if err != nil {
+			return fmt.Errorf("error reading 'health_advocate': %w", err)
+		}
+		delete(object, "health_advocate")
+	}
+
+	if raw, found := object["teladoc"]; found {
+		err = json.Unmarshal(raw, &a.Teladoc)
+		if err != nil {
+			return fmt.Errorf("error reading 'teladoc': %w", err)
+		}
+		delete(object, "teladoc")
+	}
+
+	if raw, found := object["citibike"]; found {
+		err = json.Unmarshal(raw, &a.Citibike)
+		if err != nil {
+			return fmt.Errorf("error reading 'citibike': %w", err)
+		}
+		delete(object, "citibike")
+	}
+
+	if raw, found := object["kindbody"]; found {
+		err = json.Unmarshal(raw, &a.Kindbody)
+		if err != nil {
+			return fmt.Errorf("error reading 'kindbody': %w", err)
+		}
+		delete(object, "kindbody")
+	}
+
+	if raw, found := object["pet_benefit"]; found {
+		err = json.Unmarshal(raw, &a.PetBenefit)
+		if err != nil {
+			return fmt.Errorf("error reading 'pet_benefit': %w", err)
+		}
+		delete(object, "pet_benefit")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for CompanyBenefitEnrollment to handle AdditionalProperties
+func (a CompanyBenefitEnrollment) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["benefit_type"], err = json.Marshal(a.BenefitType)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'benefit_type': %w", err)
+	}
+
+	if a.HealthSavingsAccount != nil {
+		object["health_savings_account"], err = json.Marshal(a.HealthSavingsAccount)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'health_savings_account': %w", err)
+		}
+	}
+
+	if a.FlexibleSpendingAccount != nil {
+		object["flexible_spending_account"], err = json.Marshal(a.FlexibleSpendingAccount)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'flexible_spending_account': %w", err)
+		}
+	}
+
+	if a.Retirement401K != nil {
+		object["retirement_401k"], err = json.Marshal(a.Retirement401K)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'retirement_401k': %w", err)
+		}
+	}
+
+	if a.Commuter != nil {
+		object["commuter"], err = json.Marshal(a.Commuter)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'commuter': %w", err)
+		}
+	}
+
+	if a.ShortTermDisability != nil {
+		object["short_term_disability"], err = json.Marshal(a.ShortTermDisability)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'short_term_disability': %w", err)
+		}
+	}
+
+	if a.LongTermDisability != nil {
+		object["long_term_disability"], err = json.Marshal(a.LongTermDisability)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'long_term_disability': %w", err)
+		}
+	}
+
+	if a.VoluntaryShortTermDisability != nil {
+		object["voluntary_short_term_disability"], err = json.Marshal(a.VoluntaryShortTermDisability)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'voluntary_short_term_disability': %w", err)
+		}
+	}
+
+	if a.VoluntaryLongTermDisability != nil {
+		object["voluntary_long_term_disability"], err = json.Marshal(a.VoluntaryLongTermDisability)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'voluntary_long_term_disability': %w", err)
+		}
+	}
+
+	if a.LifeAddInsurance != nil {
+		object["life_add_insurance"], err = json.Marshal(a.LifeAddInsurance)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'life_add_insurance': %w", err)
+		}
+	}
+
+	if a.SupplementalLifeInsurance != nil {
+		object["supplemental_life_insurance"], err = json.Marshal(a.SupplementalLifeInsurance)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'supplemental_life_insurance': %w", err)
+		}
+	}
+
+	if a.CustomBenefits != nil {
+		object["custom_benefits"], err = json.Marshal(a.CustomBenefits)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'custom_benefits': %w", err)
+		}
+	}
+
+	if a.Peloton != nil {
+		object["peloton"], err = json.Marshal(a.Peloton)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'peloton': %w", err)
+		}
+	}
+
+	if a.OneMedical != nil {
+		object["one_medical"], err = json.Marshal(a.OneMedical)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'one_medical': %w", err)
+		}
+	}
+
+	if a.Talkspace != nil {
+		object["talkspace"], err = json.Marshal(a.Talkspace)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'talkspace': %w", err)
+		}
+	}
+
+	if a.HealthAdvocate != nil {
+		object["health_advocate"], err = json.Marshal(a.HealthAdvocate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'health_advocate': %w", err)
+		}
+	}
+
+	if a.Teladoc != nil {
+		object["teladoc"], err = json.Marshal(a.Teladoc)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'teladoc': %w", err)
+		}
+	}
+
+	if a.Citibike != nil {
+		object["citibike"], err = json.Marshal(a.Citibike)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'citibike': %w", err)
+		}
+	}
+
+	if a.Kindbody != nil {
+		object["kindbody"], err = json.Marshal(a.Kindbody)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'kindbody': %w", err)
+		}
+	}
+
+	if a.PetBenefit != nil {
+		object["pet_benefit"], err = json.Marshal(a.PetBenefit)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'pet_benefit': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
 // Getter for additional properties for CompanyBusinessInfo. Returns the specified
 // element and whether it was found
 func (a CompanyBusinessInfo) Get(fieldName string) (value json.RawMessage, found bool) {
@@ -3610,6 +9059,412 @@ func (a CompanyBusinessInfo) MarshalJSON() ([]byte, error) {
 	return json.Marshal(object)
 }
 
+// Getter for additional properties for CompanyCitiBikeEnrollmentDetails. Returns the specified
+// element and whether it was found
+func (a CompanyCitiBikeEnrollmentDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for CompanyCitiBikeEnrollmentDetails
+func (a *CompanyCitiBikeEnrollmentDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for CompanyCitiBikeEnrollmentDetails to handle AdditionalProperties
+func (a *CompanyCitiBikeEnrollmentDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["company_annual_contribution_per_member"]; found {
+		err = json.Unmarshal(raw, &a.CompanyAnnualContributionPerMember)
+		if err != nil {
+			return fmt.Errorf("error reading 'company_annual_contribution_per_member': %w", err)
+		}
+		delete(object, "company_annual_contribution_per_member")
+	}
+
+	if raw, found := object["company_annual_cost"]; found {
+		err = json.Unmarshal(raw, &a.CompanyAnnualCost)
+		if err != nil {
+			return fmt.Errorf("error reading 'company_annual_cost': %w", err)
+		}
+		delete(object, "company_annual_cost")
+	}
+
+	if raw, found := object["member_count"]; found {
+		err = json.Unmarshal(raw, &a.MemberCount)
+		if err != nil {
+			return fmt.Errorf("error reading 'member_count': %w", err)
+		}
+		delete(object, "member_count")
+	}
+
+	if raw, found := object["start_date"]; found {
+		err = json.Unmarshal(raw, &a.StartDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'start_date': %w", err)
+		}
+		delete(object, "start_date")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for CompanyCitiBikeEnrollmentDetails to handle AdditionalProperties
+func (a CompanyCitiBikeEnrollmentDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.CompanyAnnualContributionPerMember != nil {
+		object["company_annual_contribution_per_member"], err = json.Marshal(a.CompanyAnnualContributionPerMember)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'company_annual_contribution_per_member': %w", err)
+		}
+	}
+
+	if a.CompanyAnnualCost != nil {
+		object["company_annual_cost"], err = json.Marshal(a.CompanyAnnualCost)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'company_annual_cost': %w", err)
+		}
+	}
+
+	object["member_count"], err = json.Marshal(a.MemberCount)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'member_count': %w", err)
+	}
+
+	if a.StartDate != nil {
+		object["start_date"], err = json.Marshal(a.StartDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'start_date': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for CompanyCommuterEnrollmentDetails. Returns the specified
+// element and whether it was found
+func (a CompanyCommuterEnrollmentDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for CompanyCommuterEnrollmentDetails
+func (a *CompanyCommuterEnrollmentDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for CompanyCommuterEnrollmentDetails to handle AdditionalProperties
+func (a *CompanyCommuterEnrollmentDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["company_monthly_cost"]; found {
+		err = json.Unmarshal(raw, &a.CompanyMonthlyCost)
+		if err != nil {
+			return fmt.Errorf("error reading 'company_monthly_cost': %w", err)
+		}
+		delete(object, "company_monthly_cost")
+	}
+
+	if raw, found := object["member_count"]; found {
+		err = json.Unmarshal(raw, &a.MemberCount)
+		if err != nil {
+			return fmt.Errorf("error reading 'member_count': %w", err)
+		}
+		delete(object, "member_count")
+	}
+
+	if raw, found := object["provider"]; found {
+		err = json.Unmarshal(raw, &a.Provider)
+		if err != nil {
+			return fmt.Errorf("error reading 'provider': %w", err)
+		}
+		delete(object, "provider")
+	}
+
+	if raw, found := object["start_date"]; found {
+		err = json.Unmarshal(raw, &a.StartDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'start_date': %w", err)
+		}
+		delete(object, "start_date")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for CompanyCommuterEnrollmentDetails to handle AdditionalProperties
+func (a CompanyCommuterEnrollmentDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.CompanyMonthlyCost != nil {
+		object["company_monthly_cost"], err = json.Marshal(a.CompanyMonthlyCost)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'company_monthly_cost': %w", err)
+		}
+	}
+
+	object["member_count"], err = json.Marshal(a.MemberCount)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'member_count': %w", err)
+	}
+
+	object["provider"], err = json.Marshal(a.Provider)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'provider': %w", err)
+	}
+
+	if a.StartDate != nil {
+		object["start_date"], err = json.Marshal(a.StartDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'start_date': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for CompanyCustomBenefitEnrollmentDetails. Returns the specified
+// element and whether it was found
+func (a CompanyCustomBenefitEnrollmentDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for CompanyCustomBenefitEnrollmentDetails
+func (a *CompanyCustomBenefitEnrollmentDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for CompanyCustomBenefitEnrollmentDetails to handle AdditionalProperties
+func (a *CompanyCustomBenefitEnrollmentDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["created_date"]; found {
+		err = json.Unmarshal(raw, &a.CreatedDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'created_date': %w", err)
+		}
+		delete(object, "created_date")
+	}
+
+	if raw, found := object["description"]; found {
+		err = json.Unmarshal(raw, &a.Description)
+		if err != nil {
+			return fmt.Errorf("error reading 'description': %w", err)
+		}
+		delete(object, "description")
+	}
+
+	if raw, found := object["item_type"]; found {
+		err = json.Unmarshal(raw, &a.ItemType)
+		if err != nil {
+			return fmt.Errorf("error reading 'item_type': %w", err)
+		}
+		delete(object, "item_type")
+	}
+
+	if raw, found := object["link"]; found {
+		err = json.Unmarshal(raw, &a.Link)
+		if err != nil {
+			return fmt.Errorf("error reading 'link': %w", err)
+		}
+		delete(object, "link")
+	}
+
+	if raw, found := object["member_count"]; found {
+		err = json.Unmarshal(raw, &a.MemberCount)
+		if err != nil {
+			return fmt.Errorf("error reading 'member_count': %w", err)
+		}
+		delete(object, "member_count")
+	}
+
+	if raw, found := object["provider"]; found {
+		err = json.Unmarshal(raw, &a.Provider)
+		if err != nil {
+			return fmt.Errorf("error reading 'provider': %w", err)
+		}
+		delete(object, "provider")
+	}
+
+	if raw, found := object["pte_eligible"]; found {
+		err = json.Unmarshal(raw, &a.PteEligible)
+		if err != nil {
+			return fmt.Errorf("error reading 'pte_eligible': %w", err)
+		}
+		delete(object, "pte_eligible")
+	}
+
+	if raw, found := object["title"]; found {
+		err = json.Unmarshal(raw, &a.Title)
+		if err != nil {
+			return fmt.Errorf("error reading 'title': %w", err)
+		}
+		delete(object, "title")
+	}
+
+	if raw, found := object["updated_date"]; found {
+		err = json.Unmarshal(raw, &a.UpdatedDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'updated_date': %w", err)
+		}
+		delete(object, "updated_date")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for CompanyCustomBenefitEnrollmentDetails to handle AdditionalProperties
+func (a CompanyCustomBenefitEnrollmentDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.CreatedDate != nil {
+		object["created_date"], err = json.Marshal(a.CreatedDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'created_date': %w", err)
+		}
+	}
+
+	if a.Description != nil {
+		object["description"], err = json.Marshal(a.Description)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'description': %w", err)
+		}
+	}
+
+	if a.ItemType != nil {
+		object["item_type"], err = json.Marshal(a.ItemType)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'item_type': %w", err)
+		}
+	}
+
+	if a.Link != nil {
+		object["link"], err = json.Marshal(a.Link)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'link': %w", err)
+		}
+	}
+
+	object["member_count"], err = json.Marshal(a.MemberCount)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'member_count': %w", err)
+	}
+
+	if a.Provider != nil {
+		object["provider"], err = json.Marshal(a.Provider)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'provider': %w", err)
+		}
+	}
+
+	if a.PteEligible != nil {
+		object["pte_eligible"], err = json.Marshal(a.PteEligible)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'pte_eligible': %w", err)
+		}
+	}
+
+	if a.Title != nil {
+		object["title"], err = json.Marshal(a.Title)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'title': %w", err)
+		}
+	}
+
+	if a.UpdatedDate != nil {
+		object["updated_date"], err = json.Marshal(a.UpdatedDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'updated_date': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
 // Getter for additional properties for CompanyDataUS. Returns the specified
 // element and whether it was found
 func (a CompanyDataUS) Get(fieldName string) (value json.RawMessage, found bool) {
@@ -3666,6 +9521,1236 @@ func (a CompanyDataUS) MarshalJSON() ([]byte, error) {
 		object["structure"], err = json.Marshal(a.LegalEntityStructure)
 		if err != nil {
 			return nil, fmt.Errorf("error marshaling 'structure': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for CompanyEnrollmentHSAContributionScheme. Returns the specified
+// element and whether it was found
+func (a CompanyEnrollmentHSAContributionScheme) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for CompanyEnrollmentHSAContributionScheme
+func (a *CompanyEnrollmentHSAContributionScheme) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for CompanyEnrollmentHSAContributionScheme to handle AdditionalProperties
+func (a *CompanyEnrollmentHSAContributionScheme) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["child_contribution"]; found {
+		err = json.Unmarshal(raw, &a.ChildContribution)
+		if err != nil {
+			return fmt.Errorf("error reading 'child_contribution': %w", err)
+		}
+		delete(object, "child_contribution")
+	}
+
+	if raw, found := object["contribution_cycle_type"]; found {
+		err = json.Unmarshal(raw, &a.ContributionCycleType)
+		if err != nil {
+			return fmt.Errorf("error reading 'contribution_cycle_type': %w", err)
+		}
+		delete(object, "contribution_cycle_type")
+	}
+
+	if raw, found := object["employee_contribution"]; found {
+		err = json.Unmarshal(raw, &a.EmployeeContribution)
+		if err != nil {
+			return fmt.Errorf("error reading 'employee_contribution': %w", err)
+		}
+		delete(object, "employee_contribution")
+	}
+
+	if raw, found := object["family_contribution"]; found {
+		err = json.Unmarshal(raw, &a.FamilyContribution)
+		if err != nil {
+			return fmt.Errorf("error reading 'family_contribution': %w", err)
+		}
+		delete(object, "family_contribution")
+	}
+
+	if raw, found := object["spouse_contribution"]; found {
+		err = json.Unmarshal(raw, &a.SpouseContribution)
+		if err != nil {
+			return fmt.Errorf("error reading 'spouse_contribution': %w", err)
+		}
+		delete(object, "spouse_contribution")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for CompanyEnrollmentHSAContributionScheme to handle AdditionalProperties
+func (a CompanyEnrollmentHSAContributionScheme) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.ChildContribution != nil {
+		object["child_contribution"], err = json.Marshal(a.ChildContribution)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'child_contribution': %w", err)
+		}
+	}
+
+	if a.ContributionCycleType != nil {
+		object["contribution_cycle_type"], err = json.Marshal(a.ContributionCycleType)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'contribution_cycle_type': %w", err)
+		}
+	}
+
+	if a.EmployeeContribution != nil {
+		object["employee_contribution"], err = json.Marshal(a.EmployeeContribution)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'employee_contribution': %w", err)
+		}
+	}
+
+	if a.FamilyContribution != nil {
+		object["family_contribution"], err = json.Marshal(a.FamilyContribution)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'family_contribution': %w", err)
+		}
+	}
+
+	if a.SpouseContribution != nil {
+		object["spouse_contribution"], err = json.Marshal(a.SpouseContribution)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'spouse_contribution': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for CompanyFlexibleSpendingAccountEnrollmentDetails. Returns the specified
+// element and whether it was found
+func (a CompanyFlexibleSpendingAccountEnrollmentDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for CompanyFlexibleSpendingAccountEnrollmentDetails
+func (a *CompanyFlexibleSpendingAccountEnrollmentDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for CompanyFlexibleSpendingAccountEnrollmentDetails to handle AdditionalProperties
+func (a *CompanyFlexibleSpendingAccountEnrollmentDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["company_monthly_cost"]; found {
+		err = json.Unmarshal(raw, &a.CompanyMonthlyCost)
+		if err != nil {
+			return fmt.Errorf("error reading 'company_monthly_cost': %w", err)
+		}
+		delete(object, "company_monthly_cost")
+	}
+
+	if raw, found := object["end_date"]; found {
+		err = json.Unmarshal(raw, &a.EndDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'end_date': %w", err)
+		}
+		delete(object, "end_date")
+	}
+
+	if raw, found := object["member_count"]; found {
+		err = json.Unmarshal(raw, &a.MemberCount)
+		if err != nil {
+			return fmt.Errorf("error reading 'member_count': %w", err)
+		}
+		delete(object, "member_count")
+	}
+
+	if raw, found := object["provider"]; found {
+		err = json.Unmarshal(raw, &a.Provider)
+		if err != nil {
+			return fmt.Errorf("error reading 'provider': %w", err)
+		}
+		delete(object, "provider")
+	}
+
+	if raw, found := object["start_date"]; found {
+		err = json.Unmarshal(raw, &a.StartDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'start_date': %w", err)
+		}
+		delete(object, "start_date")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for CompanyFlexibleSpendingAccountEnrollmentDetails to handle AdditionalProperties
+func (a CompanyFlexibleSpendingAccountEnrollmentDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.CompanyMonthlyCost != nil {
+		object["company_monthly_cost"], err = json.Marshal(a.CompanyMonthlyCost)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'company_monthly_cost': %w", err)
+		}
+	}
+
+	if a.EndDate != nil {
+		object["end_date"], err = json.Marshal(a.EndDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'end_date': %w", err)
+		}
+	}
+
+	object["member_count"], err = json.Marshal(a.MemberCount)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'member_count': %w", err)
+	}
+
+	object["provider"], err = json.Marshal(a.Provider)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'provider': %w", err)
+	}
+
+	if a.StartDate != nil {
+		object["start_date"], err = json.Marshal(a.StartDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'start_date': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for CompanyHealthAdvocateEnrollmentDetails. Returns the specified
+// element and whether it was found
+func (a CompanyHealthAdvocateEnrollmentDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for CompanyHealthAdvocateEnrollmentDetails
+func (a *CompanyHealthAdvocateEnrollmentDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for CompanyHealthAdvocateEnrollmentDetails to handle AdditionalProperties
+func (a *CompanyHealthAdvocateEnrollmentDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["member_count"]; found {
+		err = json.Unmarshal(raw, &a.MemberCount)
+		if err != nil {
+			return fmt.Errorf("error reading 'member_count': %w", err)
+		}
+		delete(object, "member_count")
+	}
+
+	if raw, found := object["start_date"]; found {
+		err = json.Unmarshal(raw, &a.StartDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'start_date': %w", err)
+		}
+		delete(object, "start_date")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for CompanyHealthAdvocateEnrollmentDetails to handle AdditionalProperties
+func (a CompanyHealthAdvocateEnrollmentDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["member_count"], err = json.Marshal(a.MemberCount)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'member_count': %w", err)
+	}
+
+	if a.StartDate != nil {
+		object["start_date"], err = json.Marshal(a.StartDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'start_date': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for CompanyHealthSavingsAccountEnrollmentDetails. Returns the specified
+// element and whether it was found
+func (a CompanyHealthSavingsAccountEnrollmentDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for CompanyHealthSavingsAccountEnrollmentDetails
+func (a *CompanyHealthSavingsAccountEnrollmentDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for CompanyHealthSavingsAccountEnrollmentDetails to handle AdditionalProperties
+func (a *CompanyHealthSavingsAccountEnrollmentDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["company_contribution_per_cycle"]; found {
+		err = json.Unmarshal(raw, &a.CompanyContributionPerCycle)
+		if err != nil {
+			return fmt.Errorf("error reading 'company_contribution_per_cycle': %w", err)
+		}
+		delete(object, "company_contribution_per_cycle")
+	}
+
+	if raw, found := object["company_monthly_cost"]; found {
+		err = json.Unmarshal(raw, &a.CompanyMonthlyCost)
+		if err != nil {
+			return fmt.Errorf("error reading 'company_monthly_cost': %w", err)
+		}
+		delete(object, "company_monthly_cost")
+	}
+
+	if raw, found := object["contribution_scheme"]; found {
+		err = json.Unmarshal(raw, &a.ContributionScheme)
+		if err != nil {
+			return fmt.Errorf("error reading 'contribution_scheme': %w", err)
+		}
+		delete(object, "contribution_scheme")
+	}
+
+	if raw, found := object["end_date"]; found {
+		err = json.Unmarshal(raw, &a.EndDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'end_date': %w", err)
+		}
+		delete(object, "end_date")
+	}
+
+	if raw, found := object["member_count"]; found {
+		err = json.Unmarshal(raw, &a.MemberCount)
+		if err != nil {
+			return fmt.Errorf("error reading 'member_count': %w", err)
+		}
+		delete(object, "member_count")
+	}
+
+	if raw, found := object["provider"]; found {
+		err = json.Unmarshal(raw, &a.Provider)
+		if err != nil {
+			return fmt.Errorf("error reading 'provider': %w", err)
+		}
+		delete(object, "provider")
+	}
+
+	if raw, found := object["start_date"]; found {
+		err = json.Unmarshal(raw, &a.StartDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'start_date': %w", err)
+		}
+		delete(object, "start_date")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for CompanyHealthSavingsAccountEnrollmentDetails to handle AdditionalProperties
+func (a CompanyHealthSavingsAccountEnrollmentDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.CompanyContributionPerCycle != nil {
+		object["company_contribution_per_cycle"], err = json.Marshal(a.CompanyContributionPerCycle)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'company_contribution_per_cycle': %w", err)
+		}
+	}
+
+	if a.CompanyMonthlyCost != nil {
+		object["company_monthly_cost"], err = json.Marshal(a.CompanyMonthlyCost)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'company_monthly_cost': %w", err)
+		}
+	}
+
+	if a.ContributionScheme != nil {
+		object["contribution_scheme"], err = json.Marshal(a.ContributionScheme)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'contribution_scheme': %w", err)
+		}
+	}
+
+	if a.EndDate != nil {
+		object["end_date"], err = json.Marshal(a.EndDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'end_date': %w", err)
+		}
+	}
+
+	object["member_count"], err = json.Marshal(a.MemberCount)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'member_count': %w", err)
+	}
+
+	object["provider"], err = json.Marshal(a.Provider)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'provider': %w", err)
+	}
+
+	if a.StartDate != nil {
+		object["start_date"], err = json.Marshal(a.StartDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'start_date': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for CompanyKindbodyEnrollmentDetails. Returns the specified
+// element and whether it was found
+func (a CompanyKindbodyEnrollmentDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for CompanyKindbodyEnrollmentDetails
+func (a *CompanyKindbodyEnrollmentDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for CompanyKindbodyEnrollmentDetails to handle AdditionalProperties
+func (a *CompanyKindbodyEnrollmentDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["end_date"]; found {
+		err = json.Unmarshal(raw, &a.EndDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'end_date': %w", err)
+		}
+		delete(object, "end_date")
+	}
+
+	if raw, found := object["member_count"]; found {
+		err = json.Unmarshal(raw, &a.MemberCount)
+		if err != nil {
+			return fmt.Errorf("error reading 'member_count': %w", err)
+		}
+		delete(object, "member_count")
+	}
+
+	if raw, found := object["start_date"]; found {
+		err = json.Unmarshal(raw, &a.StartDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'start_date': %w", err)
+		}
+		delete(object, "start_date")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for CompanyKindbodyEnrollmentDetails to handle AdditionalProperties
+func (a CompanyKindbodyEnrollmentDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.EndDate != nil {
+		object["end_date"], err = json.Marshal(a.EndDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'end_date': %w", err)
+		}
+	}
+
+	object["member_count"], err = json.Marshal(a.MemberCount)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'member_count': %w", err)
+	}
+
+	if a.StartDate != nil {
+		object["start_date"], err = json.Marshal(a.StartDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'start_date': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for CompanyLifeADDInsuranceEnrollmentDetails. Returns the specified
+// element and whether it was found
+func (a CompanyLifeADDInsuranceEnrollmentDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for CompanyLifeADDInsuranceEnrollmentDetails
+func (a *CompanyLifeADDInsuranceEnrollmentDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for CompanyLifeADDInsuranceEnrollmentDetails to handle AdditionalProperties
+func (a *CompanyLifeADDInsuranceEnrollmentDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["asset_path"]; found {
+		err = json.Unmarshal(raw, &a.AssetPath)
+		if err != nil {
+			return fmt.Errorf("error reading 'asset_path': %w", err)
+		}
+		delete(object, "asset_path")
+	}
+
+	if raw, found := object["company_monthly_cost"]; found {
+		err = json.Unmarshal(raw, &a.CompanyMonthlyCost)
+		if err != nil {
+			return fmt.Errorf("error reading 'company_monthly_cost': %w", err)
+		}
+		delete(object, "company_monthly_cost")
+	}
+
+	if raw, found := object["contribution_percent"]; found {
+		err = json.Unmarshal(raw, &a.ContributionPercent)
+		if err != nil {
+			return fmt.Errorf("error reading 'contribution_percent': %w", err)
+		}
+		delete(object, "contribution_percent")
+	}
+
+	if raw, found := object["coverage_type"]; found {
+		err = json.Unmarshal(raw, &a.CoverageType)
+		if err != nil {
+			return fmt.Errorf("error reading 'coverage_type': %w", err)
+		}
+		delete(object, "coverage_type")
+	}
+
+	if raw, found := object["member_count"]; found {
+		err = json.Unmarshal(raw, &a.MemberCount)
+		if err != nil {
+			return fmt.Errorf("error reading 'member_count': %w", err)
+		}
+		delete(object, "member_count")
+	}
+
+	if raw, found := object["policy_description"]; found {
+		err = json.Unmarshal(raw, &a.PolicyDescription)
+		if err != nil {
+			return fmt.Errorf("error reading 'policy_description': %w", err)
+		}
+		delete(object, "policy_description")
+	}
+
+	if raw, found := object["provider"]; found {
+		err = json.Unmarshal(raw, &a.Provider)
+		if err != nil {
+			return fmt.Errorf("error reading 'provider': %w", err)
+		}
+		delete(object, "provider")
+	}
+
+	if raw, found := object["start_date"]; found {
+		err = json.Unmarshal(raw, &a.StartDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'start_date': %w", err)
+		}
+		delete(object, "start_date")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for CompanyLifeADDInsuranceEnrollmentDetails to handle AdditionalProperties
+func (a CompanyLifeADDInsuranceEnrollmentDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.AssetPath != nil {
+		object["asset_path"], err = json.Marshal(a.AssetPath)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'asset_path': %w", err)
+		}
+	}
+
+	if a.CompanyMonthlyCost != nil {
+		object["company_monthly_cost"], err = json.Marshal(a.CompanyMonthlyCost)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'company_monthly_cost': %w", err)
+		}
+	}
+
+	object["contribution_percent"], err = json.Marshal(a.ContributionPercent)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'contribution_percent': %w", err)
+	}
+
+	object["coverage_type"], err = json.Marshal(a.CoverageType)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'coverage_type': %w", err)
+	}
+
+	object["member_count"], err = json.Marshal(a.MemberCount)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'member_count': %w", err)
+	}
+
+	object["policy_description"], err = json.Marshal(a.PolicyDescription)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'policy_description': %w", err)
+	}
+
+	object["provider"], err = json.Marshal(a.Provider)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'provider': %w", err)
+	}
+
+	if a.StartDate != nil {
+		object["start_date"], err = json.Marshal(a.StartDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'start_date': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for CompanyLongTermDisabilityEnrollmentDetails. Returns the specified
+// element and whether it was found
+func (a CompanyLongTermDisabilityEnrollmentDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for CompanyLongTermDisabilityEnrollmentDetails
+func (a *CompanyLongTermDisabilityEnrollmentDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for CompanyLongTermDisabilityEnrollmentDetails to handle AdditionalProperties
+func (a *CompanyLongTermDisabilityEnrollmentDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["asset_path"]; found {
+		err = json.Unmarshal(raw, &a.AssetPath)
+		if err != nil {
+			return fmt.Errorf("error reading 'asset_path': %w", err)
+		}
+		delete(object, "asset_path")
+	}
+
+	if raw, found := object["company_monthly_cost"]; found {
+		err = json.Unmarshal(raw, &a.CompanyMonthlyCost)
+		if err != nil {
+			return fmt.Errorf("error reading 'company_monthly_cost': %w", err)
+		}
+		delete(object, "company_monthly_cost")
+	}
+
+	if raw, found := object["contribution_percent"]; found {
+		err = json.Unmarshal(raw, &a.ContributionPercent)
+		if err != nil {
+			return fmt.Errorf("error reading 'contribution_percent': %w", err)
+		}
+		delete(object, "contribution_percent")
+	}
+
+	if raw, found := object["member_count"]; found {
+		err = json.Unmarshal(raw, &a.MemberCount)
+		if err != nil {
+			return fmt.Errorf("error reading 'member_count': %w", err)
+		}
+		delete(object, "member_count")
+	}
+
+	if raw, found := object["policy_description"]; found {
+		err = json.Unmarshal(raw, &a.PolicyDescription)
+		if err != nil {
+			return fmt.Errorf("error reading 'policy_description': %w", err)
+		}
+		delete(object, "policy_description")
+	}
+
+	if raw, found := object["provider"]; found {
+		err = json.Unmarshal(raw, &a.Provider)
+		if err != nil {
+			return fmt.Errorf("error reading 'provider': %w", err)
+		}
+		delete(object, "provider")
+	}
+
+	if raw, found := object["start_date"]; found {
+		err = json.Unmarshal(raw, &a.StartDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'start_date': %w", err)
+		}
+		delete(object, "start_date")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for CompanyLongTermDisabilityEnrollmentDetails to handle AdditionalProperties
+func (a CompanyLongTermDisabilityEnrollmentDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.AssetPath != nil {
+		object["asset_path"], err = json.Marshal(a.AssetPath)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'asset_path': %w", err)
+		}
+	}
+
+	if a.CompanyMonthlyCost != nil {
+		object["company_monthly_cost"], err = json.Marshal(a.CompanyMonthlyCost)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'company_monthly_cost': %w", err)
+		}
+	}
+
+	object["contribution_percent"], err = json.Marshal(a.ContributionPercent)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'contribution_percent': %w", err)
+	}
+
+	object["member_count"], err = json.Marshal(a.MemberCount)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'member_count': %w", err)
+	}
+
+	object["policy_description"], err = json.Marshal(a.PolicyDescription)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'policy_description': %w", err)
+	}
+
+	object["provider"], err = json.Marshal(a.Provider)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'provider': %w", err)
+	}
+
+	if a.StartDate != nil {
+		object["start_date"], err = json.Marshal(a.StartDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'start_date': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for CompanyMemberBenefitEnrollment. Returns the specified
+// element and whether it was found
+func (a CompanyMemberBenefitEnrollment) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for CompanyMemberBenefitEnrollment
+func (a *CompanyMemberBenefitEnrollment) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for CompanyMemberBenefitEnrollment to handle AdditionalProperties
+func (a *CompanyMemberBenefitEnrollment) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["benefit_type"]; found {
+		err = json.Unmarshal(raw, &a.BenefitType)
+		if err != nil {
+			return fmt.Errorf("error reading 'benefit_type': %w", err)
+		}
+		delete(object, "benefit_type")
+	}
+
+	if raw, found := object["member_id"]; found {
+		err = json.Unmarshal(raw, &a.MemberID)
+		if err != nil {
+			return fmt.Errorf("error reading 'member_id': %w", err)
+		}
+		delete(object, "member_id")
+	}
+
+	if raw, found := object["health_savings_account"]; found {
+		err = json.Unmarshal(raw, &a.HealthSavingsAccount)
+		if err != nil {
+			return fmt.Errorf("error reading 'health_savings_account': %w", err)
+		}
+		delete(object, "health_savings_account")
+	}
+
+	if raw, found := object["health_care_flexible_spending_account"]; found {
+		err = json.Unmarshal(raw, &a.HealthCareFlexibleSpendingAccount)
+		if err != nil {
+			return fmt.Errorf("error reading 'health_care_flexible_spending_account': %w", err)
+		}
+		delete(object, "health_care_flexible_spending_account")
+	}
+
+	if raw, found := object["retirement_401k"]; found {
+		err = json.Unmarshal(raw, &a.Retirement401K)
+		if err != nil {
+			return fmt.Errorf("error reading 'retirement_401k': %w", err)
+		}
+		delete(object, "retirement_401k")
+	}
+
+	if raw, found := object["commuter"]; found {
+		err = json.Unmarshal(raw, &a.Commuter)
+		if err != nil {
+			return fmt.Errorf("error reading 'commuter': %w", err)
+		}
+		delete(object, "commuter")
+	}
+
+	if raw, found := object["short_term_disability"]; found {
+		err = json.Unmarshal(raw, &a.ShortTermDisability)
+		if err != nil {
+			return fmt.Errorf("error reading 'short_term_disability': %w", err)
+		}
+		delete(object, "short_term_disability")
+	}
+
+	if raw, found := object["long_term_disability"]; found {
+		err = json.Unmarshal(raw, &a.LongTermDisability)
+		if err != nil {
+			return fmt.Errorf("error reading 'long_term_disability': %w", err)
+		}
+		delete(object, "long_term_disability")
+	}
+
+	if raw, found := object["voluntary_short_term_disability"]; found {
+		err = json.Unmarshal(raw, &a.VoluntaryShortTermDisability)
+		if err != nil {
+			return fmt.Errorf("error reading 'voluntary_short_term_disability': %w", err)
+		}
+		delete(object, "voluntary_short_term_disability")
+	}
+
+	if raw, found := object["voluntary_long_term_disability"]; found {
+		err = json.Unmarshal(raw, &a.VoluntaryLongTermDisability)
+		if err != nil {
+			return fmt.Errorf("error reading 'voluntary_long_term_disability': %w", err)
+		}
+		delete(object, "voluntary_long_term_disability")
+	}
+
+	if raw, found := object["life_add_insurance"]; found {
+		err = json.Unmarshal(raw, &a.LifeAddInsurance)
+		if err != nil {
+			return fmt.Errorf("error reading 'life_add_insurance': %w", err)
+		}
+		delete(object, "life_add_insurance")
+	}
+
+	if raw, found := object["supplemental_life_insurance"]; found {
+		err = json.Unmarshal(raw, &a.SupplementalLifeInsurance)
+		if err != nil {
+			return fmt.Errorf("error reading 'supplemental_life_insurance': %w", err)
+		}
+		delete(object, "supplemental_life_insurance")
+	}
+
+	if raw, found := object["custom_benefits"]; found {
+		err = json.Unmarshal(raw, &a.CustomBenefits)
+		if err != nil {
+			return fmt.Errorf("error reading 'custom_benefits': %w", err)
+		}
+		delete(object, "custom_benefits")
+	}
+
+	if raw, found := object["peloton"]; found {
+		err = json.Unmarshal(raw, &a.Peloton)
+		if err != nil {
+			return fmt.Errorf("error reading 'peloton': %w", err)
+		}
+		delete(object, "peloton")
+	}
+
+	if raw, found := object["citibike"]; found {
+		err = json.Unmarshal(raw, &a.Citibike)
+		if err != nil {
+			return fmt.Errorf("error reading 'citibike': %w", err)
+		}
+		delete(object, "citibike")
+	}
+
+	if raw, found := object["kindbody"]; found {
+		err = json.Unmarshal(raw, &a.Kindbody)
+		if err != nil {
+			return fmt.Errorf("error reading 'kindbody': %w", err)
+		}
+		delete(object, "kindbody")
+	}
+
+	if raw, found := object["pet_benefit"]; found {
+		err = json.Unmarshal(raw, &a.PetBenefit)
+		if err != nil {
+			return fmt.Errorf("error reading 'pet_benefit': %w", err)
+		}
+		delete(object, "pet_benefit")
+	}
+
+	if raw, found := object["dependent_care_flexible_spending_account"]; found {
+		err = json.Unmarshal(raw, &a.DependentCareFlexibleSpendingAccount)
+		if err != nil {
+			return fmt.Errorf("error reading 'dependent_care_flexible_spending_account': %w", err)
+		}
+		delete(object, "dependent_care_flexible_spending_account")
+	}
+
+	if raw, found := object["flexible_spending_account"]; found {
+		err = json.Unmarshal(raw, &a.FlexibleSpendingAccount)
+		if err != nil {
+			return fmt.Errorf("error reading 'flexible_spending_account': %w", err)
+		}
+		delete(object, "flexible_spending_account")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for CompanyMemberBenefitEnrollment to handle AdditionalProperties
+func (a CompanyMemberBenefitEnrollment) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["benefit_type"], err = json.Marshal(a.BenefitType)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'benefit_type': %w", err)
+	}
+
+	object["member_id"], err = json.Marshal(a.MemberID)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'member_id': %w", err)
+	}
+
+	if a.HealthSavingsAccount != nil {
+		object["health_savings_account"], err = json.Marshal(a.HealthSavingsAccount)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'health_savings_account': %w", err)
+		}
+	}
+
+	if a.HealthCareFlexibleSpendingAccount != nil {
+		object["health_care_flexible_spending_account"], err = json.Marshal(a.HealthCareFlexibleSpendingAccount)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'health_care_flexible_spending_account': %w", err)
+		}
+	}
+
+	if a.Retirement401K != nil {
+		object["retirement_401k"], err = json.Marshal(a.Retirement401K)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'retirement_401k': %w", err)
+		}
+	}
+
+	if a.Commuter != nil {
+		object["commuter"], err = json.Marshal(a.Commuter)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'commuter': %w", err)
+		}
+	}
+
+	if a.ShortTermDisability != nil {
+		object["short_term_disability"], err = json.Marshal(a.ShortTermDisability)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'short_term_disability': %w", err)
+		}
+	}
+
+	if a.LongTermDisability != nil {
+		object["long_term_disability"], err = json.Marshal(a.LongTermDisability)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'long_term_disability': %w", err)
+		}
+	}
+
+	if a.VoluntaryShortTermDisability != nil {
+		object["voluntary_short_term_disability"], err = json.Marshal(a.VoluntaryShortTermDisability)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'voluntary_short_term_disability': %w", err)
+		}
+	}
+
+	if a.VoluntaryLongTermDisability != nil {
+		object["voluntary_long_term_disability"], err = json.Marshal(a.VoluntaryLongTermDisability)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'voluntary_long_term_disability': %w", err)
+		}
+	}
+
+	if a.LifeAddInsurance != nil {
+		object["life_add_insurance"], err = json.Marshal(a.LifeAddInsurance)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'life_add_insurance': %w", err)
+		}
+	}
+
+	if a.SupplementalLifeInsurance != nil {
+		object["supplemental_life_insurance"], err = json.Marshal(a.SupplementalLifeInsurance)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'supplemental_life_insurance': %w", err)
+		}
+	}
+
+	if a.CustomBenefits != nil {
+		object["custom_benefits"], err = json.Marshal(a.CustomBenefits)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'custom_benefits': %w", err)
+		}
+	}
+
+	if a.Peloton != nil {
+		object["peloton"], err = json.Marshal(a.Peloton)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'peloton': %w", err)
+		}
+	}
+
+	if a.Citibike != nil {
+		object["citibike"], err = json.Marshal(a.Citibike)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'citibike': %w", err)
+		}
+	}
+
+	if a.Kindbody != nil {
+		object["kindbody"], err = json.Marshal(a.Kindbody)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'kindbody': %w", err)
+		}
+	}
+
+	if a.PetBenefit != nil {
+		object["pet_benefit"], err = json.Marshal(a.PetBenefit)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'pet_benefit': %w", err)
+		}
+	}
+
+	if a.DependentCareFlexibleSpendingAccount != nil {
+		object["dependent_care_flexible_spending_account"], err = json.Marshal(a.DependentCareFlexibleSpendingAccount)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'dependent_care_flexible_spending_account': %w", err)
+		}
+	}
+
+	if a.FlexibleSpendingAccount != nil {
+		object["flexible_spending_account"], err = json.Marshal(a.FlexibleSpendingAccount)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'flexible_spending_account': %w", err)
 		}
 	}
 
@@ -3748,6 +10833,1153 @@ func (a CompanyOfficer) MarshalJSON() ([]byte, error) {
 		if err != nil {
 			return nil, fmt.Errorf("error marshaling 'titles': %w", err)
 		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for CompanyOneMedicalEnrollmentDetails. Returns the specified
+// element and whether it was found
+func (a CompanyOneMedicalEnrollmentDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for CompanyOneMedicalEnrollmentDetails
+func (a *CompanyOneMedicalEnrollmentDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for CompanyOneMedicalEnrollmentDetails to handle AdditionalProperties
+func (a *CompanyOneMedicalEnrollmentDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["end_date"]; found {
+		err = json.Unmarshal(raw, &a.EndDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'end_date': %w", err)
+		}
+		delete(object, "end_date")
+	}
+
+	if raw, found := object["member_count"]; found {
+		err = json.Unmarshal(raw, &a.MemberCount)
+		if err != nil {
+			return fmt.Errorf("error reading 'member_count': %w", err)
+		}
+		delete(object, "member_count")
+	}
+
+	if raw, found := object["membership_type"]; found {
+		err = json.Unmarshal(raw, &a.MembershipType)
+		if err != nil {
+			return fmt.Errorf("error reading 'membership_type': %w", err)
+		}
+		delete(object, "membership_type")
+	}
+
+	if raw, found := object["start_date"]; found {
+		err = json.Unmarshal(raw, &a.StartDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'start_date': %w", err)
+		}
+		delete(object, "start_date")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for CompanyOneMedicalEnrollmentDetails to handle AdditionalProperties
+func (a CompanyOneMedicalEnrollmentDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.EndDate != nil {
+		object["end_date"], err = json.Marshal(a.EndDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'end_date': %w", err)
+		}
+	}
+
+	object["member_count"], err = json.Marshal(a.MemberCount)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'member_count': %w", err)
+	}
+
+	object["membership_type"], err = json.Marshal(a.MembershipType)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'membership_type': %w", err)
+	}
+
+	if a.StartDate != nil {
+		object["start_date"], err = json.Marshal(a.StartDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'start_date': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for CompanyPelotonEnrollmentDetails. Returns the specified
+// element and whether it was found
+func (a CompanyPelotonEnrollmentDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for CompanyPelotonEnrollmentDetails
+func (a *CompanyPelotonEnrollmentDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for CompanyPelotonEnrollmentDetails to handle AdditionalProperties
+func (a *CompanyPelotonEnrollmentDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["member_count"]; found {
+		err = json.Unmarshal(raw, &a.MemberCount)
+		if err != nil {
+			return fmt.Errorf("error reading 'member_count': %w", err)
+		}
+		delete(object, "member_count")
+	}
+
+	if raw, found := object["plan_type"]; found {
+		err = json.Unmarshal(raw, &a.PlanType)
+		if err != nil {
+			return fmt.Errorf("error reading 'plan_type': %w", err)
+		}
+		delete(object, "plan_type")
+	}
+
+	if raw, found := object["provider"]; found {
+		err = json.Unmarshal(raw, &a.Provider)
+		if err != nil {
+			return fmt.Errorf("error reading 'provider': %w", err)
+		}
+		delete(object, "provider")
+	}
+
+	if raw, found := object["start_date"]; found {
+		err = json.Unmarshal(raw, &a.StartDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'start_date': %w", err)
+		}
+		delete(object, "start_date")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for CompanyPelotonEnrollmentDetails to handle AdditionalProperties
+func (a CompanyPelotonEnrollmentDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["member_count"], err = json.Marshal(a.MemberCount)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'member_count': %w", err)
+	}
+
+	object["plan_type"], err = json.Marshal(a.PlanType)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'plan_type': %w", err)
+	}
+
+	object["provider"], err = json.Marshal(a.Provider)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'provider': %w", err)
+	}
+
+	if a.StartDate != nil {
+		object["start_date"], err = json.Marshal(a.StartDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'start_date': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for CompanyPetBenefitEnrollmentDetails. Returns the specified
+// element and whether it was found
+func (a CompanyPetBenefitEnrollmentDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for CompanyPetBenefitEnrollmentDetails
+func (a *CompanyPetBenefitEnrollmentDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for CompanyPetBenefitEnrollmentDetails to handle AdditionalProperties
+func (a *CompanyPetBenefitEnrollmentDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["member_count"]; found {
+		err = json.Unmarshal(raw, &a.MemberCount)
+		if err != nil {
+			return fmt.Errorf("error reading 'member_count': %w", err)
+		}
+		delete(object, "member_count")
+	}
+
+	if raw, found := object["provider"]; found {
+		err = json.Unmarshal(raw, &a.Provider)
+		if err != nil {
+			return fmt.Errorf("error reading 'provider': %w", err)
+		}
+		delete(object, "provider")
+	}
+
+	if raw, found := object["start_date"]; found {
+		err = json.Unmarshal(raw, &a.StartDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'start_date': %w", err)
+		}
+		delete(object, "start_date")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for CompanyPetBenefitEnrollmentDetails to handle AdditionalProperties
+func (a CompanyPetBenefitEnrollmentDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["member_count"], err = json.Marshal(a.MemberCount)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'member_count': %w", err)
+	}
+
+	object["provider"], err = json.Marshal(a.Provider)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'provider': %w", err)
+	}
+
+	if a.StartDate != nil {
+		object["start_date"], err = json.Marshal(a.StartDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'start_date': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for CompanyRetirement401KEnrollmentDetails. Returns the specified
+// element and whether it was found
+func (a CompanyRetirement401KEnrollmentDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for CompanyRetirement401KEnrollmentDetails
+func (a *CompanyRetirement401KEnrollmentDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for CompanyRetirement401KEnrollmentDetails to handle AdditionalProperties
+func (a *CompanyRetirement401KEnrollmentDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["contribution_description"]; found {
+		err = json.Unmarshal(raw, &a.ContributionDescription)
+		if err != nil {
+			return fmt.Errorf("error reading 'contribution_description': %w", err)
+		}
+		delete(object, "contribution_description")
+	}
+
+	if raw, found := object["end_date"]; found {
+		err = json.Unmarshal(raw, &a.EndDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'end_date': %w", err)
+		}
+		delete(object, "end_date")
+	}
+
+	if raw, found := object["member_count"]; found {
+		err = json.Unmarshal(raw, &a.MemberCount)
+		if err != nil {
+			return fmt.Errorf("error reading 'member_count': %w", err)
+		}
+		delete(object, "member_count")
+	}
+
+	if raw, found := object["provider"]; found {
+		err = json.Unmarshal(raw, &a.Provider)
+		if err != nil {
+			return fmt.Errorf("error reading 'provider': %w", err)
+		}
+		delete(object, "provider")
+	}
+
+	if raw, found := object["start_date"]; found {
+		err = json.Unmarshal(raw, &a.StartDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'start_date': %w", err)
+		}
+		delete(object, "start_date")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for CompanyRetirement401KEnrollmentDetails to handle AdditionalProperties
+func (a CompanyRetirement401KEnrollmentDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.ContributionDescription != nil {
+		object["contribution_description"], err = json.Marshal(a.ContributionDescription)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'contribution_description': %w", err)
+		}
+	}
+
+	if a.EndDate != nil {
+		object["end_date"], err = json.Marshal(a.EndDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'end_date': %w", err)
+		}
+	}
+
+	object["member_count"], err = json.Marshal(a.MemberCount)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'member_count': %w", err)
+	}
+
+	object["provider"], err = json.Marshal(a.Provider)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'provider': %w", err)
+	}
+
+	if a.StartDate != nil {
+		object["start_date"], err = json.Marshal(a.StartDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'start_date': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for CompanyShortTermDisabilityEnrollmentDetails. Returns the specified
+// element and whether it was found
+func (a CompanyShortTermDisabilityEnrollmentDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for CompanyShortTermDisabilityEnrollmentDetails
+func (a *CompanyShortTermDisabilityEnrollmentDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for CompanyShortTermDisabilityEnrollmentDetails to handle AdditionalProperties
+func (a *CompanyShortTermDisabilityEnrollmentDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["asset_path"]; found {
+		err = json.Unmarshal(raw, &a.AssetPath)
+		if err != nil {
+			return fmt.Errorf("error reading 'asset_path': %w", err)
+		}
+		delete(object, "asset_path")
+	}
+
+	if raw, found := object["company_monthly_cost"]; found {
+		err = json.Unmarshal(raw, &a.CompanyMonthlyCost)
+		if err != nil {
+			return fmt.Errorf("error reading 'company_monthly_cost': %w", err)
+		}
+		delete(object, "company_monthly_cost")
+	}
+
+	if raw, found := object["contribution_percent"]; found {
+		err = json.Unmarshal(raw, &a.ContributionPercent)
+		if err != nil {
+			return fmt.Errorf("error reading 'contribution_percent': %w", err)
+		}
+		delete(object, "contribution_percent")
+	}
+
+	if raw, found := object["member_count"]; found {
+		err = json.Unmarshal(raw, &a.MemberCount)
+		if err != nil {
+			return fmt.Errorf("error reading 'member_count': %w", err)
+		}
+		delete(object, "member_count")
+	}
+
+	if raw, found := object["policy_description"]; found {
+		err = json.Unmarshal(raw, &a.PolicyDescription)
+		if err != nil {
+			return fmt.Errorf("error reading 'policy_description': %w", err)
+		}
+		delete(object, "policy_description")
+	}
+
+	if raw, found := object["provider"]; found {
+		err = json.Unmarshal(raw, &a.Provider)
+		if err != nil {
+			return fmt.Errorf("error reading 'provider': %w", err)
+		}
+		delete(object, "provider")
+	}
+
+	if raw, found := object["start_date"]; found {
+		err = json.Unmarshal(raw, &a.StartDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'start_date': %w", err)
+		}
+		delete(object, "start_date")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for CompanyShortTermDisabilityEnrollmentDetails to handle AdditionalProperties
+func (a CompanyShortTermDisabilityEnrollmentDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.AssetPath != nil {
+		object["asset_path"], err = json.Marshal(a.AssetPath)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'asset_path': %w", err)
+		}
+	}
+
+	if a.CompanyMonthlyCost != nil {
+		object["company_monthly_cost"], err = json.Marshal(a.CompanyMonthlyCost)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'company_monthly_cost': %w", err)
+		}
+	}
+
+	object["contribution_percent"], err = json.Marshal(a.ContributionPercent)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'contribution_percent': %w", err)
+	}
+
+	object["member_count"], err = json.Marshal(a.MemberCount)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'member_count': %w", err)
+	}
+
+	if a.PolicyDescription != nil {
+		object["policy_description"], err = json.Marshal(a.PolicyDescription)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'policy_description': %w", err)
+		}
+	}
+
+	object["provider"], err = json.Marshal(a.Provider)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'provider': %w", err)
+	}
+
+	if a.StartDate != nil {
+		object["start_date"], err = json.Marshal(a.StartDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'start_date': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for CompanySupplementalLifeEnrollmentDetails. Returns the specified
+// element and whether it was found
+func (a CompanySupplementalLifeEnrollmentDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for CompanySupplementalLifeEnrollmentDetails
+func (a *CompanySupplementalLifeEnrollmentDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for CompanySupplementalLifeEnrollmentDetails to handle AdditionalProperties
+func (a *CompanySupplementalLifeEnrollmentDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["contribution_description"]; found {
+		err = json.Unmarshal(raw, &a.ContributionDescription)
+		if err != nil {
+			return fmt.Errorf("error reading 'contribution_description': %w", err)
+		}
+		delete(object, "contribution_description")
+	}
+
+	if raw, found := object["member_count"]; found {
+		err = json.Unmarshal(raw, &a.MemberCount)
+		if err != nil {
+			return fmt.Errorf("error reading 'member_count': %w", err)
+		}
+		delete(object, "member_count")
+	}
+
+	if raw, found := object["policy_description"]; found {
+		err = json.Unmarshal(raw, &a.PolicyDescription)
+		if err != nil {
+			return fmt.Errorf("error reading 'policy_description': %w", err)
+		}
+		delete(object, "policy_description")
+	}
+
+	if raw, found := object["provider"]; found {
+		err = json.Unmarshal(raw, &a.Provider)
+		if err != nil {
+			return fmt.Errorf("error reading 'provider': %w", err)
+		}
+		delete(object, "provider")
+	}
+
+	if raw, found := object["start_date"]; found {
+		err = json.Unmarshal(raw, &a.StartDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'start_date': %w", err)
+		}
+		delete(object, "start_date")
+	}
+
+	if raw, found := object["type_name"]; found {
+		err = json.Unmarshal(raw, &a.TypeName)
+		if err != nil {
+			return fmt.Errorf("error reading 'type_name': %w", err)
+		}
+		delete(object, "type_name")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for CompanySupplementalLifeEnrollmentDetails to handle AdditionalProperties
+func (a CompanySupplementalLifeEnrollmentDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["contribution_description"], err = json.Marshal(a.ContributionDescription)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'contribution_description': %w", err)
+	}
+
+	object["member_count"], err = json.Marshal(a.MemberCount)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'member_count': %w", err)
+	}
+
+	object["policy_description"], err = json.Marshal(a.PolicyDescription)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'policy_description': %w", err)
+	}
+
+	object["provider"], err = json.Marshal(a.Provider)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'provider': %w", err)
+	}
+
+	if a.StartDate != nil {
+		object["start_date"], err = json.Marshal(a.StartDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'start_date': %w", err)
+		}
+	}
+
+	object["type_name"], err = json.Marshal(a.TypeName)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'type_name': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for CompanyTalkspaceEnrollmentDetails. Returns the specified
+// element and whether it was found
+func (a CompanyTalkspaceEnrollmentDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for CompanyTalkspaceEnrollmentDetails
+func (a *CompanyTalkspaceEnrollmentDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for CompanyTalkspaceEnrollmentDetails to handle AdditionalProperties
+func (a *CompanyTalkspaceEnrollmentDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["member_count"]; found {
+		err = json.Unmarshal(raw, &a.MemberCount)
+		if err != nil {
+			return fmt.Errorf("error reading 'member_count': %w", err)
+		}
+		delete(object, "member_count")
+	}
+
+	if raw, found := object["start_date"]; found {
+		err = json.Unmarshal(raw, &a.StartDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'start_date': %w", err)
+		}
+		delete(object, "start_date")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for CompanyTalkspaceEnrollmentDetails to handle AdditionalProperties
+func (a CompanyTalkspaceEnrollmentDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["member_count"], err = json.Marshal(a.MemberCount)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'member_count': %w", err)
+	}
+
+	if a.StartDate != nil {
+		object["start_date"], err = json.Marshal(a.StartDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'start_date': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for CompanyTeladocEnrollmentDetails. Returns the specified
+// element and whether it was found
+func (a CompanyTeladocEnrollmentDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for CompanyTeladocEnrollmentDetails
+func (a *CompanyTeladocEnrollmentDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for CompanyTeladocEnrollmentDetails to handle AdditionalProperties
+func (a *CompanyTeladocEnrollmentDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["member_count"]; found {
+		err = json.Unmarshal(raw, &a.MemberCount)
+		if err != nil {
+			return fmt.Errorf("error reading 'member_count': %w", err)
+		}
+		delete(object, "member_count")
+	}
+
+	if raw, found := object["start_date"]; found {
+		err = json.Unmarshal(raw, &a.StartDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'start_date': %w", err)
+		}
+		delete(object, "start_date")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for CompanyTeladocEnrollmentDetails to handle AdditionalProperties
+func (a CompanyTeladocEnrollmentDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["member_count"], err = json.Marshal(a.MemberCount)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'member_count': %w", err)
+	}
+
+	if a.StartDate != nil {
+		object["start_date"], err = json.Marshal(a.StartDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'start_date': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for CompanyVoluntaryLongTermDisabilityEnrollmentDetails. Returns the specified
+// element and whether it was found
+func (a CompanyVoluntaryLongTermDisabilityEnrollmentDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for CompanyVoluntaryLongTermDisabilityEnrollmentDetails
+func (a *CompanyVoluntaryLongTermDisabilityEnrollmentDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for CompanyVoluntaryLongTermDisabilityEnrollmentDetails to handle AdditionalProperties
+func (a *CompanyVoluntaryLongTermDisabilityEnrollmentDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["contribution_description"]; found {
+		err = json.Unmarshal(raw, &a.ContributionDescription)
+		if err != nil {
+			return fmt.Errorf("error reading 'contribution_description': %w", err)
+		}
+		delete(object, "contribution_description")
+	}
+
+	if raw, found := object["member_count"]; found {
+		err = json.Unmarshal(raw, &a.MemberCount)
+		if err != nil {
+			return fmt.Errorf("error reading 'member_count': %w", err)
+		}
+		delete(object, "member_count")
+	}
+
+	if raw, found := object["policy_description"]; found {
+		err = json.Unmarshal(raw, &a.PolicyDescription)
+		if err != nil {
+			return fmt.Errorf("error reading 'policy_description': %w", err)
+		}
+		delete(object, "policy_description")
+	}
+
+	if raw, found := object["provider"]; found {
+		err = json.Unmarshal(raw, &a.Provider)
+		if err != nil {
+			return fmt.Errorf("error reading 'provider': %w", err)
+		}
+		delete(object, "provider")
+	}
+
+	if raw, found := object["start_date"]; found {
+		err = json.Unmarshal(raw, &a.StartDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'start_date': %w", err)
+		}
+		delete(object, "start_date")
+	}
+
+	if raw, found := object["type_name"]; found {
+		err = json.Unmarshal(raw, &a.TypeName)
+		if err != nil {
+			return fmt.Errorf("error reading 'type_name': %w", err)
+		}
+		delete(object, "type_name")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for CompanyVoluntaryLongTermDisabilityEnrollmentDetails to handle AdditionalProperties
+func (a CompanyVoluntaryLongTermDisabilityEnrollmentDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["contribution_description"], err = json.Marshal(a.ContributionDescription)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'contribution_description': %w", err)
+	}
+
+	object["member_count"], err = json.Marshal(a.MemberCount)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'member_count': %w", err)
+	}
+
+	object["policy_description"], err = json.Marshal(a.PolicyDescription)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'policy_description': %w", err)
+	}
+
+	object["provider"], err = json.Marshal(a.Provider)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'provider': %w", err)
+	}
+
+	if a.StartDate != nil {
+		object["start_date"], err = json.Marshal(a.StartDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'start_date': %w", err)
+		}
+	}
+
+	object["type_name"], err = json.Marshal(a.TypeName)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'type_name': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for CompanyVoluntaryShortTermDisabilityEnrollmentDetails. Returns the specified
+// element and whether it was found
+func (a CompanyVoluntaryShortTermDisabilityEnrollmentDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for CompanyVoluntaryShortTermDisabilityEnrollmentDetails
+func (a *CompanyVoluntaryShortTermDisabilityEnrollmentDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for CompanyVoluntaryShortTermDisabilityEnrollmentDetails to handle AdditionalProperties
+func (a *CompanyVoluntaryShortTermDisabilityEnrollmentDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["contribution_description"]; found {
+		err = json.Unmarshal(raw, &a.ContributionDescription)
+		if err != nil {
+			return fmt.Errorf("error reading 'contribution_description': %w", err)
+		}
+		delete(object, "contribution_description")
+	}
+
+	if raw, found := object["member_count"]; found {
+		err = json.Unmarshal(raw, &a.MemberCount)
+		if err != nil {
+			return fmt.Errorf("error reading 'member_count': %w", err)
+		}
+		delete(object, "member_count")
+	}
+
+	if raw, found := object["policy_description"]; found {
+		err = json.Unmarshal(raw, &a.PolicyDescription)
+		if err != nil {
+			return fmt.Errorf("error reading 'policy_description': %w", err)
+		}
+		delete(object, "policy_description")
+	}
+
+	if raw, found := object["provider"]; found {
+		err = json.Unmarshal(raw, &a.Provider)
+		if err != nil {
+			return fmt.Errorf("error reading 'provider': %w", err)
+		}
+		delete(object, "provider")
+	}
+
+	if raw, found := object["start_date"]; found {
+		err = json.Unmarshal(raw, &a.StartDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'start_date': %w", err)
+		}
+		delete(object, "start_date")
+	}
+
+	if raw, found := object["type_name"]; found {
+		err = json.Unmarshal(raw, &a.TypeName)
+		if err != nil {
+			return fmt.Errorf("error reading 'type_name': %w", err)
+		}
+		delete(object, "type_name")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for CompanyVoluntaryShortTermDisabilityEnrollmentDetails to handle AdditionalProperties
+func (a CompanyVoluntaryShortTermDisabilityEnrollmentDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["contribution_description"], err = json.Marshal(a.ContributionDescription)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'contribution_description': %w", err)
+	}
+
+	object["member_count"], err = json.Marshal(a.MemberCount)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'member_count': %w", err)
+	}
+
+	object["policy_description"], err = json.Marshal(a.PolicyDescription)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'policy_description': %w", err)
+	}
+
+	object["provider"], err = json.Marshal(a.Provider)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'provider': %w", err)
+	}
+
+	if a.StartDate != nil {
+		object["start_date"], err = json.Marshal(a.StartDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'start_date': %w", err)
+		}
+	}
+
+	object["type_name"], err = json.Marshal(a.TypeName)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'type_name': %w", err)
 	}
 
 	for fieldName, field := range a.AdditionalProperties {
@@ -3884,6 +12116,283 @@ func (a CountryPayData) MarshalJSON() ([]byte, error) {
 		if err != nil {
 			return nil, fmt.Errorf("error marshaling 'US': %w", err)
 		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for CreateContractor. Returns the specified
+// element and whether it was found
+func (a CreateContractor) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for CreateContractor
+func (a *CreateContractor) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for CreateContractor to handle AdditionalProperties
+func (a *CreateContractor) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["ats_candidate_id"]; found {
+		err = json.Unmarshal(raw, &a.AtsCandidateID)
+		if err != nil {
+			return fmt.Errorf("error reading 'ats_candidate_id': %w", err)
+		}
+		delete(object, "ats_candidate_id")
+	}
+
+	if raw, found := object["department_id"]; found {
+		err = json.Unmarshal(raw, &a.DepartmentID)
+		if err != nil {
+			return fmt.Errorf("error reading 'department_id': %w", err)
+		}
+		delete(object, "department_id")
+	}
+
+	if raw, found := object["first_name"]; found {
+		err = json.Unmarshal(raw, &a.FirstName)
+		if err != nil {
+			return fmt.Errorf("error reading 'first_name': %w", err)
+		}
+		delete(object, "first_name")
+	}
+
+	if raw, found := object["home_email"]; found {
+		err = json.Unmarshal(raw, &a.HomeEmail)
+		if err != nil {
+			return fmt.Errorf("error reading 'home_email': %w", err)
+		}
+		delete(object, "home_email")
+	}
+
+	if raw, found := object["job_title"]; found {
+		err = json.Unmarshal(raw, &a.JobTitle)
+		if err != nil {
+			return fmt.Errorf("error reading 'job_title': %w", err)
+		}
+		delete(object, "job_title")
+	}
+
+	if raw, found := object["last_name"]; found {
+		err = json.Unmarshal(raw, &a.LastName)
+		if err != nil {
+			return fmt.Errorf("error reading 'last_name': %w", err)
+		}
+		delete(object, "last_name")
+	}
+
+	if raw, found := object["manager_id"]; found {
+		err = json.Unmarshal(raw, &a.ManagerID)
+		if err != nil {
+			return fmt.Errorf("error reading 'manager_id': %w", err)
+		}
+		delete(object, "manager_id")
+	}
+
+	if raw, found := object["member_type"]; found {
+		err = json.Unmarshal(raw, &a.MemberType)
+		if err != nil {
+			return fmt.Errorf("error reading 'member_type': %w", err)
+		}
+		delete(object, "member_type")
+	}
+
+	if raw, found := object["message"]; found {
+		err = json.Unmarshal(raw, &a.Message)
+		if err != nil {
+			return fmt.Errorf("error reading 'message': %w", err)
+		}
+		delete(object, "message")
+	}
+
+	if raw, found := object["office_id"]; found {
+		err = json.Unmarshal(raw, &a.OfficeID)
+		if err != nil {
+			return fmt.Errorf("error reading 'office_id': %w", err)
+		}
+		delete(object, "office_id")
+	}
+
+	if raw, found := object["prepaid_amount_ytd"]; found {
+		err = json.Unmarshal(raw, &a.PrepaidAmountYtd)
+		if err != nil {
+			return fmt.Errorf("error reading 'prepaid_amount_ytd': %w", err)
+		}
+		delete(object, "prepaid_amount_ytd")
+	}
+
+	if raw, found := object["recipient_email"]; found {
+		err = json.Unmarshal(raw, &a.RecipientEmail)
+		if err != nil {
+			return fmt.Errorf("error reading 'recipient_email': %w", err)
+		}
+		delete(object, "recipient_email")
+	}
+
+	if raw, found := object["send_now"]; found {
+		err = json.Unmarshal(raw, &a.SendNow)
+		if err != nil {
+			return fmt.Errorf("error reading 'send_now': %w", err)
+		}
+		delete(object, "send_now")
+	}
+
+	if raw, found := object["show_in_directory"]; found {
+		err = json.Unmarshal(raw, &a.ShowInDirectory)
+		if err != nil {
+			return fmt.Errorf("error reading 'show_in_directory': %w", err)
+		}
+		delete(object, "show_in_directory")
+	}
+
+	if raw, found := object["start_date"]; found {
+		err = json.Unmarshal(raw, &a.StartDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'start_date': %w", err)
+		}
+		delete(object, "start_date")
+	}
+
+	if raw, found := object["work_email"]; found {
+		err = json.Unmarshal(raw, &a.WorkEmail)
+		if err != nil {
+			return fmt.Errorf("error reading 'work_email': %w", err)
+		}
+		delete(object, "work_email")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for CreateContractor to handle AdditionalProperties
+func (a CreateContractor) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.AtsCandidateID != nil {
+		object["ats_candidate_id"], err = json.Marshal(a.AtsCandidateID)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'ats_candidate_id': %w", err)
+		}
+	}
+
+	if a.DepartmentID != nil {
+		object["department_id"], err = json.Marshal(a.DepartmentID)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'department_id': %w", err)
+		}
+	}
+
+	object["first_name"], err = json.Marshal(a.FirstName)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'first_name': %w", err)
+	}
+
+	if a.HomeEmail != nil {
+		object["home_email"], err = json.Marshal(a.HomeEmail)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'home_email': %w", err)
+		}
+	}
+
+	object["job_title"], err = json.Marshal(a.JobTitle)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'job_title': %w", err)
+	}
+
+	object["last_name"], err = json.Marshal(a.LastName)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'last_name': %w", err)
+	}
+
+	if a.ManagerID != nil {
+		object["manager_id"], err = json.Marshal(a.ManagerID)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'manager_id': %w", err)
+		}
+	}
+
+	object["member_type"], err = json.Marshal(a.MemberType)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'member_type': %w", err)
+	}
+
+	if a.Message != nil {
+		object["message"], err = json.Marshal(a.Message)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'message': %w", err)
+		}
+	}
+
+	if a.OfficeID != nil {
+		object["office_id"], err = json.Marshal(a.OfficeID)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'office_id': %w", err)
+		}
+	}
+
+	if a.PrepaidAmountYtd != nil {
+		object["prepaid_amount_ytd"], err = json.Marshal(a.PrepaidAmountYtd)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'prepaid_amount_ytd': %w", err)
+		}
+	}
+
+	object["recipient_email"], err = json.Marshal(a.RecipientEmail)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'recipient_email': %w", err)
+	}
+
+	object["send_now"], err = json.Marshal(a.SendNow)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'send_now': %w", err)
+	}
+
+	if a.ShowInDirectory != nil {
+		object["show_in_directory"], err = json.Marshal(a.ShowInDirectory)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'show_in_directory': %w", err)
+		}
+	}
+
+	object["start_date"], err = json.Marshal(a.StartDate)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'start_date': %w", err)
+	}
+
+	object["work_email"], err = json.Marshal(a.WorkEmail)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'work_email': %w", err)
 	}
 
 	for fieldName, field := range a.AdditionalProperties {
@@ -4330,6 +12839,568 @@ func (a CreateDeductionsResponseItem) MarshalJSON() ([]byte, error) {
 		object["error_message"], err = json.Marshal(a.ErrorMessage)
 		if err != nil {
 			return nil, fmt.Errorf("error marshaling 'error_message': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for CreateEmployeeFullTime. Returns the specified
+// element and whether it was found
+func (a CreateEmployeeFullTime) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for CreateEmployeeFullTime
+func (a *CreateEmployeeFullTime) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for CreateEmployeeFullTime to handle AdditionalProperties
+func (a *CreateEmployeeFullTime) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["ats_candidate_id"]; found {
+		err = json.Unmarshal(raw, &a.AtsCandidateID)
+		if err != nil {
+			return fmt.Errorf("error reading 'ats_candidate_id': %w", err)
+		}
+		delete(object, "ats_candidate_id")
+	}
+
+	if raw, found := object["compensation_amount"]; found {
+		err = json.Unmarshal(raw, &a.CompensationAmount)
+		if err != nil {
+			return fmt.Errorf("error reading 'compensation_amount': %w", err)
+		}
+		delete(object, "compensation_amount")
+	}
+
+	if raw, found := object["compensation_type"]; found {
+		err = json.Unmarshal(raw, &a.CompensationType)
+		if err != nil {
+			return fmt.Errorf("error reading 'compensation_type': %w", err)
+		}
+		delete(object, "compensation_type")
+	}
+
+	if raw, found := object["department_id"]; found {
+		err = json.Unmarshal(raw, &a.DepartmentID)
+		if err != nil {
+			return fmt.Errorf("error reading 'department_id': %w", err)
+		}
+		delete(object, "department_id")
+	}
+
+	if raw, found := object["exemption_status"]; found {
+		err = json.Unmarshal(raw, &a.ExemptionStatus)
+		if err != nil {
+			return fmt.Errorf("error reading 'exemption_status': %w", err)
+		}
+		delete(object, "exemption_status")
+	}
+
+	if raw, found := object["first_name"]; found {
+		err = json.Unmarshal(raw, &a.FirstName)
+		if err != nil {
+			return fmt.Errorf("error reading 'first_name': %w", err)
+		}
+		delete(object, "first_name")
+	}
+
+	if raw, found := object["home_email"]; found {
+		err = json.Unmarshal(raw, &a.HomeEmail)
+		if err != nil {
+			return fmt.Errorf("error reading 'home_email': %w", err)
+		}
+		delete(object, "home_email")
+	}
+
+	if raw, found := object["job_title"]; found {
+		err = json.Unmarshal(raw, &a.JobTitle)
+		if err != nil {
+			return fmt.Errorf("error reading 'job_title': %w", err)
+		}
+		delete(object, "job_title")
+	}
+
+	if raw, found := object["last_name"]; found {
+		err = json.Unmarshal(raw, &a.LastName)
+		if err != nil {
+			return fmt.Errorf("error reading 'last_name': %w", err)
+		}
+		delete(object, "last_name")
+	}
+
+	if raw, found := object["manager_id"]; found {
+		err = json.Unmarshal(raw, &a.ManagerID)
+		if err != nil {
+			return fmt.Errorf("error reading 'manager_id': %w", err)
+		}
+		delete(object, "manager_id")
+	}
+
+	if raw, found := object["member_type"]; found {
+		err = json.Unmarshal(raw, &a.MemberType)
+		if err != nil {
+			return fmt.Errorf("error reading 'member_type': %w", err)
+		}
+		delete(object, "member_type")
+	}
+
+	if raw, found := object["message"]; found {
+		err = json.Unmarshal(raw, &a.Message)
+		if err != nil {
+			return fmt.Errorf("error reading 'message': %w", err)
+		}
+		delete(object, "message")
+	}
+
+	if raw, found := object["office_id"]; found {
+		err = json.Unmarshal(raw, &a.OfficeID)
+		if err != nil {
+			return fmt.Errorf("error reading 'office_id': %w", err)
+		}
+		delete(object, "office_id")
+	}
+
+	if raw, found := object["recipient_email"]; found {
+		err = json.Unmarshal(raw, &a.RecipientEmail)
+		if err != nil {
+			return fmt.Errorf("error reading 'recipient_email': %w", err)
+		}
+		delete(object, "recipient_email")
+	}
+
+	if raw, found := object["send_now"]; found {
+		err = json.Unmarshal(raw, &a.SendNow)
+		if err != nil {
+			return fmt.Errorf("error reading 'send_now': %w", err)
+		}
+		delete(object, "send_now")
+	}
+
+	if raw, found := object["start_date"]; found {
+		err = json.Unmarshal(raw, &a.StartDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'start_date': %w", err)
+		}
+		delete(object, "start_date")
+	}
+
+	if raw, found := object["work_days"]; found {
+		err = json.Unmarshal(raw, &a.WorkDays)
+		if err != nil {
+			return fmt.Errorf("error reading 'work_days': %w", err)
+		}
+		delete(object, "work_days")
+	}
+
+	if raw, found := object["work_email"]; found {
+		err = json.Unmarshal(raw, &a.WorkEmail)
+		if err != nil {
+			return fmt.Errorf("error reading 'work_email': %w", err)
+		}
+		delete(object, "work_email")
+	}
+
+	if raw, found := object["worker_type"]; found {
+		err = json.Unmarshal(raw, &a.WorkerType)
+		if err != nil {
+			return fmt.Errorf("error reading 'worker_type': %w", err)
+		}
+		delete(object, "worker_type")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for CreateEmployeeFullTime to handle AdditionalProperties
+func (a CreateEmployeeFullTime) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.AtsCandidateID != nil {
+		object["ats_candidate_id"], err = json.Marshal(a.AtsCandidateID)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'ats_candidate_id': %w", err)
+		}
+	}
+
+	object["compensation_amount"], err = json.Marshal(a.CompensationAmount)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'compensation_amount': %w", err)
+	}
+
+	object["compensation_type"], err = json.Marshal(a.CompensationType)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'compensation_type': %w", err)
+	}
+
+	if a.DepartmentID != nil {
+		object["department_id"], err = json.Marshal(a.DepartmentID)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'department_id': %w", err)
+		}
+	}
+
+	object["exemption_status"], err = json.Marshal(a.ExemptionStatus)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'exemption_status': %w", err)
+	}
+
+	object["first_name"], err = json.Marshal(a.FirstName)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'first_name': %w", err)
+	}
+
+	if a.HomeEmail != nil {
+		object["home_email"], err = json.Marshal(a.HomeEmail)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'home_email': %w", err)
+		}
+	}
+
+	object["job_title"], err = json.Marshal(a.JobTitle)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'job_title': %w", err)
+	}
+
+	object["last_name"], err = json.Marshal(a.LastName)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'last_name': %w", err)
+	}
+
+	if a.ManagerID != nil {
+		object["manager_id"], err = json.Marshal(a.ManagerID)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'manager_id': %w", err)
+		}
+	}
+
+	object["member_type"], err = json.Marshal(a.MemberType)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'member_type': %w", err)
+	}
+
+	if a.Message != nil {
+		object["message"], err = json.Marshal(a.Message)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'message': %w", err)
+		}
+	}
+
+	if a.OfficeID != nil {
+		object["office_id"], err = json.Marshal(a.OfficeID)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'office_id': %w", err)
+		}
+	}
+
+	object["recipient_email"], err = json.Marshal(a.RecipientEmail)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'recipient_email': %w", err)
+	}
+
+	object["send_now"], err = json.Marshal(a.SendNow)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'send_now': %w", err)
+	}
+
+	object["start_date"], err = json.Marshal(a.StartDate)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'start_date': %w", err)
+	}
+
+	if a.WorkDays != nil {
+		object["work_days"], err = json.Marshal(a.WorkDays)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'work_days': %w", err)
+		}
+	}
+
+	object["work_email"], err = json.Marshal(a.WorkEmail)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'work_email': %w", err)
+	}
+
+	object["worker_type"], err = json.Marshal(a.WorkerType)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'worker_type': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for CreateMemberBase. Returns the specified
+// element and whether it was found
+func (a CreateMemberBase) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for CreateMemberBase
+func (a *CreateMemberBase) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for CreateMemberBase to handle AdditionalProperties
+func (a *CreateMemberBase) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["ats_candidate_id"]; found {
+		err = json.Unmarshal(raw, &a.AtsCandidateID)
+		if err != nil {
+			return fmt.Errorf("error reading 'ats_candidate_id': %w", err)
+		}
+		delete(object, "ats_candidate_id")
+	}
+
+	if raw, found := object["department_id"]; found {
+		err = json.Unmarshal(raw, &a.DepartmentID)
+		if err != nil {
+			return fmt.Errorf("error reading 'department_id': %w", err)
+		}
+		delete(object, "department_id")
+	}
+
+	if raw, found := object["first_name"]; found {
+		err = json.Unmarshal(raw, &a.FirstName)
+		if err != nil {
+			return fmt.Errorf("error reading 'first_name': %w", err)
+		}
+		delete(object, "first_name")
+	}
+
+	if raw, found := object["home_email"]; found {
+		err = json.Unmarshal(raw, &a.HomeEmail)
+		if err != nil {
+			return fmt.Errorf("error reading 'home_email': %w", err)
+		}
+		delete(object, "home_email")
+	}
+
+	if raw, found := object["job_title"]; found {
+		err = json.Unmarshal(raw, &a.JobTitle)
+		if err != nil {
+			return fmt.Errorf("error reading 'job_title': %w", err)
+		}
+		delete(object, "job_title")
+	}
+
+	if raw, found := object["last_name"]; found {
+		err = json.Unmarshal(raw, &a.LastName)
+		if err != nil {
+			return fmt.Errorf("error reading 'last_name': %w", err)
+		}
+		delete(object, "last_name")
+	}
+
+	if raw, found := object["manager_id"]; found {
+		err = json.Unmarshal(raw, &a.ManagerID)
+		if err != nil {
+			return fmt.Errorf("error reading 'manager_id': %w", err)
+		}
+		delete(object, "manager_id")
+	}
+
+	if raw, found := object["message"]; found {
+		err = json.Unmarshal(raw, &a.Message)
+		if err != nil {
+			return fmt.Errorf("error reading 'message': %w", err)
+		}
+		delete(object, "message")
+	}
+
+	if raw, found := object["office_id"]; found {
+		err = json.Unmarshal(raw, &a.OfficeID)
+		if err != nil {
+			return fmt.Errorf("error reading 'office_id': %w", err)
+		}
+		delete(object, "office_id")
+	}
+
+	if raw, found := object["recipient_email"]; found {
+		err = json.Unmarshal(raw, &a.RecipientEmail)
+		if err != nil {
+			return fmt.Errorf("error reading 'recipient_email': %w", err)
+		}
+		delete(object, "recipient_email")
+	}
+
+	if raw, found := object["send_now"]; found {
+		err = json.Unmarshal(raw, &a.SendNow)
+		if err != nil {
+			return fmt.Errorf("error reading 'send_now': %w", err)
+		}
+		delete(object, "send_now")
+	}
+
+	if raw, found := object["start_date"]; found {
+		err = json.Unmarshal(raw, &a.StartDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'start_date': %w", err)
+		}
+		delete(object, "start_date")
+	}
+
+	if raw, found := object["work_email"]; found {
+		err = json.Unmarshal(raw, &a.WorkEmail)
+		if err != nil {
+			return fmt.Errorf("error reading 'work_email': %w", err)
+		}
+		delete(object, "work_email")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for CreateMemberBase to handle AdditionalProperties
+func (a CreateMemberBase) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.AtsCandidateID != nil {
+		object["ats_candidate_id"], err = json.Marshal(a.AtsCandidateID)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'ats_candidate_id': %w", err)
+		}
+	}
+
+	if a.DepartmentID != nil {
+		object["department_id"], err = json.Marshal(a.DepartmentID)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'department_id': %w", err)
+		}
+	}
+
+	if a.FirstName != nil {
+		object["first_name"], err = json.Marshal(a.FirstName)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'first_name': %w", err)
+		}
+	}
+
+	if a.HomeEmail != nil {
+		object["home_email"], err = json.Marshal(a.HomeEmail)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'home_email': %w", err)
+		}
+	}
+
+	if a.JobTitle != nil {
+		object["job_title"], err = json.Marshal(a.JobTitle)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'job_title': %w", err)
+		}
+	}
+
+	if a.LastName != nil {
+		object["last_name"], err = json.Marshal(a.LastName)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'last_name': %w", err)
+		}
+	}
+
+	if a.ManagerID != nil {
+		object["manager_id"], err = json.Marshal(a.ManagerID)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'manager_id': %w", err)
+		}
+	}
+
+	if a.Message != nil {
+		object["message"], err = json.Marshal(a.Message)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'message': %w", err)
+		}
+	}
+
+	if a.OfficeID != nil {
+		object["office_id"], err = json.Marshal(a.OfficeID)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'office_id': %w", err)
+		}
+	}
+
+	if a.RecipientEmail != nil {
+		object["recipient_email"], err = json.Marshal(a.RecipientEmail)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'recipient_email': %w", err)
+		}
+	}
+
+	if a.SendNow != nil {
+		object["send_now"], err = json.Marshal(a.SendNow)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'send_now': %w", err)
+		}
+	}
+
+	if a.StartDate != nil {
+		object["start_date"], err = json.Marshal(a.StartDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'start_date': %w", err)
+		}
+	}
+
+	if a.WorkEmail != nil {
+		object["work_email"], err = json.Marshal(a.WorkEmail)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'work_email': %w", err)
 		}
 	}
 
@@ -5997,6 +15068,387 @@ func (a ErrorResponse) MarshalJSON() ([]byte, error) {
 	return json.Marshal(object)
 }
 
+// Getter for additional properties for FlexibleSpendingAccount. Returns the specified
+// element and whether it was found
+func (a FlexibleSpendingAccount) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for FlexibleSpendingAccount
+func (a *FlexibleSpendingAccount) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for FlexibleSpendingAccount to handle AdditionalProperties
+func (a *FlexibleSpendingAccount) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["type"]; found {
+		err = json.Unmarshal(raw, &a.Type)
+		if err != nil {
+			return fmt.Errorf("error reading 'type': %w", err)
+		}
+		delete(object, "type")
+	}
+
+	if raw, found := object["annual_limit"]; found {
+		err = json.Unmarshal(raw, &a.AnnualLimit)
+		if err != nil {
+			return fmt.Errorf("error reading 'annual_limit': %w", err)
+		}
+		delete(object, "annual_limit")
+	}
+
+	if raw, found := object["annual_limit_married_filing_separately"]; found {
+		err = json.Unmarshal(raw, &a.AnnualLimitMarriedFilingSeparately)
+		if err != nil {
+			return fmt.Errorf("error reading 'annual_limit_married_filing_separately': %w", err)
+		}
+		delete(object, "annual_limit_married_filing_separately")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for FlexibleSpendingAccount to handle AdditionalProperties
+func (a FlexibleSpendingAccount) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["type"], err = json.Marshal(a.Type)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'type': %w", err)
+	}
+
+	if a.AnnualLimit != nil {
+		object["annual_limit"], err = json.Marshal(a.AnnualLimit)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'annual_limit': %w", err)
+		}
+	}
+
+	if a.AnnualLimitMarriedFilingSeparately != nil {
+		object["annual_limit_married_filing_separately"], err = json.Marshal(a.AnnualLimitMarriedFilingSeparately)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'annual_limit_married_filing_separately': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for FlexibleSpendingAccountElectionChanges. Returns the specified
+// element and whether it was found
+func (a FlexibleSpendingAccountElectionChanges) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for FlexibleSpendingAccountElectionChanges
+func (a *FlexibleSpendingAccountElectionChanges) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for FlexibleSpendingAccountElectionChanges to handle AdditionalProperties
+func (a *FlexibleSpendingAccountElectionChanges) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["policy"]; found {
+		err = json.Unmarshal(raw, &a.Policy)
+		if err != nil {
+			return fmt.Errorf("error reading 'policy': %w", err)
+		}
+		delete(object, "policy")
+	}
+
+	if raw, found := object["change_effective"]; found {
+		err = json.Unmarshal(raw, &a.ChangeEffective)
+		if err != nil {
+			return fmt.Errorf("error reading 'change_effective': %w", err)
+		}
+		delete(object, "change_effective")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for FlexibleSpendingAccountElectionChanges to handle AdditionalProperties
+func (a FlexibleSpendingAccountElectionChanges) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["policy"], err = json.Marshal(a.Policy)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'policy': %w", err)
+	}
+
+	object["change_effective"], err = json.Marshal(a.ChangeEffective)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'change_effective': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for FlexibleSpendingAccountPlan. Returns the specified
+// element and whether it was found
+func (a FlexibleSpendingAccountPlan) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for FlexibleSpendingAccountPlan
+func (a *FlexibleSpendingAccountPlan) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for FlexibleSpendingAccountPlan to handle AdditionalProperties
+func (a *FlexibleSpendingAccountPlan) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["provider"]; found {
+		err = json.Unmarshal(raw, &a.Provider)
+		if err != nil {
+			return fmt.Errorf("error reading 'provider': %w", err)
+		}
+		delete(object, "provider")
+	}
+
+	if raw, found := object["effective_start_date"]; found {
+		err = json.Unmarshal(raw, &a.EffectiveStartDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'effective_start_date': %w", err)
+		}
+		delete(object, "effective_start_date")
+	}
+
+	if raw, found := object["effective_end_date"]; found {
+		err = json.Unmarshal(raw, &a.EffectiveEndDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'effective_end_date': %w", err)
+		}
+		delete(object, "effective_end_date")
+	}
+
+	if raw, found := object["configuration_effective_date"]; found {
+		err = json.Unmarshal(raw, &a.ConfigurationEffectiveDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'configuration_effective_date': %w", err)
+		}
+		delete(object, "configuration_effective_date")
+	}
+
+	if raw, found := object["plan_year_start_date"]; found {
+		err = json.Unmarshal(raw, &a.PlanYearStartDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'plan_year_start_date': %w", err)
+		}
+		delete(object, "plan_year_start_date")
+	}
+
+	if raw, found := object["plan_year_end_date"]; found {
+		err = json.Unmarshal(raw, &a.PlanYearEndDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'plan_year_end_date': %w", err)
+		}
+		delete(object, "plan_year_end_date")
+	}
+
+	if raw, found := object["open_enrollment_start_date"]; found {
+		err = json.Unmarshal(raw, &a.OpenEnrollmentStartDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'open_enrollment_start_date': %w", err)
+		}
+		delete(object, "open_enrollment_start_date")
+	}
+
+	if raw, found := object["open_enrollment_end_date"]; found {
+		err = json.Unmarshal(raw, &a.OpenEnrollmentEndDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'open_enrollment_end_date': %w", err)
+		}
+		delete(object, "open_enrollment_end_date")
+	}
+
+	if raw, found := object["part_time_eligible"]; found {
+		err = json.Unmarshal(raw, &a.PartTimeEligible)
+		if err != nil {
+			return fmt.Errorf("error reading 'part_time_eligible': %w", err)
+		}
+		delete(object, "part_time_eligible")
+	}
+
+	if raw, found := object["accounts"]; found {
+		err = json.Unmarshal(raw, &a.Accounts)
+		if err != nil {
+			return fmt.Errorf("error reading 'accounts': %w", err)
+		}
+		delete(object, "accounts")
+	}
+
+	if raw, found := object["election_changes"]; found {
+		err = json.Unmarshal(raw, &a.ElectionChanges)
+		if err != nil {
+			return fmt.Errorf("error reading 'election_changes': %w", err)
+		}
+		delete(object, "election_changes")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for FlexibleSpendingAccountPlan to handle AdditionalProperties
+func (a FlexibleSpendingAccountPlan) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["provider"], err = json.Marshal(a.Provider)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'provider': %w", err)
+	}
+
+	object["effective_start_date"], err = json.Marshal(a.EffectiveStartDate)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'effective_start_date': %w", err)
+	}
+
+	if a.EffectiveEndDate != nil {
+		object["effective_end_date"], err = json.Marshal(a.EffectiveEndDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'effective_end_date': %w", err)
+		}
+	}
+
+	object["configuration_effective_date"], err = json.Marshal(a.ConfigurationEffectiveDate)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'configuration_effective_date': %w", err)
+	}
+
+	object["plan_year_start_date"], err = json.Marshal(a.PlanYearStartDate)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'plan_year_start_date': %w", err)
+	}
+
+	object["plan_year_end_date"], err = json.Marshal(a.PlanYearEndDate)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'plan_year_end_date': %w", err)
+	}
+
+	if a.OpenEnrollmentStartDate != nil {
+		object["open_enrollment_start_date"], err = json.Marshal(a.OpenEnrollmentStartDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'open_enrollment_start_date': %w", err)
+		}
+	}
+
+	if a.OpenEnrollmentEndDate != nil {
+		object["open_enrollment_end_date"], err = json.Marshal(a.OpenEnrollmentEndDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'open_enrollment_end_date': %w", err)
+		}
+	}
+
+	if a.PartTimeEligible != nil {
+		object["part_time_eligible"], err = json.Marshal(a.PartTimeEligible)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'part_time_eligible': %w", err)
+		}
+	}
+
+	if a.Accounts != nil {
+		object["accounts"], err = json.Marshal(a.Accounts)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'accounts': %w", err)
+		}
+	}
+
+	object["election_changes"], err = json.Marshal(a.ElectionChanges)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'election_changes': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
 // Getter for additional properties for GetTimeOffBalancesReportResponse. Returns the specified
 // element and whether it was found
 func (a GetTimeOffBalancesReportResponse) Get(fieldName string) (value json.RawMessage, found bool) {
@@ -6046,6 +15498,14 @@ func (a *GetTimeOffBalancesReportResponse) UnmarshalJSON(b []byte) error {
 		delete(object, "items")
 	}
 
+	if raw, found := object["next_cursor"]; found {
+		err = json.Unmarshal(raw, &a.NextCursor)
+		if err != nil {
+			return fmt.Errorf("error reading 'next_cursor': %w", err)
+		}
+		delete(object, "next_cursor")
+	}
+
 	if len(object) != 0 {
 		a.AdditionalProperties = make(map[string]json.RawMessage)
 		for fieldName, fieldBuf := range object {
@@ -6081,6 +15541,754 @@ func (a GetTimeOffBalancesReportResponse) MarshalJSON() ([]byte, error) {
 		object["items"], err = json.Marshal(a.Items)
 		if err != nil {
 			return nil, fmt.Errorf("error marshaling 'items': %w", err)
+		}
+	}
+
+	if a.NextCursor != nil {
+		object["next_cursor"], err = json.Marshal(a.NextCursor)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'next_cursor': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for HealthSavingsAccountElectionChanges. Returns the specified
+// element and whether it was found
+func (a HealthSavingsAccountElectionChanges) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for HealthSavingsAccountElectionChanges
+func (a *HealthSavingsAccountElectionChanges) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for HealthSavingsAccountElectionChanges to handle AdditionalProperties
+func (a *HealthSavingsAccountElectionChanges) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["policy"]; found {
+		err = json.Unmarshal(raw, &a.Policy)
+		if err != nil {
+			return fmt.Errorf("error reading 'policy': %w", err)
+		}
+		delete(object, "policy")
+	}
+
+	if raw, found := object["change_effective"]; found {
+		err = json.Unmarshal(raw, &a.ChangeEffective)
+		if err != nil {
+			return fmt.Errorf("error reading 'change_effective': %w", err)
+		}
+		delete(object, "change_effective")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for HealthSavingsAccountElectionChanges to handle AdditionalProperties
+func (a HealthSavingsAccountElectionChanges) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["policy"], err = json.Marshal(a.Policy)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'policy': %w", err)
+	}
+
+	object["change_effective"], err = json.Marshal(a.ChangeEffective)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'change_effective': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for HealthSavingsAccountEmployerContribution. Returns the specified
+// element and whether it was found
+func (a HealthSavingsAccountEmployerContribution) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for HealthSavingsAccountEmployerContribution
+func (a *HealthSavingsAccountEmployerContribution) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for HealthSavingsAccountEmployerContribution to handle AdditionalProperties
+func (a *HealthSavingsAccountEmployerContribution) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["cadence"]; found {
+		err = json.Unmarshal(raw, &a.Cadence)
+		if err != nil {
+			return fmt.Errorf("error reading 'cadence': %w", err)
+		}
+		delete(object, "cadence")
+	}
+
+	if raw, found := object["self_only"]; found {
+		err = json.Unmarshal(raw, &a.SelfOnly)
+		if err != nil {
+			return fmt.Errorf("error reading 'self_only': %w", err)
+		}
+		delete(object, "self_only")
+	}
+
+	if raw, found := object["employee_spouse"]; found {
+		err = json.Unmarshal(raw, &a.EmployeeSpouse)
+		if err != nil {
+			return fmt.Errorf("error reading 'employee_spouse': %w", err)
+		}
+		delete(object, "employee_spouse")
+	}
+
+	if raw, found := object["employee_children"]; found {
+		err = json.Unmarshal(raw, &a.EmployeeChildren)
+		if err != nil {
+			return fmt.Errorf("error reading 'employee_children': %w", err)
+		}
+		delete(object, "employee_children")
+	}
+
+	if raw, found := object["family"]; found {
+		err = json.Unmarshal(raw, &a.Family)
+		if err != nil {
+			return fmt.Errorf("error reading 'family': %w", err)
+		}
+		delete(object, "family")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for HealthSavingsAccountEmployerContribution to handle AdditionalProperties
+func (a HealthSavingsAccountEmployerContribution) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["cadence"], err = json.Marshal(a.Cadence)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'cadence': %w", err)
+	}
+
+	if a.SelfOnly != nil {
+		object["self_only"], err = json.Marshal(a.SelfOnly)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'self_only': %w", err)
+		}
+	}
+
+	if a.EmployeeSpouse != nil {
+		object["employee_spouse"], err = json.Marshal(a.EmployeeSpouse)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'employee_spouse': %w", err)
+		}
+	}
+
+	if a.EmployeeChildren != nil {
+		object["employee_children"], err = json.Marshal(a.EmployeeChildren)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'employee_children': %w", err)
+		}
+	}
+
+	if a.Family != nil {
+		object["family"], err = json.Marshal(a.Family)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'family': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for HealthSavingsAccountIRSLimits. Returns the specified
+// element and whether it was found
+func (a HealthSavingsAccountIRSLimits) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for HealthSavingsAccountIRSLimits
+func (a *HealthSavingsAccountIRSLimits) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for HealthSavingsAccountIRSLimits to handle AdditionalProperties
+func (a *HealthSavingsAccountIRSLimits) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["year"]; found {
+		err = json.Unmarshal(raw, &a.Year)
+		if err != nil {
+			return fmt.Errorf("error reading 'year': %w", err)
+		}
+		delete(object, "year")
+	}
+
+	if raw, found := object["self_only"]; found {
+		err = json.Unmarshal(raw, &a.SelfOnly)
+		if err != nil {
+			return fmt.Errorf("error reading 'self_only': %w", err)
+		}
+		delete(object, "self_only")
+	}
+
+	if raw, found := object["family"]; found {
+		err = json.Unmarshal(raw, &a.Family)
+		if err != nil {
+			return fmt.Errorf("error reading 'family': %w", err)
+		}
+		delete(object, "family")
+	}
+
+	if raw, found := object["catch_up"]; found {
+		err = json.Unmarshal(raw, &a.CatchUp)
+		if err != nil {
+			return fmt.Errorf("error reading 'catch_up': %w", err)
+		}
+		delete(object, "catch_up")
+	}
+
+	if raw, found := object["catch_up_minimum_age"]; found {
+		err = json.Unmarshal(raw, &a.CatchUpMinimumAge)
+		if err != nil {
+			return fmt.Errorf("error reading 'catch_up_minimum_age': %w", err)
+		}
+		delete(object, "catch_up_minimum_age")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for HealthSavingsAccountIRSLimits to handle AdditionalProperties
+func (a HealthSavingsAccountIRSLimits) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["year"], err = json.Marshal(a.Year)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'year': %w", err)
+	}
+
+	if a.SelfOnly != nil {
+		object["self_only"], err = json.Marshal(a.SelfOnly)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'self_only': %w", err)
+		}
+	}
+
+	if a.Family != nil {
+		object["family"], err = json.Marshal(a.Family)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'family': %w", err)
+		}
+	}
+
+	if a.CatchUp != nil {
+		object["catch_up"], err = json.Marshal(a.CatchUp)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'catch_up': %w", err)
+		}
+	}
+
+	object["catch_up_minimum_age"], err = json.Marshal(a.CatchUpMinimumAge)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'catch_up_minimum_age': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for HealthSavingsAccountPlan. Returns the specified
+// element and whether it was found
+func (a HealthSavingsAccountPlan) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for HealthSavingsAccountPlan
+func (a *HealthSavingsAccountPlan) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for HealthSavingsAccountPlan to handle AdditionalProperties
+func (a *HealthSavingsAccountPlan) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["provider"]; found {
+		err = json.Unmarshal(raw, &a.Provider)
+		if err != nil {
+			return fmt.Errorf("error reading 'provider': %w", err)
+		}
+		delete(object, "provider")
+	}
+
+	if raw, found := object["effective_start_date"]; found {
+		err = json.Unmarshal(raw, &a.EffectiveStartDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'effective_start_date': %w", err)
+		}
+		delete(object, "effective_start_date")
+	}
+
+	if raw, found := object["effective_end_date"]; found {
+		err = json.Unmarshal(raw, &a.EffectiveEndDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'effective_end_date': %w", err)
+		}
+		delete(object, "effective_end_date")
+	}
+
+	if raw, found := object["configuration_effective_date"]; found {
+		err = json.Unmarshal(raw, &a.ConfigurationEffectiveDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'configuration_effective_date': %w", err)
+		}
+		delete(object, "configuration_effective_date")
+	}
+
+	if raw, found := object["employer_contribution"]; found {
+		err = json.Unmarshal(raw, &a.EmployerContribution)
+		if err != nil {
+			return fmt.Errorf("error reading 'employer_contribution': %w", err)
+		}
+		delete(object, "employer_contribution")
+	}
+
+	if raw, found := object["irs_limits"]; found {
+		err = json.Unmarshal(raw, &a.IrsLimits)
+		if err != nil {
+			return fmt.Errorf("error reading 'irs_limits': %w", err)
+		}
+		delete(object, "irs_limits")
+	}
+
+	if raw, found := object["eligibility_requirements"]; found {
+		err = json.Unmarshal(raw, &a.EligibilityRequirements)
+		if err != nil {
+			return fmt.Errorf("error reading 'eligibility_requirements': %w", err)
+		}
+		delete(object, "eligibility_requirements")
+	}
+
+	if raw, found := object["election_changes"]; found {
+		err = json.Unmarshal(raw, &a.ElectionChanges)
+		if err != nil {
+			return fmt.Errorf("error reading 'election_changes': %w", err)
+		}
+		delete(object, "election_changes")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for HealthSavingsAccountPlan to handle AdditionalProperties
+func (a HealthSavingsAccountPlan) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["provider"], err = json.Marshal(a.Provider)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'provider': %w", err)
+	}
+
+	object["effective_start_date"], err = json.Marshal(a.EffectiveStartDate)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'effective_start_date': %w", err)
+	}
+
+	if a.EffectiveEndDate != nil {
+		object["effective_end_date"], err = json.Marshal(a.EffectiveEndDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'effective_end_date': %w", err)
+		}
+	}
+
+	object["configuration_effective_date"], err = json.Marshal(a.ConfigurationEffectiveDate)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'configuration_effective_date': %w", err)
+	}
+
+	object["employer_contribution"], err = json.Marshal(a.EmployerContribution)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'employer_contribution': %w", err)
+	}
+
+	if a.IrsLimits != nil {
+		object["irs_limits"], err = json.Marshal(a.IrsLimits)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'irs_limits': %w", err)
+		}
+	}
+
+	if a.EligibilityRequirements != nil {
+		object["eligibility_requirements"], err = json.Marshal(a.EligibilityRequirements)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'eligibility_requirements': %w", err)
+		}
+	}
+
+	object["election_changes"], err = json.Marshal(a.ElectionChanges)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'election_changes': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for ListBenefitEnrollmentsResponse. Returns the specified
+// element and whether it was found
+func (a ListBenefitEnrollmentsResponse) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for ListBenefitEnrollmentsResponse
+func (a *ListBenefitEnrollmentsResponse) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for ListBenefitEnrollmentsResponse to handle AdditionalProperties
+func (a *ListBenefitEnrollmentsResponse) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["items"]; found {
+		err = json.Unmarshal(raw, &a.Items)
+		if err != nil {
+			return fmt.Errorf("error reading 'items': %w", err)
+		}
+		delete(object, "items")
+	}
+
+	if raw, found := object["next_cursor"]; found {
+		err = json.Unmarshal(raw, &a.NextCursor)
+		if err != nil {
+			return fmt.Errorf("error reading 'next_cursor': %w", err)
+		}
+		delete(object, "next_cursor")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for ListBenefitEnrollmentsResponse to handle AdditionalProperties
+func (a ListBenefitEnrollmentsResponse) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.Items != nil {
+		object["items"], err = json.Marshal(a.Items)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'items': %w", err)
+		}
+	}
+
+	if a.NextCursor != nil {
+		object["next_cursor"], err = json.Marshal(a.NextCursor)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'next_cursor': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for ListBenefitOfferingsResponse. Returns the specified
+// element and whether it was found
+func (a ListBenefitOfferingsResponse) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for ListBenefitOfferingsResponse
+func (a *ListBenefitOfferingsResponse) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for ListBenefitOfferingsResponse to handle AdditionalProperties
+func (a *ListBenefitOfferingsResponse) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["items"]; found {
+		err = json.Unmarshal(raw, &a.Items)
+		if err != nil {
+			return fmt.Errorf("error reading 'items': %w", err)
+		}
+		delete(object, "items")
+	}
+
+	if raw, found := object["next_cursor"]; found {
+		err = json.Unmarshal(raw, &a.NextCursor)
+		if err != nil {
+			return fmt.Errorf("error reading 'next_cursor': %w", err)
+		}
+		delete(object, "next_cursor")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for ListBenefitOfferingsResponse to handle AdditionalProperties
+func (a ListBenefitOfferingsResponse) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.Items != nil {
+		object["items"], err = json.Marshal(a.Items)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'items': %w", err)
+		}
+	}
+
+	if a.NextCursor != nil {
+		object["next_cursor"], err = json.Marshal(a.NextCursor)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'next_cursor': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for ListCompanyBenefitEnrollmentsResponse. Returns the specified
+// element and whether it was found
+func (a ListCompanyBenefitEnrollmentsResponse) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for ListCompanyBenefitEnrollmentsResponse
+func (a *ListCompanyBenefitEnrollmentsResponse) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for ListCompanyBenefitEnrollmentsResponse to handle AdditionalProperties
+func (a *ListCompanyBenefitEnrollmentsResponse) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["items"]; found {
+		err = json.Unmarshal(raw, &a.Items)
+		if err != nil {
+			return fmt.Errorf("error reading 'items': %w", err)
+		}
+		delete(object, "items")
+	}
+
+	if raw, found := object["next_cursor"]; found {
+		err = json.Unmarshal(raw, &a.NextCursor)
+		if err != nil {
+			return fmt.Errorf("error reading 'next_cursor': %w", err)
+		}
+		delete(object, "next_cursor")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for ListCompanyBenefitEnrollmentsResponse to handle AdditionalProperties
+func (a ListCompanyBenefitEnrollmentsResponse) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.Items != nil {
+		object["items"], err = json.Marshal(a.Items)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'items': %w", err)
+		}
+	}
+
+	if a.NextCursor != nil {
+		object["next_cursor"], err = json.Marshal(a.NextCursor)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'next_cursor': %w", err)
 		}
 	}
 
@@ -6463,6 +16671,338 @@ func (a ListFeesByPayrollIDResponse) MarshalJSON() ([]byte, error) {
 	return json.Marshal(object)
 }
 
+// Getter for additional properties for ListFlexibleSpendingAccountPlansResponse. Returns the specified
+// element and whether it was found
+func (a ListFlexibleSpendingAccountPlansResponse) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for ListFlexibleSpendingAccountPlansResponse
+func (a *ListFlexibleSpendingAccountPlansResponse) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for ListFlexibleSpendingAccountPlansResponse to handle AdditionalProperties
+func (a *ListFlexibleSpendingAccountPlansResponse) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["items"]; found {
+		err = json.Unmarshal(raw, &a.Items)
+		if err != nil {
+			return fmt.Errorf("error reading 'items': %w", err)
+		}
+		delete(object, "items")
+	}
+
+	if raw, found := object["next_cursor"]; found {
+		err = json.Unmarshal(raw, &a.NextCursor)
+		if err != nil {
+			return fmt.Errorf("error reading 'next_cursor': %w", err)
+		}
+		delete(object, "next_cursor")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for ListFlexibleSpendingAccountPlansResponse to handle AdditionalProperties
+func (a ListFlexibleSpendingAccountPlansResponse) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.Items != nil {
+		object["items"], err = json.Marshal(a.Items)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'items': %w", err)
+		}
+	}
+
+	if a.NextCursor != nil {
+		object["next_cursor"], err = json.Marshal(a.NextCursor)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'next_cursor': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for ListHealthSavingsAccountPlansResponse. Returns the specified
+// element and whether it was found
+func (a ListHealthSavingsAccountPlansResponse) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for ListHealthSavingsAccountPlansResponse
+func (a *ListHealthSavingsAccountPlansResponse) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for ListHealthSavingsAccountPlansResponse to handle AdditionalProperties
+func (a *ListHealthSavingsAccountPlansResponse) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["items"]; found {
+		err = json.Unmarshal(raw, &a.Items)
+		if err != nil {
+			return fmt.Errorf("error reading 'items': %w", err)
+		}
+		delete(object, "items")
+	}
+
+	if raw, found := object["next_cursor"]; found {
+		err = json.Unmarshal(raw, &a.NextCursor)
+		if err != nil {
+			return fmt.Errorf("error reading 'next_cursor': %w", err)
+		}
+		delete(object, "next_cursor")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for ListHealthSavingsAccountPlansResponse to handle AdditionalProperties
+func (a ListHealthSavingsAccountPlansResponse) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.Items != nil {
+		object["items"], err = json.Marshal(a.Items)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'items': %w", err)
+		}
+	}
+
+	if a.NextCursor != nil {
+		object["next_cursor"], err = json.Marshal(a.NextCursor)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'next_cursor': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for ListMemberBenefitEnrollmentsResponse. Returns the specified
+// element and whether it was found
+func (a ListMemberBenefitEnrollmentsResponse) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for ListMemberBenefitEnrollmentsResponse
+func (a *ListMemberBenefitEnrollmentsResponse) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for ListMemberBenefitEnrollmentsResponse to handle AdditionalProperties
+func (a *ListMemberBenefitEnrollmentsResponse) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["items"]; found {
+		err = json.Unmarshal(raw, &a.Items)
+		if err != nil {
+			return fmt.Errorf("error reading 'items': %w", err)
+		}
+		delete(object, "items")
+	}
+
+	if raw, found := object["next_cursor"]; found {
+		err = json.Unmarshal(raw, &a.NextCursor)
+		if err != nil {
+			return fmt.Errorf("error reading 'next_cursor': %w", err)
+		}
+		delete(object, "next_cursor")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for ListMemberBenefitEnrollmentsResponse to handle AdditionalProperties
+func (a ListMemberBenefitEnrollmentsResponse) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.Items != nil {
+		object["items"], err = json.Marshal(a.Items)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'items': %w", err)
+		}
+	}
+
+	if a.NextCursor != nil {
+		object["next_cursor"], err = json.Marshal(a.NextCursor)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'next_cursor': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for ListMemberBenefitOfferingsResponse. Returns the specified
+// element and whether it was found
+func (a ListMemberBenefitOfferingsResponse) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for ListMemberBenefitOfferingsResponse
+func (a *ListMemberBenefitOfferingsResponse) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for ListMemberBenefitOfferingsResponse to handle AdditionalProperties
+func (a *ListMemberBenefitOfferingsResponse) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["items"]; found {
+		err = json.Unmarshal(raw, &a.Items)
+		if err != nil {
+			return fmt.Errorf("error reading 'items': %w", err)
+		}
+		delete(object, "items")
+	}
+
+	if raw, found := object["next_cursor"]; found {
+		err = json.Unmarshal(raw, &a.NextCursor)
+		if err != nil {
+			return fmt.Errorf("error reading 'next_cursor': %w", err)
+		}
+		delete(object, "next_cursor")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for ListMemberBenefitOfferingsResponse to handle AdditionalProperties
+func (a ListMemberBenefitOfferingsResponse) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.Items != nil {
+		object["items"], err = json.Marshal(a.Items)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'items': %w", err)
+		}
+	}
+
+	if a.NextCursor != nil {
+		object["next_cursor"], err = json.Marshal(a.NextCursor)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'next_cursor': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
 // Getter for additional properties for ListMembersResponse. Returns the specified
 // element and whether it was found
 func (a ListMembersResponse) Get(fieldName string) (value json.RawMessage, found bool) {
@@ -6686,6 +17226,89 @@ func (a *ListPaystubsByPayrollIDResponse) UnmarshalJSON(b []byte) error {
 
 // Override default JSON handling for ListPaystubsByPayrollIDResponse to handle AdditionalProperties
 func (a ListPaystubsByPayrollIDResponse) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.Items != nil {
+		object["items"], err = json.Marshal(a.Items)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'items': %w", err)
+		}
+	}
+
+	if a.NextCursor != nil {
+		object["next_cursor"], err = json.Marshal(a.NextCursor)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'next_cursor': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for ListRetirement401KPlansResponse. Returns the specified
+// element and whether it was found
+func (a ListRetirement401KPlansResponse) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for ListRetirement401KPlansResponse
+func (a *ListRetirement401KPlansResponse) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for ListRetirement401KPlansResponse to handle AdditionalProperties
+func (a *ListRetirement401KPlansResponse) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["items"]; found {
+		err = json.Unmarshal(raw, &a.Items)
+		if err != nil {
+			return fmt.Errorf("error reading 'items': %w", err)
+		}
+		delete(object, "items")
+	}
+
+	if raw, found := object["next_cursor"]; found {
+		err = json.Unmarshal(raw, &a.NextCursor)
+		if err != nil {
+			return fmt.Errorf("error reading 'next_cursor': %w", err)
+		}
+		delete(object, "next_cursor")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for ListRetirement401KPlansResponse to handle AdditionalProperties
+func (a ListRetirement401KPlansResponse) MarshalJSON() ([]byte, error) {
 	var err error
 	object := make(map[string]json.RawMessage)
 
@@ -7266,6 +17889,14 @@ func (a *Member) UnmarshalJSON(b []byte) error {
 		delete(object, "updated_at")
 	}
 
+	if raw, found := object["pronouns"]; found {
+		err = json.Unmarshal(raw, &a.Pronouns)
+		if err != nil {
+			return fmt.Errorf("error reading 'pronouns': %w", err)
+		}
+		delete(object, "pronouns")
+	}
+
 	if len(object) != 0 {
 		a.AdditionalProperties = make(map[string]json.RawMessage)
 		for fieldName, fieldBuf := range object {
@@ -7460,6 +18091,3009 @@ func (a Member) MarshalJSON() ([]byte, error) {
 		return nil, fmt.Errorf("error marshaling 'updated_at': %w", err)
 	}
 
+	if a.Pronouns != nil {
+		object["pronouns"], err = json.Marshal(a.Pronouns)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'pronouns': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for MemberBenefitEnrollment. Returns the specified
+// element and whether it was found
+func (a MemberBenefitEnrollment) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for MemberBenefitEnrollment
+func (a *MemberBenefitEnrollment) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for MemberBenefitEnrollment to handle AdditionalProperties
+func (a *MemberBenefitEnrollment) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["commuter"]; found {
+		err = json.Unmarshal(raw, &a.Commuter)
+		if err != nil {
+			return fmt.Errorf("error reading 'commuter': %w", err)
+		}
+		delete(object, "commuter")
+	}
+
+	if raw, found := object["health_savings_account"]; found {
+		err = json.Unmarshal(raw, &a.HealthSavingsAccount)
+		if err != nil {
+			return fmt.Errorf("error reading 'health_savings_account': %w", err)
+		}
+		delete(object, "health_savings_account")
+	}
+
+	if raw, found := object["health_care_flexible_spending_account"]; found {
+		err = json.Unmarshal(raw, &a.HealthCareFlexibleSpendingAccount)
+		if err != nil {
+			return fmt.Errorf("error reading 'health_care_flexible_spending_account': %w", err)
+		}
+		delete(object, "health_care_flexible_spending_account")
+	}
+
+	if raw, found := object["dependent_care_flexible_spending_account"]; found {
+		err = json.Unmarshal(raw, &a.DependentCareFlexibleSpendingAccount)
+		if err != nil {
+			return fmt.Errorf("error reading 'dependent_care_flexible_spending_account': %w", err)
+		}
+		delete(object, "dependent_care_flexible_spending_account")
+	}
+
+	if raw, found := object["life_add_insurance"]; found {
+		err = json.Unmarshal(raw, &a.LifeAddInsurance)
+		if err != nil {
+			return fmt.Errorf("error reading 'life_add_insurance': %w", err)
+		}
+		delete(object, "life_add_insurance")
+	}
+
+	if raw, found := object["long_term_disability"]; found {
+		err = json.Unmarshal(raw, &a.LongTermDisability)
+		if err != nil {
+			return fmt.Errorf("error reading 'long_term_disability': %w", err)
+		}
+		delete(object, "long_term_disability")
+	}
+
+	if raw, found := object["short_term_disability"]; found {
+		err = json.Unmarshal(raw, &a.ShortTermDisability)
+		if err != nil {
+			return fmt.Errorf("error reading 'short_term_disability': %w", err)
+		}
+		delete(object, "short_term_disability")
+	}
+
+	if raw, found := object["retirement_401k"]; found {
+		err = json.Unmarshal(raw, &a.Retirement401K)
+		if err != nil {
+			return fmt.Errorf("error reading 'retirement_401k': %w", err)
+		}
+		delete(object, "retirement_401k")
+	}
+
+	if raw, found := object["supplemental_life_insurance"]; found {
+		err = json.Unmarshal(raw, &a.SupplementalLifeInsurance)
+		if err != nil {
+			return fmt.Errorf("error reading 'supplemental_life_insurance': %w", err)
+		}
+		delete(object, "supplemental_life_insurance")
+	}
+
+	if raw, found := object["voluntary_short_term_disability"]; found {
+		err = json.Unmarshal(raw, &a.VoluntaryShortTermDisability)
+		if err != nil {
+			return fmt.Errorf("error reading 'voluntary_short_term_disability': %w", err)
+		}
+		delete(object, "voluntary_short_term_disability")
+	}
+
+	if raw, found := object["voluntary_long_term_disability"]; found {
+		err = json.Unmarshal(raw, &a.VoluntaryLongTermDisability)
+		if err != nil {
+			return fmt.Errorf("error reading 'voluntary_long_term_disability': %w", err)
+		}
+		delete(object, "voluntary_long_term_disability")
+	}
+
+	if raw, found := object["citibike"]; found {
+		err = json.Unmarshal(raw, &a.Citibike)
+		if err != nil {
+			return fmt.Errorf("error reading 'citibike': %w", err)
+		}
+		delete(object, "citibike")
+	}
+
+	if raw, found := object["one_medical"]; found {
+		err = json.Unmarshal(raw, &a.OneMedical)
+		if err != nil {
+			return fmt.Errorf("error reading 'one_medical': %w", err)
+		}
+		delete(object, "one_medical")
+	}
+
+	if raw, found := object["talkspace"]; found {
+		err = json.Unmarshal(raw, &a.Talkspace)
+		if err != nil {
+			return fmt.Errorf("error reading 'talkspace': %w", err)
+		}
+		delete(object, "talkspace")
+	}
+
+	if raw, found := object["peloton"]; found {
+		err = json.Unmarshal(raw, &a.Peloton)
+		if err != nil {
+			return fmt.Errorf("error reading 'peloton': %w", err)
+		}
+		delete(object, "peloton")
+	}
+
+	if raw, found := object["health_advocate"]; found {
+		err = json.Unmarshal(raw, &a.HealthAdvocate)
+		if err != nil {
+			return fmt.Errorf("error reading 'health_advocate': %w", err)
+		}
+		delete(object, "health_advocate")
+	}
+
+	if raw, found := object["teladoc"]; found {
+		err = json.Unmarshal(raw, &a.Teladoc)
+		if err != nil {
+			return fmt.Errorf("error reading 'teladoc': %w", err)
+		}
+		delete(object, "teladoc")
+	}
+
+	if raw, found := object["kindbody"]; found {
+		err = json.Unmarshal(raw, &a.Kindbody)
+		if err != nil {
+			return fmt.Errorf("error reading 'kindbody': %w", err)
+		}
+		delete(object, "kindbody")
+	}
+
+	if raw, found := object["new_york_disability_law_insurance"]; found {
+		err = json.Unmarshal(raw, &a.NewYorkDisabilityLawInsurance)
+		if err != nil {
+			return fmt.Errorf("error reading 'new_york_disability_law_insurance': %w", err)
+		}
+		delete(object, "new_york_disability_law_insurance")
+	}
+
+	if raw, found := object["new_york_paid_family_leave"]; found {
+		err = json.Unmarshal(raw, &a.NewYorkPaidFamilyLeave)
+		if err != nil {
+			return fmt.Errorf("error reading 'new_york_paid_family_leave': %w", err)
+		}
+		delete(object, "new_york_paid_family_leave")
+	}
+
+	if raw, found := object["pet_benefit"]; found {
+		err = json.Unmarshal(raw, &a.PetBenefit)
+		if err != nil {
+			return fmt.Errorf("error reading 'pet_benefit': %w", err)
+		}
+		delete(object, "pet_benefit")
+	}
+
+	if raw, found := object["benefit_type"]; found {
+		err = json.Unmarshal(raw, &a.BenefitType)
+		if err != nil {
+			return fmt.Errorf("error reading 'benefit_type': %w", err)
+		}
+		delete(object, "benefit_type")
+	}
+
+	if raw, found := object["custom_benefits"]; found {
+		err = json.Unmarshal(raw, &a.CustomBenefits)
+		if err != nil {
+			return fmt.Errorf("error reading 'custom_benefits': %w", err)
+		}
+		delete(object, "custom_benefits")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for MemberBenefitEnrollment to handle AdditionalProperties
+func (a MemberBenefitEnrollment) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.Commuter != nil {
+		object["commuter"], err = json.Marshal(a.Commuter)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'commuter': %w", err)
+		}
+	}
+
+	if a.HealthSavingsAccount != nil {
+		object["health_savings_account"], err = json.Marshal(a.HealthSavingsAccount)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'health_savings_account': %w", err)
+		}
+	}
+
+	if a.HealthCareFlexibleSpendingAccount != nil {
+		object["health_care_flexible_spending_account"], err = json.Marshal(a.HealthCareFlexibleSpendingAccount)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'health_care_flexible_spending_account': %w", err)
+		}
+	}
+
+	if a.DependentCareFlexibleSpendingAccount != nil {
+		object["dependent_care_flexible_spending_account"], err = json.Marshal(a.DependentCareFlexibleSpendingAccount)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'dependent_care_flexible_spending_account': %w", err)
+		}
+	}
+
+	if a.LifeAddInsurance != nil {
+		object["life_add_insurance"], err = json.Marshal(a.LifeAddInsurance)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'life_add_insurance': %w", err)
+		}
+	}
+
+	if a.LongTermDisability != nil {
+		object["long_term_disability"], err = json.Marshal(a.LongTermDisability)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'long_term_disability': %w", err)
+		}
+	}
+
+	if a.ShortTermDisability != nil {
+		object["short_term_disability"], err = json.Marshal(a.ShortTermDisability)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'short_term_disability': %w", err)
+		}
+	}
+
+	if a.Retirement401K != nil {
+		object["retirement_401k"], err = json.Marshal(a.Retirement401K)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'retirement_401k': %w", err)
+		}
+	}
+
+	if a.SupplementalLifeInsurance != nil {
+		object["supplemental_life_insurance"], err = json.Marshal(a.SupplementalLifeInsurance)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'supplemental_life_insurance': %w", err)
+		}
+	}
+
+	if a.VoluntaryShortTermDisability != nil {
+		object["voluntary_short_term_disability"], err = json.Marshal(a.VoluntaryShortTermDisability)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'voluntary_short_term_disability': %w", err)
+		}
+	}
+
+	if a.VoluntaryLongTermDisability != nil {
+		object["voluntary_long_term_disability"], err = json.Marshal(a.VoluntaryLongTermDisability)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'voluntary_long_term_disability': %w", err)
+		}
+	}
+
+	if a.Citibike != nil {
+		object["citibike"], err = json.Marshal(a.Citibike)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'citibike': %w", err)
+		}
+	}
+
+	if a.OneMedical != nil {
+		object["one_medical"], err = json.Marshal(a.OneMedical)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'one_medical': %w", err)
+		}
+	}
+
+	if a.Talkspace != nil {
+		object["talkspace"], err = json.Marshal(a.Talkspace)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'talkspace': %w", err)
+		}
+	}
+
+	if a.Peloton != nil {
+		object["peloton"], err = json.Marshal(a.Peloton)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'peloton': %w", err)
+		}
+	}
+
+	if a.HealthAdvocate != nil {
+		object["health_advocate"], err = json.Marshal(a.HealthAdvocate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'health_advocate': %w", err)
+		}
+	}
+
+	if a.Teladoc != nil {
+		object["teladoc"], err = json.Marshal(a.Teladoc)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'teladoc': %w", err)
+		}
+	}
+
+	if a.Kindbody != nil {
+		object["kindbody"], err = json.Marshal(a.Kindbody)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'kindbody': %w", err)
+		}
+	}
+
+	if a.NewYorkDisabilityLawInsurance != nil {
+		object["new_york_disability_law_insurance"], err = json.Marshal(a.NewYorkDisabilityLawInsurance)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'new_york_disability_law_insurance': %w", err)
+		}
+	}
+
+	if a.NewYorkPaidFamilyLeave != nil {
+		object["new_york_paid_family_leave"], err = json.Marshal(a.NewYorkPaidFamilyLeave)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'new_york_paid_family_leave': %w", err)
+		}
+	}
+
+	if a.PetBenefit != nil {
+		object["pet_benefit"], err = json.Marshal(a.PetBenefit)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'pet_benefit': %w", err)
+		}
+	}
+
+	object["benefit_type"], err = json.Marshal(a.BenefitType)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'benefit_type': %w", err)
+	}
+
+	if a.CustomBenefits != nil {
+		object["custom_benefits"], err = json.Marshal(a.CustomBenefits)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'custom_benefits': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for MemberBenefitOffering. Returns the specified
+// element and whether it was found
+func (a MemberBenefitOffering) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for MemberBenefitOffering
+func (a *MemberBenefitOffering) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for MemberBenefitOffering to handle AdditionalProperties
+func (a *MemberBenefitOffering) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["benefit_type"]; found {
+		err = json.Unmarshal(raw, &a.BenefitType)
+		if err != nil {
+			return fmt.Errorf("error reading 'benefit_type': %w", err)
+		}
+		delete(object, "benefit_type")
+	}
+
+	if raw, found := object["health_savings_account"]; found {
+		err = json.Unmarshal(raw, &a.HealthSavingsAccount)
+		if err != nil {
+			return fmt.Errorf("error reading 'health_savings_account': %w", err)
+		}
+		delete(object, "health_savings_account")
+	}
+
+	if raw, found := object["health_care_flexible_spending_account"]; found {
+		err = json.Unmarshal(raw, &a.HealthCareFlexibleSpendingAccount)
+		if err != nil {
+			return fmt.Errorf("error reading 'health_care_flexible_spending_account': %w", err)
+		}
+		delete(object, "health_care_flexible_spending_account")
+	}
+
+	if raw, found := object["dependent_care_flexible_spending_account"]; found {
+		err = json.Unmarshal(raw, &a.DependentCareFlexibleSpendingAccount)
+		if err != nil {
+			return fmt.Errorf("error reading 'dependent_care_flexible_spending_account': %w", err)
+		}
+		delete(object, "dependent_care_flexible_spending_account")
+	}
+
+	if raw, found := object["retirement_401k"]; found {
+		err = json.Unmarshal(raw, &a.Retirement401K)
+		if err != nil {
+			return fmt.Errorf("error reading 'retirement_401k': %w", err)
+		}
+		delete(object, "retirement_401k")
+	}
+
+	if raw, found := object["supplemental_life_insurance"]; found {
+		err = json.Unmarshal(raw, &a.SupplementalLifeInsurance)
+		if err != nil {
+			return fmt.Errorf("error reading 'supplemental_life_insurance': %w", err)
+		}
+		delete(object, "supplemental_life_insurance")
+	}
+
+	if raw, found := object["voluntary_short_term_disability"]; found {
+		err = json.Unmarshal(raw, &a.VoluntaryShortTermDisability)
+		if err != nil {
+			return fmt.Errorf("error reading 'voluntary_short_term_disability': %w", err)
+		}
+		delete(object, "voluntary_short_term_disability")
+	}
+
+	if raw, found := object["voluntary_long_term_disability"]; found {
+		err = json.Unmarshal(raw, &a.VoluntaryLongTermDisability)
+		if err != nil {
+			return fmt.Errorf("error reading 'voluntary_long_term_disability': %w", err)
+		}
+		delete(object, "voluntary_long_term_disability")
+	}
+
+	if raw, found := object["citibike"]; found {
+		err = json.Unmarshal(raw, &a.Citibike)
+		if err != nil {
+			return fmt.Errorf("error reading 'citibike': %w", err)
+		}
+		delete(object, "citibike")
+	}
+
+	if raw, found := object["peloton"]; found {
+		err = json.Unmarshal(raw, &a.Peloton)
+		if err != nil {
+			return fmt.Errorf("error reading 'peloton': %w", err)
+		}
+		delete(object, "peloton")
+	}
+
+	if raw, found := object["commuter"]; found {
+		err = json.Unmarshal(raw, &a.Commuter)
+		if err != nil {
+			return fmt.Errorf("error reading 'commuter': %w", err)
+		}
+		delete(object, "commuter")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for MemberBenefitOffering to handle AdditionalProperties
+func (a MemberBenefitOffering) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["benefit_type"], err = json.Marshal(a.BenefitType)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'benefit_type': %w", err)
+	}
+
+	if a.HealthSavingsAccount != nil {
+		object["health_savings_account"], err = json.Marshal(a.HealthSavingsAccount)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'health_savings_account': %w", err)
+		}
+	}
+
+	if a.HealthCareFlexibleSpendingAccount != nil {
+		object["health_care_flexible_spending_account"], err = json.Marshal(a.HealthCareFlexibleSpendingAccount)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'health_care_flexible_spending_account': %w", err)
+		}
+	}
+
+	if a.DependentCareFlexibleSpendingAccount != nil {
+		object["dependent_care_flexible_spending_account"], err = json.Marshal(a.DependentCareFlexibleSpendingAccount)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'dependent_care_flexible_spending_account': %w", err)
+		}
+	}
+
+	if a.Retirement401K != nil {
+		object["retirement_401k"], err = json.Marshal(a.Retirement401K)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'retirement_401k': %w", err)
+		}
+	}
+
+	if a.SupplementalLifeInsurance != nil {
+		object["supplemental_life_insurance"], err = json.Marshal(a.SupplementalLifeInsurance)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'supplemental_life_insurance': %w", err)
+		}
+	}
+
+	if a.VoluntaryShortTermDisability != nil {
+		object["voluntary_short_term_disability"], err = json.Marshal(a.VoluntaryShortTermDisability)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'voluntary_short_term_disability': %w", err)
+		}
+	}
+
+	if a.VoluntaryLongTermDisability != nil {
+		object["voluntary_long_term_disability"], err = json.Marshal(a.VoluntaryLongTermDisability)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'voluntary_long_term_disability': %w", err)
+		}
+	}
+
+	if a.Citibike != nil {
+		object["citibike"], err = json.Marshal(a.Citibike)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'citibike': %w", err)
+		}
+	}
+
+	if a.Peloton != nil {
+		object["peloton"], err = json.Marshal(a.Peloton)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'peloton': %w", err)
+		}
+	}
+
+	if a.Commuter != nil {
+		object["commuter"], err = json.Marshal(a.Commuter)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'commuter': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for MemberCitiBikeOfferingDetails. Returns the specified
+// element and whether it was found
+func (a MemberCitiBikeOfferingDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for MemberCitiBikeOfferingDetails
+func (a *MemberCitiBikeOfferingDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for MemberCitiBikeOfferingDetails to handle AdditionalProperties
+func (a *MemberCitiBikeOfferingDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["offer_end_date"]; found {
+		err = json.Unmarshal(raw, &a.OfferEndDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'offer_end_date': %w", err)
+		}
+		delete(object, "offer_end_date")
+	}
+
+	if raw, found := object["offer_start_date"]; found {
+		err = json.Unmarshal(raw, &a.OfferStartDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'offer_start_date': %w", err)
+		}
+		delete(object, "offer_start_date")
+	}
+
+	if raw, found := object["provider_name"]; found {
+		err = json.Unmarshal(raw, &a.ProviderName)
+		if err != nil {
+			return fmt.Errorf("error reading 'provider_name': %w", err)
+		}
+		delete(object, "provider_name")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for MemberCitiBikeOfferingDetails to handle AdditionalProperties
+func (a MemberCitiBikeOfferingDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.OfferEndDate != nil {
+		object["offer_end_date"], err = json.Marshal(a.OfferEndDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'offer_end_date': %w", err)
+		}
+	}
+
+	if a.OfferStartDate != nil {
+		object["offer_start_date"], err = json.Marshal(a.OfferStartDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'offer_start_date': %w", err)
+		}
+	}
+
+	object["provider_name"], err = json.Marshal(a.ProviderName)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'provider_name': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for MemberCitibikeEnrollmentDetails. Returns the specified
+// element and whether it was found
+func (a MemberCitibikeEnrollmentDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for MemberCitibikeEnrollmentDetails
+func (a *MemberCitibikeEnrollmentDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for MemberCitibikeEnrollmentDetails to handle AdditionalProperties
+func (a *MemberCitibikeEnrollmentDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["benefit_description"]; found {
+		err = json.Unmarshal(raw, &a.BenefitDescription)
+		if err != nil {
+			return fmt.Errorf("error reading 'benefit_description': %w", err)
+		}
+		delete(object, "benefit_description")
+	}
+
+	if raw, found := object["membership_active"]; found {
+		err = json.Unmarshal(raw, &a.MembershipActive)
+		if err != nil {
+			return fmt.Errorf("error reading 'membership_active': %w", err)
+		}
+		delete(object, "membership_active")
+	}
+
+	if raw, found := object["membership_can_renew"]; found {
+		err = json.Unmarshal(raw, &a.MembershipCanRenew)
+		if err != nil {
+			return fmt.Errorf("error reading 'membership_can_renew': %w", err)
+		}
+		delete(object, "membership_can_renew")
+	}
+
+	if raw, found := object["membership_end_date"]; found {
+		err = json.Unmarshal(raw, &a.MembershipEndDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'membership_end_date': %w", err)
+		}
+		delete(object, "membership_end_date")
+	}
+
+	if raw, found := object["membership_start_date"]; found {
+		err = json.Unmarshal(raw, &a.MembershipStartDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'membership_start_date': %w", err)
+		}
+		delete(object, "membership_start_date")
+	}
+
+	if raw, found := object["membership_tier"]; found {
+		err = json.Unmarshal(raw, &a.MembershipTier)
+		if err != nil {
+			return fmt.Errorf("error reading 'membership_tier': %w", err)
+		}
+		delete(object, "membership_tier")
+	}
+
+	if raw, found := object["support_details"]; found {
+		err = json.Unmarshal(raw, &a.SupportDetails)
+		if err != nil {
+			return fmt.Errorf("error reading 'support_details': %w", err)
+		}
+		delete(object, "support_details")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for MemberCitibikeEnrollmentDetails to handle AdditionalProperties
+func (a MemberCitibikeEnrollmentDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.BenefitDescription != nil {
+		object["benefit_description"], err = json.Marshal(a.BenefitDescription)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'benefit_description': %w", err)
+		}
+	}
+
+	object["membership_active"], err = json.Marshal(a.MembershipActive)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'membership_active': %w", err)
+	}
+
+	object["membership_can_renew"], err = json.Marshal(a.MembershipCanRenew)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'membership_can_renew': %w", err)
+	}
+
+	if a.MembershipEndDate != nil {
+		object["membership_end_date"], err = json.Marshal(a.MembershipEndDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'membership_end_date': %w", err)
+		}
+	}
+
+	if a.MembershipStartDate != nil {
+		object["membership_start_date"], err = json.Marshal(a.MembershipStartDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'membership_start_date': %w", err)
+		}
+	}
+
+	if a.MembershipTier != nil {
+		object["membership_tier"], err = json.Marshal(a.MembershipTier)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'membership_tier': %w", err)
+		}
+	}
+
+	if a.SupportDetails != nil {
+		object["support_details"], err = json.Marshal(a.SupportDetails)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'support_details': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for MemberCommuterEnrollmentDetails. Returns the specified
+// element and whether it was found
+func (a MemberCommuterEnrollmentDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for MemberCommuterEnrollmentDetails
+func (a *MemberCommuterEnrollmentDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for MemberCommuterEnrollmentDetails to handle AdditionalProperties
+func (a *MemberCommuterEnrollmentDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["contribution_scheme"]; found {
+		err = json.Unmarshal(raw, &a.ContributionScheme)
+		if err != nil {
+			return fmt.Errorf("error reading 'contribution_scheme': %w", err)
+		}
+		delete(object, "contribution_scheme")
+	}
+
+	if raw, found := object["provider"]; found {
+		err = json.Unmarshal(raw, &a.Provider)
+		if err != nil {
+			return fmt.Errorf("error reading 'provider': %w", err)
+		}
+		delete(object, "provider")
+	}
+
+	if raw, found := object["start_date"]; found {
+		err = json.Unmarshal(raw, &a.StartDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'start_date': %w", err)
+		}
+		delete(object, "start_date")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for MemberCommuterEnrollmentDetails to handle AdditionalProperties
+func (a MemberCommuterEnrollmentDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.ContributionScheme != nil {
+		object["contribution_scheme"], err = json.Marshal(a.ContributionScheme)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'contribution_scheme': %w", err)
+		}
+	}
+
+	if a.Provider != nil {
+		object["provider"], err = json.Marshal(a.Provider)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'provider': %w", err)
+		}
+	}
+
+	if a.StartDate != nil {
+		object["start_date"], err = json.Marshal(a.StartDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'start_date': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for MemberCommuterOfferingDetails. Returns the specified
+// element and whether it was found
+func (a MemberCommuterOfferingDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for MemberCommuterOfferingDetails
+func (a *MemberCommuterOfferingDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for MemberCommuterOfferingDetails to handle AdditionalProperties
+func (a *MemberCommuterOfferingDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["commuter_portal_url"]; found {
+		err = json.Unmarshal(raw, &a.CommuterPortalURL)
+		if err != nil {
+			return fmt.Errorf("error reading 'commuter_portal_url': %w", err)
+		}
+		delete(object, "commuter_portal_url")
+	}
+
+	if raw, found := object["provider_name"]; found {
+		err = json.Unmarshal(raw, &a.ProviderName)
+		if err != nil {
+			return fmt.Errorf("error reading 'provider_name': %w", err)
+		}
+		delete(object, "provider_name")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for MemberCommuterOfferingDetails to handle AdditionalProperties
+func (a MemberCommuterOfferingDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.CommuterPortalURL != nil {
+		object["commuter_portal_url"], err = json.Marshal(a.CommuterPortalURL)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'commuter_portal_url': %w", err)
+		}
+	}
+
+	object["provider_name"], err = json.Marshal(a.ProviderName)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'provider_name': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for MemberCustomBenefitsEnrollmentDetails. Returns the specified
+// element and whether it was found
+func (a MemberCustomBenefitsEnrollmentDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for MemberCustomBenefitsEnrollmentDetails
+func (a *MemberCustomBenefitsEnrollmentDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for MemberCustomBenefitsEnrollmentDetails to handle AdditionalProperties
+func (a *MemberCustomBenefitsEnrollmentDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["description"]; found {
+		err = json.Unmarshal(raw, &a.Description)
+		if err != nil {
+			return fmt.Errorf("error reading 'description': %w", err)
+		}
+		delete(object, "description")
+	}
+
+	if raw, found := object["link"]; found {
+		err = json.Unmarshal(raw, &a.Link)
+		if err != nil {
+			return fmt.Errorf("error reading 'link': %w", err)
+		}
+		delete(object, "link")
+	}
+
+	if raw, found := object["provider"]; found {
+		err = json.Unmarshal(raw, &a.Provider)
+		if err != nil {
+			return fmt.Errorf("error reading 'provider': %w", err)
+		}
+		delete(object, "provider")
+	}
+
+	if raw, found := object["title"]; found {
+		err = json.Unmarshal(raw, &a.Title)
+		if err != nil {
+			return fmt.Errorf("error reading 'title': %w", err)
+		}
+		delete(object, "title")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for MemberCustomBenefitsEnrollmentDetails to handle AdditionalProperties
+func (a MemberCustomBenefitsEnrollmentDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.Description != nil {
+		object["description"], err = json.Marshal(a.Description)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'description': %w", err)
+		}
+	}
+
+	if a.Link != nil {
+		object["link"], err = json.Marshal(a.Link)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'link': %w", err)
+		}
+	}
+
+	if a.Provider != nil {
+		object["provider"], err = json.Marshal(a.Provider)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'provider': %w", err)
+		}
+	}
+
+	if a.Title != nil {
+		object["title"], err = json.Marshal(a.Title)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'title': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for MemberDependentCareFlexibleSpendingAccountEnrollmentDetails. Returns the specified
+// element and whether it was found
+func (a MemberDependentCareFlexibleSpendingAccountEnrollmentDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for MemberDependentCareFlexibleSpendingAccountEnrollmentDetails
+func (a *MemberDependentCareFlexibleSpendingAccountEnrollmentDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for MemberDependentCareFlexibleSpendingAccountEnrollmentDetails to handle AdditionalProperties
+func (a *MemberDependentCareFlexibleSpendingAccountEnrollmentDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["annual_election"]; found {
+		err = json.Unmarshal(raw, &a.AnnualElection)
+		if err != nil {
+			return fmt.Errorf("error reading 'annual_election': %w", err)
+		}
+		delete(object, "annual_election")
+	}
+
+	if raw, found := object["end_date"]; found {
+		err = json.Unmarshal(raw, &a.EndDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'end_date': %w", err)
+		}
+		delete(object, "end_date")
+	}
+
+	if raw, found := object["member_monthly_cost"]; found {
+		err = json.Unmarshal(raw, &a.MemberMonthlyCost)
+		if err != nil {
+			return fmt.Errorf("error reading 'member_monthly_cost': %w", err)
+		}
+		delete(object, "member_monthly_cost")
+	}
+
+	if raw, found := object["provider"]; found {
+		err = json.Unmarshal(raw, &a.Provider)
+		if err != nil {
+			return fmt.Errorf("error reading 'provider': %w", err)
+		}
+		delete(object, "provider")
+	}
+
+	if raw, found := object["start_date"]; found {
+		err = json.Unmarshal(raw, &a.StartDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'start_date': %w", err)
+		}
+		delete(object, "start_date")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for MemberDependentCareFlexibleSpendingAccountEnrollmentDetails to handle AdditionalProperties
+func (a MemberDependentCareFlexibleSpendingAccountEnrollmentDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.AnnualElection != nil {
+		object["annual_election"], err = json.Marshal(a.AnnualElection)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'annual_election': %w", err)
+		}
+	}
+
+	if a.EndDate != nil {
+		object["end_date"], err = json.Marshal(a.EndDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'end_date': %w", err)
+		}
+	}
+
+	if a.MemberMonthlyCost != nil {
+		object["member_monthly_cost"], err = json.Marshal(a.MemberMonthlyCost)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'member_monthly_cost': %w", err)
+		}
+	}
+
+	if a.Provider != nil {
+		object["provider"], err = json.Marshal(a.Provider)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'provider': %w", err)
+		}
+	}
+
+	if a.StartDate != nil {
+		object["start_date"], err = json.Marshal(a.StartDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'start_date': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for MemberDependentCareFlexibleSpendingAccountOfferingDetails. Returns the specified
+// element and whether it was found
+func (a MemberDependentCareFlexibleSpendingAccountOfferingDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for MemberDependentCareFlexibleSpendingAccountOfferingDetails
+func (a *MemberDependentCareFlexibleSpendingAccountOfferingDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for MemberDependentCareFlexibleSpendingAccountOfferingDetails to handle AdditionalProperties
+func (a *MemberDependentCareFlexibleSpendingAccountOfferingDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["enrollment_start_date"]; found {
+		err = json.Unmarshal(raw, &a.EnrollmentStartDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'enrollment_start_date': %w", err)
+		}
+		delete(object, "enrollment_start_date")
+	}
+
+	if raw, found := object["offer_end_date"]; found {
+		err = json.Unmarshal(raw, &a.OfferEndDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'offer_end_date': %w", err)
+		}
+		delete(object, "offer_end_date")
+	}
+
+	if raw, found := object["offer_start_date"]; found {
+		err = json.Unmarshal(raw, &a.OfferStartDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'offer_start_date': %w", err)
+		}
+		delete(object, "offer_start_date")
+	}
+
+	if raw, found := object["provider"]; found {
+		err = json.Unmarshal(raw, &a.Provider)
+		if err != nil {
+			return fmt.Errorf("error reading 'provider': %w", err)
+		}
+		delete(object, "provider")
+	}
+
+	if raw, found := object["status"]; found {
+		err = json.Unmarshal(raw, &a.Status)
+		if err != nil {
+			return fmt.Errorf("error reading 'status': %w", err)
+		}
+		delete(object, "status")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for MemberDependentCareFlexibleSpendingAccountOfferingDetails to handle AdditionalProperties
+func (a MemberDependentCareFlexibleSpendingAccountOfferingDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["enrollment_start_date"], err = json.Marshal(a.EnrollmentStartDate)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'enrollment_start_date': %w", err)
+	}
+
+	if a.OfferEndDate != nil {
+		object["offer_end_date"], err = json.Marshal(a.OfferEndDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'offer_end_date': %w", err)
+		}
+	}
+
+	if a.OfferStartDate != nil {
+		object["offer_start_date"], err = json.Marshal(a.OfferStartDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'offer_start_date': %w", err)
+		}
+	}
+
+	object["provider"], err = json.Marshal(a.Provider)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'provider': %w", err)
+	}
+
+	object["status"], err = json.Marshal(a.Status)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'status': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for MemberEnrollmentCommuterContributions. Returns the specified
+// element and whether it was found
+func (a MemberEnrollmentCommuterContributions) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for MemberEnrollmentCommuterContributions
+func (a *MemberEnrollmentCommuterContributions) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for MemberEnrollmentCommuterContributions to handle AdditionalProperties
+func (a *MemberEnrollmentCommuterContributions) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["parking_after_tax"]; found {
+		err = json.Unmarshal(raw, &a.ParkingAfterTax)
+		if err != nil {
+			return fmt.Errorf("error reading 'parking_after_tax': %w", err)
+		}
+		delete(object, "parking_after_tax")
+	}
+
+	if raw, found := object["parking_pretax"]; found {
+		err = json.Unmarshal(raw, &a.ParkingPretax)
+		if err != nil {
+			return fmt.Errorf("error reading 'parking_pretax': %w", err)
+		}
+		delete(object, "parking_pretax")
+	}
+
+	if raw, found := object["transit_after_tax"]; found {
+		err = json.Unmarshal(raw, &a.TransitAfterTax)
+		if err != nil {
+			return fmt.Errorf("error reading 'transit_after_tax': %w", err)
+		}
+		delete(object, "transit_after_tax")
+	}
+
+	if raw, found := object["transit_pretax"]; found {
+		err = json.Unmarshal(raw, &a.TransitPretax)
+		if err != nil {
+			return fmt.Errorf("error reading 'transit_pretax': %w", err)
+		}
+		delete(object, "transit_pretax")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for MemberEnrollmentCommuterContributions to handle AdditionalProperties
+func (a MemberEnrollmentCommuterContributions) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.ParkingAfterTax != nil {
+		object["parking_after_tax"], err = json.Marshal(a.ParkingAfterTax)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'parking_after_tax': %w", err)
+		}
+	}
+
+	if a.ParkingPretax != nil {
+		object["parking_pretax"], err = json.Marshal(a.ParkingPretax)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'parking_pretax': %w", err)
+		}
+	}
+
+	if a.TransitAfterTax != nil {
+		object["transit_after_tax"], err = json.Marshal(a.TransitAfterTax)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'transit_after_tax': %w", err)
+		}
+	}
+
+	if a.TransitPretax != nil {
+		object["transit_pretax"], err = json.Marshal(a.TransitPretax)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'transit_pretax': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for MemberEnrollmentRetirementContributions. Returns the specified
+// element and whether it was found
+func (a MemberEnrollmentRetirementContributions) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for MemberEnrollmentRetirementContributions
+func (a *MemberEnrollmentRetirementContributions) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for MemberEnrollmentRetirementContributions to handle AdditionalProperties
+func (a *MemberEnrollmentRetirementContributions) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["salary_after_tax_amount"]; found {
+		err = json.Unmarshal(raw, &a.SalaryAfterTaxAmount)
+		if err != nil {
+			return fmt.Errorf("error reading 'salary_after_tax_amount': %w", err)
+		}
+		delete(object, "salary_after_tax_amount")
+	}
+
+	if raw, found := object["salary_after_tax_percent"]; found {
+		err = json.Unmarshal(raw, &a.SalaryAfterTaxPercent)
+		if err != nil {
+			return fmt.Errorf("error reading 'salary_after_tax_percent': %w", err)
+		}
+		delete(object, "salary_after_tax_percent")
+	}
+
+	if raw, found := object["salary_pretax_amount"]; found {
+		err = json.Unmarshal(raw, &a.SalaryPretaxAmount)
+		if err != nil {
+			return fmt.Errorf("error reading 'salary_pretax_amount': %w", err)
+		}
+		delete(object, "salary_pretax_amount")
+	}
+
+	if raw, found := object["salary_pretax_percent"]; found {
+		err = json.Unmarshal(raw, &a.SalaryPretaxPercent)
+		if err != nil {
+			return fmt.Errorf("error reading 'salary_pretax_percent': %w", err)
+		}
+		delete(object, "salary_pretax_percent")
+	}
+
+	if raw, found := object["supplemental_after_tax_amount"]; found {
+		err = json.Unmarshal(raw, &a.SupplementalAfterTaxAmount)
+		if err != nil {
+			return fmt.Errorf("error reading 'supplemental_after_tax_amount': %w", err)
+		}
+		delete(object, "supplemental_after_tax_amount")
+	}
+
+	if raw, found := object["supplemental_after_tax_percent"]; found {
+		err = json.Unmarshal(raw, &a.SupplementalAfterTaxPercent)
+		if err != nil {
+			return fmt.Errorf("error reading 'supplemental_after_tax_percent': %w", err)
+		}
+		delete(object, "supplemental_after_tax_percent")
+	}
+
+	if raw, found := object["supplemental_pretax_amount"]; found {
+		err = json.Unmarshal(raw, &a.SupplementalPretaxAmount)
+		if err != nil {
+			return fmt.Errorf("error reading 'supplemental_pretax_amount': %w", err)
+		}
+		delete(object, "supplemental_pretax_amount")
+	}
+
+	if raw, found := object["supplemental_pretax_percent"]; found {
+		err = json.Unmarshal(raw, &a.SupplementalPretaxPercent)
+		if err != nil {
+			return fmt.Errorf("error reading 'supplemental_pretax_percent': %w", err)
+		}
+		delete(object, "supplemental_pretax_percent")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for MemberEnrollmentRetirementContributions to handle AdditionalProperties
+func (a MemberEnrollmentRetirementContributions) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.SalaryAfterTaxAmount != nil {
+		object["salary_after_tax_amount"], err = json.Marshal(a.SalaryAfterTaxAmount)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'salary_after_tax_amount': %w", err)
+		}
+	}
+
+	if a.SalaryAfterTaxPercent != nil {
+		object["salary_after_tax_percent"], err = json.Marshal(a.SalaryAfterTaxPercent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'salary_after_tax_percent': %w", err)
+		}
+	}
+
+	if a.SalaryPretaxAmount != nil {
+		object["salary_pretax_amount"], err = json.Marshal(a.SalaryPretaxAmount)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'salary_pretax_amount': %w", err)
+		}
+	}
+
+	if a.SalaryPretaxPercent != nil {
+		object["salary_pretax_percent"], err = json.Marshal(a.SalaryPretaxPercent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'salary_pretax_percent': %w", err)
+		}
+	}
+
+	if a.SupplementalAfterTaxAmount != nil {
+		object["supplemental_after_tax_amount"], err = json.Marshal(a.SupplementalAfterTaxAmount)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'supplemental_after_tax_amount': %w", err)
+		}
+	}
+
+	if a.SupplementalAfterTaxPercent != nil {
+		object["supplemental_after_tax_percent"], err = json.Marshal(a.SupplementalAfterTaxPercent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'supplemental_after_tax_percent': %w", err)
+		}
+	}
+
+	if a.SupplementalPretaxAmount != nil {
+		object["supplemental_pretax_amount"], err = json.Marshal(a.SupplementalPretaxAmount)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'supplemental_pretax_amount': %w", err)
+		}
+	}
+
+	if a.SupplementalPretaxPercent != nil {
+		object["supplemental_pretax_percent"], err = json.Marshal(a.SupplementalPretaxPercent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'supplemental_pretax_percent': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for MemberHealthAdvocateEnrollmentDetails. Returns the specified
+// element and whether it was found
+func (a MemberHealthAdvocateEnrollmentDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for MemberHealthAdvocateEnrollmentDetails
+func (a *MemberHealthAdvocateEnrollmentDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for MemberHealthAdvocateEnrollmentDetails to handle AdditionalProperties
+func (a *MemberHealthAdvocateEnrollmentDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["benefit_description"]; found {
+		err = json.Unmarshal(raw, &a.BenefitDescription)
+		if err != nil {
+			return fmt.Errorf("error reading 'benefit_description': %w", err)
+		}
+		delete(object, "benefit_description")
+	}
+
+	if raw, found := object["membership_tier"]; found {
+		err = json.Unmarshal(raw, &a.MembershipTier)
+		if err != nil {
+			return fmt.Errorf("error reading 'membership_tier': %w", err)
+		}
+		delete(object, "membership_tier")
+	}
+
+	if raw, found := object["support_details"]; found {
+		err = json.Unmarshal(raw, &a.SupportDetails)
+		if err != nil {
+			return fmt.Errorf("error reading 'support_details': %w", err)
+		}
+		delete(object, "support_details")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for MemberHealthAdvocateEnrollmentDetails to handle AdditionalProperties
+func (a MemberHealthAdvocateEnrollmentDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.BenefitDescription != nil {
+		object["benefit_description"], err = json.Marshal(a.BenefitDescription)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'benefit_description': %w", err)
+		}
+	}
+
+	if a.MembershipTier != nil {
+		object["membership_tier"], err = json.Marshal(a.MembershipTier)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'membership_tier': %w", err)
+		}
+	}
+
+	if a.SupportDetails != nil {
+		object["support_details"], err = json.Marshal(a.SupportDetails)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'support_details': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for MemberHealthCareFlexibleSpendingAccountEnrollmentDetails. Returns the specified
+// element and whether it was found
+func (a MemberHealthCareFlexibleSpendingAccountEnrollmentDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for MemberHealthCareFlexibleSpendingAccountEnrollmentDetails
+func (a *MemberHealthCareFlexibleSpendingAccountEnrollmentDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for MemberHealthCareFlexibleSpendingAccountEnrollmentDetails to handle AdditionalProperties
+func (a *MemberHealthCareFlexibleSpendingAccountEnrollmentDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["annual_election"]; found {
+		err = json.Unmarshal(raw, &a.AnnualElection)
+		if err != nil {
+			return fmt.Errorf("error reading 'annual_election': %w", err)
+		}
+		delete(object, "annual_election")
+	}
+
+	if raw, found := object["end_date"]; found {
+		err = json.Unmarshal(raw, &a.EndDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'end_date': %w", err)
+		}
+		delete(object, "end_date")
+	}
+
+	if raw, found := object["member_monthly_cost"]; found {
+		err = json.Unmarshal(raw, &a.MemberMonthlyCost)
+		if err != nil {
+			return fmt.Errorf("error reading 'member_monthly_cost': %w", err)
+		}
+		delete(object, "member_monthly_cost")
+	}
+
+	if raw, found := object["provider"]; found {
+		err = json.Unmarshal(raw, &a.Provider)
+		if err != nil {
+			return fmt.Errorf("error reading 'provider': %w", err)
+		}
+		delete(object, "provider")
+	}
+
+	if raw, found := object["start_date"]; found {
+		err = json.Unmarshal(raw, &a.StartDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'start_date': %w", err)
+		}
+		delete(object, "start_date")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for MemberHealthCareFlexibleSpendingAccountEnrollmentDetails to handle AdditionalProperties
+func (a MemberHealthCareFlexibleSpendingAccountEnrollmentDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.AnnualElection != nil {
+		object["annual_election"], err = json.Marshal(a.AnnualElection)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'annual_election': %w", err)
+		}
+	}
+
+	if a.EndDate != nil {
+		object["end_date"], err = json.Marshal(a.EndDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'end_date': %w", err)
+		}
+	}
+
+	if a.MemberMonthlyCost != nil {
+		object["member_monthly_cost"], err = json.Marshal(a.MemberMonthlyCost)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'member_monthly_cost': %w", err)
+		}
+	}
+
+	if a.Provider != nil {
+		object["provider"], err = json.Marshal(a.Provider)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'provider': %w", err)
+		}
+	}
+
+	if a.StartDate != nil {
+		object["start_date"], err = json.Marshal(a.StartDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'start_date': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for MemberHealthCareFlexibleSpendingAccountOfferingDetails. Returns the specified
+// element and whether it was found
+func (a MemberHealthCareFlexibleSpendingAccountOfferingDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for MemberHealthCareFlexibleSpendingAccountOfferingDetails
+func (a *MemberHealthCareFlexibleSpendingAccountOfferingDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for MemberHealthCareFlexibleSpendingAccountOfferingDetails to handle AdditionalProperties
+func (a *MemberHealthCareFlexibleSpendingAccountOfferingDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["enrollment_start_date"]; found {
+		err = json.Unmarshal(raw, &a.EnrollmentStartDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'enrollment_start_date': %w", err)
+		}
+		delete(object, "enrollment_start_date")
+	}
+
+	if raw, found := object["offer_end_date"]; found {
+		err = json.Unmarshal(raw, &a.OfferEndDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'offer_end_date': %w", err)
+		}
+		delete(object, "offer_end_date")
+	}
+
+	if raw, found := object["offer_start_date"]; found {
+		err = json.Unmarshal(raw, &a.OfferStartDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'offer_start_date': %w", err)
+		}
+		delete(object, "offer_start_date")
+	}
+
+	if raw, found := object["provider"]; found {
+		err = json.Unmarshal(raw, &a.Provider)
+		if err != nil {
+			return fmt.Errorf("error reading 'provider': %w", err)
+		}
+		delete(object, "provider")
+	}
+
+	if raw, found := object["status"]; found {
+		err = json.Unmarshal(raw, &a.Status)
+		if err != nil {
+			return fmt.Errorf("error reading 'status': %w", err)
+		}
+		delete(object, "status")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for MemberHealthCareFlexibleSpendingAccountOfferingDetails to handle AdditionalProperties
+func (a MemberHealthCareFlexibleSpendingAccountOfferingDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["enrollment_start_date"], err = json.Marshal(a.EnrollmentStartDate)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'enrollment_start_date': %w", err)
+	}
+
+	if a.OfferEndDate != nil {
+		object["offer_end_date"], err = json.Marshal(a.OfferEndDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'offer_end_date': %w", err)
+		}
+	}
+
+	if a.OfferStartDate != nil {
+		object["offer_start_date"], err = json.Marshal(a.OfferStartDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'offer_start_date': %w", err)
+		}
+	}
+
+	object["provider"], err = json.Marshal(a.Provider)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'provider': %w", err)
+	}
+
+	object["status"], err = json.Marshal(a.Status)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'status': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for MemberHealthSavingsAccountEnrollmentDetails. Returns the specified
+// element and whether it was found
+func (a MemberHealthSavingsAccountEnrollmentDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for MemberHealthSavingsAccountEnrollmentDetails
+func (a *MemberHealthSavingsAccountEnrollmentDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for MemberHealthSavingsAccountEnrollmentDetails to handle AdditionalProperties
+func (a *MemberHealthSavingsAccountEnrollmentDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["company_monthly_cost"]; found {
+		err = json.Unmarshal(raw, &a.CompanyMonthlyCost)
+		if err != nil {
+			return fmt.Errorf("error reading 'company_monthly_cost': %w", err)
+		}
+		delete(object, "company_monthly_cost")
+	}
+
+	if raw, found := object["end_date"]; found {
+		err = json.Unmarshal(raw, &a.EndDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'end_date': %w", err)
+		}
+		delete(object, "end_date")
+	}
+
+	if raw, found := object["member_monthly_cost"]; found {
+		err = json.Unmarshal(raw, &a.MemberMonthlyCost)
+		if err != nil {
+			return fmt.Errorf("error reading 'member_monthly_cost': %w", err)
+		}
+		delete(object, "member_monthly_cost")
+	}
+
+	if raw, found := object["provider"]; found {
+		err = json.Unmarshal(raw, &a.Provider)
+		if err != nil {
+			return fmt.Errorf("error reading 'provider': %w", err)
+		}
+		delete(object, "provider")
+	}
+
+	if raw, found := object["start_date"]; found {
+		err = json.Unmarshal(raw, &a.StartDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'start_date': %w", err)
+		}
+		delete(object, "start_date")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for MemberHealthSavingsAccountEnrollmentDetails to handle AdditionalProperties
+func (a MemberHealthSavingsAccountEnrollmentDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.CompanyMonthlyCost != nil {
+		object["company_monthly_cost"], err = json.Marshal(a.CompanyMonthlyCost)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'company_monthly_cost': %w", err)
+		}
+	}
+
+	if a.EndDate != nil {
+		object["end_date"], err = json.Marshal(a.EndDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'end_date': %w", err)
+		}
+	}
+
+	if a.MemberMonthlyCost != nil {
+		object["member_monthly_cost"], err = json.Marshal(a.MemberMonthlyCost)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'member_monthly_cost': %w", err)
+		}
+	}
+
+	if a.Provider != nil {
+		object["provider"], err = json.Marshal(a.Provider)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'provider': %w", err)
+		}
+	}
+
+	if a.StartDate != nil {
+		object["start_date"], err = json.Marshal(a.StartDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'start_date': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for MemberHealthSavingsAccountOfferingDetails. Returns the specified
+// element and whether it was found
+func (a MemberHealthSavingsAccountOfferingDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for MemberHealthSavingsAccountOfferingDetails
+func (a *MemberHealthSavingsAccountOfferingDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for MemberHealthSavingsAccountOfferingDetails to handle AdditionalProperties
+func (a *MemberHealthSavingsAccountOfferingDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["enrollment_end_date"]; found {
+		err = json.Unmarshal(raw, &a.EnrollmentEndDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'enrollment_end_date': %w", err)
+		}
+		delete(object, "enrollment_end_date")
+	}
+
+	if raw, found := object["enrollment_start_date"]; found {
+		err = json.Unmarshal(raw, &a.EnrollmentStartDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'enrollment_start_date': %w", err)
+		}
+		delete(object, "enrollment_start_date")
+	}
+
+	if raw, found := object["offer_end_date"]; found {
+		err = json.Unmarshal(raw, &a.OfferEndDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'offer_end_date': %w", err)
+		}
+		delete(object, "offer_end_date")
+	}
+
+	if raw, found := object["offer_start_date"]; found {
+		err = json.Unmarshal(raw, &a.OfferStartDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'offer_start_date': %w", err)
+		}
+		delete(object, "offer_start_date")
+	}
+
+	if raw, found := object["provider"]; found {
+		err = json.Unmarshal(raw, &a.Provider)
+		if err != nil {
+			return fmt.Errorf("error reading 'provider': %w", err)
+		}
+		delete(object, "provider")
+	}
+
+	if raw, found := object["status"]; found {
+		err = json.Unmarshal(raw, &a.Status)
+		if err != nil {
+			return fmt.Errorf("error reading 'status': %w", err)
+		}
+		delete(object, "status")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for MemberHealthSavingsAccountOfferingDetails to handle AdditionalProperties
+func (a MemberHealthSavingsAccountOfferingDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.EnrollmentEndDate != nil {
+		object["enrollment_end_date"], err = json.Marshal(a.EnrollmentEndDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'enrollment_end_date': %w", err)
+		}
+	}
+
+	object["enrollment_start_date"], err = json.Marshal(a.EnrollmentStartDate)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'enrollment_start_date': %w", err)
+	}
+
+	if a.OfferEndDate != nil {
+		object["offer_end_date"], err = json.Marshal(a.OfferEndDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'offer_end_date': %w", err)
+		}
+	}
+
+	if a.OfferStartDate != nil {
+		object["offer_start_date"], err = json.Marshal(a.OfferStartDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'offer_start_date': %w", err)
+		}
+	}
+
+	object["provider"], err = json.Marshal(a.Provider)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'provider': %w", err)
+	}
+
+	object["status"], err = json.Marshal(a.Status)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'status': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for MemberKindbodyEnrollmentDetails. Returns the specified
+// element and whether it was found
+func (a MemberKindbodyEnrollmentDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for MemberKindbodyEnrollmentDetails
+func (a *MemberKindbodyEnrollmentDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for MemberKindbodyEnrollmentDetails to handle AdditionalProperties
+func (a *MemberKindbodyEnrollmentDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["benefit_description"]; found {
+		err = json.Unmarshal(raw, &a.BenefitDescription)
+		if err != nil {
+			return fmt.Errorf("error reading 'benefit_description': %w", err)
+		}
+		delete(object, "benefit_description")
+	}
+
+	if raw, found := object["membership_tier"]; found {
+		err = json.Unmarshal(raw, &a.MembershipTier)
+		if err != nil {
+			return fmt.Errorf("error reading 'membership_tier': %w", err)
+		}
+		delete(object, "membership_tier")
+	}
+
+	if raw, found := object["support_details"]; found {
+		err = json.Unmarshal(raw, &a.SupportDetails)
+		if err != nil {
+			return fmt.Errorf("error reading 'support_details': %w", err)
+		}
+		delete(object, "support_details")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for MemberKindbodyEnrollmentDetails to handle AdditionalProperties
+func (a MemberKindbodyEnrollmentDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.BenefitDescription != nil {
+		object["benefit_description"], err = json.Marshal(a.BenefitDescription)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'benefit_description': %w", err)
+		}
+	}
+
+	if a.MembershipTier != nil {
+		object["membership_tier"], err = json.Marshal(a.MembershipTier)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'membership_tier': %w", err)
+		}
+	}
+
+	if a.SupportDetails != nil {
+		object["support_details"], err = json.Marshal(a.SupportDetails)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'support_details': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for MemberLifeAddInsuranceEnrollmentDetails. Returns the specified
+// element and whether it was found
+func (a MemberLifeAddInsuranceEnrollmentDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for MemberLifeAddInsuranceEnrollmentDetails
+func (a *MemberLifeAddInsuranceEnrollmentDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for MemberLifeAddInsuranceEnrollmentDetails to handle AdditionalProperties
+func (a *MemberLifeAddInsuranceEnrollmentDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["coverage_type"]; found {
+		err = json.Unmarshal(raw, &a.CoverageType)
+		if err != nil {
+			return fmt.Errorf("error reading 'coverage_type': %w", err)
+		}
+		delete(object, "coverage_type")
+	}
+
+	if raw, found := object["member_monthly_cost"]; found {
+		err = json.Unmarshal(raw, &a.MemberMonthlyCost)
+		if err != nil {
+			return fmt.Errorf("error reading 'member_monthly_cost': %w", err)
+		}
+		delete(object, "member_monthly_cost")
+	}
+
+	if raw, found := object["policy_amount"]; found {
+		err = json.Unmarshal(raw, &a.PolicyAmount)
+		if err != nil {
+			return fmt.Errorf("error reading 'policy_amount': %w", err)
+		}
+		delete(object, "policy_amount")
+	}
+
+	if raw, found := object["provider"]; found {
+		err = json.Unmarshal(raw, &a.Provider)
+		if err != nil {
+			return fmt.Errorf("error reading 'provider': %w", err)
+		}
+		delete(object, "provider")
+	}
+
+	if raw, found := object["start_date"]; found {
+		err = json.Unmarshal(raw, &a.StartDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'start_date': %w", err)
+		}
+		delete(object, "start_date")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for MemberLifeAddInsuranceEnrollmentDetails to handle AdditionalProperties
+func (a MemberLifeAddInsuranceEnrollmentDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.CoverageType != nil {
+		object["coverage_type"], err = json.Marshal(a.CoverageType)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'coverage_type': %w", err)
+		}
+	}
+
+	if a.MemberMonthlyCost != nil {
+		object["member_monthly_cost"], err = json.Marshal(a.MemberMonthlyCost)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'member_monthly_cost': %w", err)
+		}
+	}
+
+	if a.PolicyAmount != nil {
+		object["policy_amount"], err = json.Marshal(a.PolicyAmount)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'policy_amount': %w", err)
+		}
+	}
+
+	if a.Provider != nil {
+		object["provider"], err = json.Marshal(a.Provider)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'provider': %w", err)
+		}
+	}
+
+	if a.StartDate != nil {
+		object["start_date"], err = json.Marshal(a.StartDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'start_date': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for MemberLongTermDisabilityEnrollmentDetails. Returns the specified
+// element and whether it was found
+func (a MemberLongTermDisabilityEnrollmentDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for MemberLongTermDisabilityEnrollmentDetails
+func (a *MemberLongTermDisabilityEnrollmentDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for MemberLongTermDisabilityEnrollmentDetails to handle AdditionalProperties
+func (a *MemberLongTermDisabilityEnrollmentDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["end_date"]; found {
+		err = json.Unmarshal(raw, &a.EndDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'end_date': %w", err)
+		}
+		delete(object, "end_date")
+	}
+
+	if raw, found := object["max_benefit_amount"]; found {
+		err = json.Unmarshal(raw, &a.MaxBenefitAmount)
+		if err != nil {
+			return fmt.Errorf("error reading 'max_benefit_amount': %w", err)
+		}
+		delete(object, "max_benefit_amount")
+	}
+
+	if raw, found := object["provider"]; found {
+		err = json.Unmarshal(raw, &a.Provider)
+		if err != nil {
+			return fmt.Errorf("error reading 'provider': %w", err)
+		}
+		delete(object, "provider")
+	}
+
+	if raw, found := object["start_date"]; found {
+		err = json.Unmarshal(raw, &a.StartDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'start_date': %w", err)
+		}
+		delete(object, "start_date")
+	}
+
+	if raw, found := object["status"]; found {
+		err = json.Unmarshal(raw, &a.Status)
+		if err != nil {
+			return fmt.Errorf("error reading 'status': %w", err)
+		}
+		delete(object, "status")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for MemberLongTermDisabilityEnrollmentDetails to handle AdditionalProperties
+func (a MemberLongTermDisabilityEnrollmentDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.EndDate != nil {
+		object["end_date"], err = json.Marshal(a.EndDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'end_date': %w", err)
+		}
+	}
+
+	if a.MaxBenefitAmount != nil {
+		object["max_benefit_amount"], err = json.Marshal(a.MaxBenefitAmount)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'max_benefit_amount': %w", err)
+		}
+	}
+
+	if a.Provider != nil {
+		object["provider"], err = json.Marshal(a.Provider)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'provider': %w", err)
+		}
+	}
+
+	if a.StartDate != nil {
+		object["start_date"], err = json.Marshal(a.StartDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'start_date': %w", err)
+		}
+	}
+
+	if a.Status != nil {
+		object["status"], err = json.Marshal(a.Status)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'status': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for MemberNewYorkDisabilityLawInsuranceEnrollmentDetails. Returns the specified
+// element and whether it was found
+func (a MemberNewYorkDisabilityLawInsuranceEnrollmentDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for MemberNewYorkDisabilityLawInsuranceEnrollmentDetails
+func (a *MemberNewYorkDisabilityLawInsuranceEnrollmentDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for MemberNewYorkDisabilityLawInsuranceEnrollmentDetails to handle AdditionalProperties
+func (a *MemberNewYorkDisabilityLawInsuranceEnrollmentDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["benefit_amount"]; found {
+		err = json.Unmarshal(raw, &a.BenefitAmount)
+		if err != nil {
+			return fmt.Errorf("error reading 'benefit_amount': %w", err)
+		}
+		delete(object, "benefit_amount")
+	}
+
+	if raw, found := object["claims_filing_url"]; found {
+		err = json.Unmarshal(raw, &a.ClaimsFilingURL)
+		if err != nil {
+			return fmt.Errorf("error reading 'claims_filing_url': %w", err)
+		}
+		delete(object, "claims_filing_url")
+	}
+
+	if raw, found := object["member_monthly_cost"]; found {
+		err = json.Unmarshal(raw, &a.MemberMonthlyCost)
+		if err != nil {
+			return fmt.Errorf("error reading 'member_monthly_cost': %w", err)
+		}
+		delete(object, "member_monthly_cost")
+	}
+
+	if raw, found := object["start_date"]; found {
+		err = json.Unmarshal(raw, &a.StartDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'start_date': %w", err)
+		}
+		delete(object, "start_date")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for MemberNewYorkDisabilityLawInsuranceEnrollmentDetails to handle AdditionalProperties
+func (a MemberNewYorkDisabilityLawInsuranceEnrollmentDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.BenefitAmount != nil {
+		object["benefit_amount"], err = json.Marshal(a.BenefitAmount)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'benefit_amount': %w", err)
+		}
+	}
+
+	if a.ClaimsFilingURL != nil {
+		object["claims_filing_url"], err = json.Marshal(a.ClaimsFilingURL)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'claims_filing_url': %w", err)
+		}
+	}
+
+	if a.MemberMonthlyCost != nil {
+		object["member_monthly_cost"], err = json.Marshal(a.MemberMonthlyCost)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'member_monthly_cost': %w", err)
+		}
+	}
+
+	if a.StartDate != nil {
+		object["start_date"], err = json.Marshal(a.StartDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'start_date': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for MemberNewYorkPaidFamilyLeaveEnrollmentDetails. Returns the specified
+// element and whether it was found
+func (a MemberNewYorkPaidFamilyLeaveEnrollmentDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for MemberNewYorkPaidFamilyLeaveEnrollmentDetails
+func (a *MemberNewYorkPaidFamilyLeaveEnrollmentDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for MemberNewYorkPaidFamilyLeaveEnrollmentDetails to handle AdditionalProperties
+func (a *MemberNewYorkPaidFamilyLeaveEnrollmentDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["claims_filing_url"]; found {
+		err = json.Unmarshal(raw, &a.ClaimsFilingURL)
+		if err != nil {
+			return fmt.Errorf("error reading 'claims_filing_url': %w", err)
+		}
+		delete(object, "claims_filing_url")
+	}
+
+	if raw, found := object["max_annual_member_contribution"]; found {
+		err = json.Unmarshal(raw, &a.MaxAnnualMemberContribution)
+		if err != nil {
+			return fmt.Errorf("error reading 'max_annual_member_contribution': %w", err)
+		}
+		delete(object, "max_annual_member_contribution")
+	}
+
+	if raw, found := object["max_benefit_amount"]; found {
+		err = json.Unmarshal(raw, &a.MaxBenefitAmount)
+		if err != nil {
+			return fmt.Errorf("error reading 'max_benefit_amount': %w", err)
+		}
+		delete(object, "max_benefit_amount")
+	}
+
+	if raw, found := object["rate"]; found {
+		err = json.Unmarshal(raw, &a.Rate)
+		if err != nil {
+			return fmt.Errorf("error reading 'rate': %w", err)
+		}
+		delete(object, "rate")
+	}
+
+	if raw, found := object["start_date"]; found {
+		err = json.Unmarshal(raw, &a.StartDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'start_date': %w", err)
+		}
+		delete(object, "start_date")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for MemberNewYorkPaidFamilyLeaveEnrollmentDetails to handle AdditionalProperties
+func (a MemberNewYorkPaidFamilyLeaveEnrollmentDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.ClaimsFilingURL != nil {
+		object["claims_filing_url"], err = json.Marshal(a.ClaimsFilingURL)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'claims_filing_url': %w", err)
+		}
+	}
+
+	if a.MaxAnnualMemberContribution != nil {
+		object["max_annual_member_contribution"], err = json.Marshal(a.MaxAnnualMemberContribution)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'max_annual_member_contribution': %w", err)
+		}
+	}
+
+	if a.MaxBenefitAmount != nil {
+		object["max_benefit_amount"], err = json.Marshal(a.MaxBenefitAmount)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'max_benefit_amount': %w", err)
+		}
+	}
+
+	if a.Rate != nil {
+		object["rate"], err = json.Marshal(a.Rate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'rate': %w", err)
+		}
+	}
+
+	if a.StartDate != nil {
+		object["start_date"], err = json.Marshal(a.StartDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'start_date': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for MemberOneMedicalEnrollmentDetails. Returns the specified
+// element and whether it was found
+func (a MemberOneMedicalEnrollmentDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for MemberOneMedicalEnrollmentDetails
+func (a *MemberOneMedicalEnrollmentDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for MemberOneMedicalEnrollmentDetails to handle AdditionalProperties
+func (a *MemberOneMedicalEnrollmentDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["benefit_description"]; found {
+		err = json.Unmarshal(raw, &a.BenefitDescription)
+		if err != nil {
+			return fmt.Errorf("error reading 'benefit_description': %w", err)
+		}
+		delete(object, "benefit_description")
+	}
+
+	if raw, found := object["membership_tier"]; found {
+		err = json.Unmarshal(raw, &a.MembershipTier)
+		if err != nil {
+			return fmt.Errorf("error reading 'membership_tier': %w", err)
+		}
+		delete(object, "membership_tier")
+	}
+
+	if raw, found := object["support_details"]; found {
+		err = json.Unmarshal(raw, &a.SupportDetails)
+		if err != nil {
+			return fmt.Errorf("error reading 'support_details': %w", err)
+		}
+		delete(object, "support_details")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for MemberOneMedicalEnrollmentDetails to handle AdditionalProperties
+func (a MemberOneMedicalEnrollmentDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.BenefitDescription != nil {
+		object["benefit_description"], err = json.Marshal(a.BenefitDescription)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'benefit_description': %w", err)
+		}
+	}
+
+	if a.MembershipTier != nil {
+		object["membership_tier"], err = json.Marshal(a.MembershipTier)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'membership_tier': %w", err)
+		}
+	}
+
+	if a.SupportDetails != nil {
+		object["support_details"], err = json.Marshal(a.SupportDetails)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'support_details': %w", err)
+		}
+	}
+
 	for fieldName, field := range a.AdditionalProperties {
 		object[fieldName], err = json.Marshal(field)
 		if err != nil {
@@ -7578,6 +21212,889 @@ func (a MemberPay) MarshalJSON() ([]byte, error) {
 	object["pay_currency"], err = json.Marshal(a.PayCurrency)
 	if err != nil {
 		return nil, fmt.Errorf("error marshaling 'pay_currency': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for MemberPelotonEnrollmentDetails. Returns the specified
+// element and whether it was found
+func (a MemberPelotonEnrollmentDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for MemberPelotonEnrollmentDetails
+func (a *MemberPelotonEnrollmentDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for MemberPelotonEnrollmentDetails to handle AdditionalProperties
+func (a *MemberPelotonEnrollmentDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["benefit_description"]; found {
+		err = json.Unmarshal(raw, &a.BenefitDescription)
+		if err != nil {
+			return fmt.Errorf("error reading 'benefit_description': %w", err)
+		}
+		delete(object, "benefit_description")
+	}
+
+	if raw, found := object["membership_tier"]; found {
+		err = json.Unmarshal(raw, &a.MembershipTier)
+		if err != nil {
+			return fmt.Errorf("error reading 'membership_tier': %w", err)
+		}
+		delete(object, "membership_tier")
+	}
+
+	if raw, found := object["support_details"]; found {
+		err = json.Unmarshal(raw, &a.SupportDetails)
+		if err != nil {
+			return fmt.Errorf("error reading 'support_details': %w", err)
+		}
+		delete(object, "support_details")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for MemberPelotonEnrollmentDetails to handle AdditionalProperties
+func (a MemberPelotonEnrollmentDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.BenefitDescription != nil {
+		object["benefit_description"], err = json.Marshal(a.BenefitDescription)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'benefit_description': %w", err)
+		}
+	}
+
+	if a.MembershipTier != nil {
+		object["membership_tier"], err = json.Marshal(a.MembershipTier)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'membership_tier': %w", err)
+		}
+	}
+
+	if a.SupportDetails != nil {
+		object["support_details"], err = json.Marshal(a.SupportDetails)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'support_details': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for MemberPelotonOfferingDetails. Returns the specified
+// element and whether it was found
+func (a MemberPelotonOfferingDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for MemberPelotonOfferingDetails
+func (a *MemberPelotonOfferingDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for MemberPelotonOfferingDetails to handle AdditionalProperties
+func (a *MemberPelotonOfferingDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["benefit_description"]; found {
+		err = json.Unmarshal(raw, &a.BenefitDescription)
+		if err != nil {
+			return fmt.Errorf("error reading 'benefit_description': %w", err)
+		}
+		delete(object, "benefit_description")
+	}
+
+	if raw, found := object["enrollment_path"]; found {
+		err = json.Unmarshal(raw, &a.EnrollmentPath)
+		if err != nil {
+			return fmt.Errorf("error reading 'enrollment_path': %w", err)
+		}
+		delete(object, "enrollment_path")
+	}
+
+	if raw, found := object["membership_tier"]; found {
+		err = json.Unmarshal(raw, &a.MembershipTier)
+		if err != nil {
+			return fmt.Errorf("error reading 'membership_tier': %w", err)
+		}
+		delete(object, "membership_tier")
+	}
+
+	if raw, found := object["support_details"]; found {
+		err = json.Unmarshal(raw, &a.SupportDetails)
+		if err != nil {
+			return fmt.Errorf("error reading 'support_details': %w", err)
+		}
+		delete(object, "support_details")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for MemberPelotonOfferingDetails to handle AdditionalProperties
+func (a MemberPelotonOfferingDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["benefit_description"], err = json.Marshal(a.BenefitDescription)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'benefit_description': %w", err)
+	}
+
+	object["enrollment_path"], err = json.Marshal(a.EnrollmentPath)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'enrollment_path': %w", err)
+	}
+
+	object["membership_tier"], err = json.Marshal(a.MembershipTier)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'membership_tier': %w", err)
+	}
+
+	object["support_details"], err = json.Marshal(a.SupportDetails)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'support_details': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for MemberPetBenefitEnrollmentDetails. Returns the specified
+// element and whether it was found
+func (a MemberPetBenefitEnrollmentDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for MemberPetBenefitEnrollmentDetails
+func (a *MemberPetBenefitEnrollmentDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for MemberPetBenefitEnrollmentDetails to handle AdditionalProperties
+func (a *MemberPetBenefitEnrollmentDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["provider"]; found {
+		err = json.Unmarshal(raw, &a.Provider)
+		if err != nil {
+			return fmt.Errorf("error reading 'provider': %w", err)
+		}
+		delete(object, "provider")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for MemberPetBenefitEnrollmentDetails to handle AdditionalProperties
+func (a MemberPetBenefitEnrollmentDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.Provider != nil {
+		object["provider"], err = json.Marshal(a.Provider)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'provider': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for MemberRetirement401KEnrollmentDetails. Returns the specified
+// element and whether it was found
+func (a MemberRetirement401KEnrollmentDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for MemberRetirement401KEnrollmentDetails
+func (a *MemberRetirement401KEnrollmentDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for MemberRetirement401KEnrollmentDetails to handle AdditionalProperties
+func (a *MemberRetirement401KEnrollmentDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["contributions"]; found {
+		err = json.Unmarshal(raw, &a.Contributions)
+		if err != nil {
+			return fmt.Errorf("error reading 'contributions': %w", err)
+		}
+		delete(object, "contributions")
+	}
+
+	if raw, found := object["provider"]; found {
+		err = json.Unmarshal(raw, &a.Provider)
+		if err != nil {
+			return fmt.Errorf("error reading 'provider': %w", err)
+		}
+		delete(object, "provider")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for MemberRetirement401KEnrollmentDetails to handle AdditionalProperties
+func (a MemberRetirement401KEnrollmentDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.Contributions != nil {
+		object["contributions"], err = json.Marshal(a.Contributions)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'contributions': %w", err)
+		}
+	}
+
+	if a.Provider != nil {
+		object["provider"], err = json.Marshal(a.Provider)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'provider': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for MemberRetirement401KOfferingDetails. Returns the specified
+// element and whether it was found
+func (a MemberRetirement401KOfferingDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for MemberRetirement401KOfferingDetails
+func (a *MemberRetirement401KOfferingDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for MemberRetirement401KOfferingDetails to handle AdditionalProperties
+func (a *MemberRetirement401KOfferingDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["company_has_match"]; found {
+		err = json.Unmarshal(raw, &a.CompanyHasMatch)
+		if err != nil {
+			return fmt.Errorf("error reading 'company_has_match': %w", err)
+		}
+		delete(object, "company_has_match")
+	}
+
+	if raw, found := object["provider"]; found {
+		err = json.Unmarshal(raw, &a.Provider)
+		if err != nil {
+			return fmt.Errorf("error reading 'provider': %w", err)
+		}
+		delete(object, "provider")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for MemberRetirement401KOfferingDetails to handle AdditionalProperties
+func (a MemberRetirement401KOfferingDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.CompanyHasMatch != nil {
+		object["company_has_match"], err = json.Marshal(a.CompanyHasMatch)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'company_has_match': %w", err)
+		}
+	}
+
+	object["provider"], err = json.Marshal(a.Provider)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'provider': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for MemberShortTermDisabilityEnrollmentDetails. Returns the specified
+// element and whether it was found
+func (a MemberShortTermDisabilityEnrollmentDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for MemberShortTermDisabilityEnrollmentDetails
+func (a *MemberShortTermDisabilityEnrollmentDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for MemberShortTermDisabilityEnrollmentDetails to handle AdditionalProperties
+func (a *MemberShortTermDisabilityEnrollmentDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["end_date"]; found {
+		err = json.Unmarshal(raw, &a.EndDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'end_date': %w", err)
+		}
+		delete(object, "end_date")
+	}
+
+	if raw, found := object["max_benefit_amount"]; found {
+		err = json.Unmarshal(raw, &a.MaxBenefitAmount)
+		if err != nil {
+			return fmt.Errorf("error reading 'max_benefit_amount': %w", err)
+		}
+		delete(object, "max_benefit_amount")
+	}
+
+	if raw, found := object["provider"]; found {
+		err = json.Unmarshal(raw, &a.Provider)
+		if err != nil {
+			return fmt.Errorf("error reading 'provider': %w", err)
+		}
+		delete(object, "provider")
+	}
+
+	if raw, found := object["start_date"]; found {
+		err = json.Unmarshal(raw, &a.StartDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'start_date': %w", err)
+		}
+		delete(object, "start_date")
+	}
+
+	if raw, found := object["status"]; found {
+		err = json.Unmarshal(raw, &a.Status)
+		if err != nil {
+			return fmt.Errorf("error reading 'status': %w", err)
+		}
+		delete(object, "status")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for MemberShortTermDisabilityEnrollmentDetails to handle AdditionalProperties
+func (a MemberShortTermDisabilityEnrollmentDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.EndDate != nil {
+		object["end_date"], err = json.Marshal(a.EndDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'end_date': %w", err)
+		}
+	}
+
+	if a.MaxBenefitAmount != nil {
+		object["max_benefit_amount"], err = json.Marshal(a.MaxBenefitAmount)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'max_benefit_amount': %w", err)
+		}
+	}
+
+	if a.Provider != nil {
+		object["provider"], err = json.Marshal(a.Provider)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'provider': %w", err)
+		}
+	}
+
+	if a.StartDate != nil {
+		object["start_date"], err = json.Marshal(a.StartDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'start_date': %w", err)
+		}
+	}
+
+	if a.Status != nil {
+		object["status"], err = json.Marshal(a.Status)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'status': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for MemberSupplementalLifeInsuranceEnrollmentDetails. Returns the specified
+// element and whether it was found
+func (a MemberSupplementalLifeInsuranceEnrollmentDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for MemberSupplementalLifeInsuranceEnrollmentDetails
+func (a *MemberSupplementalLifeInsuranceEnrollmentDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for MemberSupplementalLifeInsuranceEnrollmentDetails to handle AdditionalProperties
+func (a *MemberSupplementalLifeInsuranceEnrollmentDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["member_monthly_cost"]; found {
+		err = json.Unmarshal(raw, &a.MemberMonthlyCost)
+		if err != nil {
+			return fmt.Errorf("error reading 'member_monthly_cost': %w", err)
+		}
+		delete(object, "member_monthly_cost")
+	}
+
+	if raw, found := object["plan_type"]; found {
+		err = json.Unmarshal(raw, &a.PlanType)
+		if err != nil {
+			return fmt.Errorf("error reading 'plan_type': %w", err)
+		}
+		delete(object, "plan_type")
+	}
+
+	if raw, found := object["policy_amount"]; found {
+		err = json.Unmarshal(raw, &a.PolicyAmount)
+		if err != nil {
+			return fmt.Errorf("error reading 'policy_amount': %w", err)
+		}
+		delete(object, "policy_amount")
+	}
+
+	if raw, found := object["provider"]; found {
+		err = json.Unmarshal(raw, &a.Provider)
+		if err != nil {
+			return fmt.Errorf("error reading 'provider': %w", err)
+		}
+		delete(object, "provider")
+	}
+
+	if raw, found := object["start_date"]; found {
+		err = json.Unmarshal(raw, &a.StartDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'start_date': %w", err)
+		}
+		delete(object, "start_date")
+	}
+
+	if raw, found := object["status"]; found {
+		err = json.Unmarshal(raw, &a.Status)
+		if err != nil {
+			return fmt.Errorf("error reading 'status': %w", err)
+		}
+		delete(object, "status")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for MemberSupplementalLifeInsuranceEnrollmentDetails to handle AdditionalProperties
+func (a MemberSupplementalLifeInsuranceEnrollmentDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.MemberMonthlyCost != nil {
+		object["member_monthly_cost"], err = json.Marshal(a.MemberMonthlyCost)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'member_monthly_cost': %w", err)
+		}
+	}
+
+	if a.PlanType != nil {
+		object["plan_type"], err = json.Marshal(a.PlanType)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'plan_type': %w", err)
+		}
+	}
+
+	if a.PolicyAmount != nil {
+		object["policy_amount"], err = json.Marshal(a.PolicyAmount)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'policy_amount': %w", err)
+		}
+	}
+
+	if a.Provider != nil {
+		object["provider"], err = json.Marshal(a.Provider)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'provider': %w", err)
+		}
+	}
+
+	if a.StartDate != nil {
+		object["start_date"], err = json.Marshal(a.StartDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'start_date': %w", err)
+		}
+	}
+
+	if a.Status != nil {
+		object["status"], err = json.Marshal(a.Status)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'status': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for MemberSupplementalLifeOfferingDetails. Returns the specified
+// element and whether it was found
+func (a MemberSupplementalLifeOfferingDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for MemberSupplementalLifeOfferingDetails
+func (a *MemberSupplementalLifeOfferingDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for MemberSupplementalLifeOfferingDetails to handle AdditionalProperties
+func (a *MemberSupplementalLifeOfferingDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["enroll_by_date"]; found {
+		err = json.Unmarshal(raw, &a.EnrollByDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'enroll_by_date': %w", err)
+		}
+		delete(object, "enroll_by_date")
+	}
+
+	if raw, found := object["future"]; found {
+		err = json.Unmarshal(raw, &a.Future)
+		if err != nil {
+			return fmt.Errorf("error reading 'future': %w", err)
+		}
+		delete(object, "future")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for MemberSupplementalLifeOfferingDetails to handle AdditionalProperties
+func (a MemberSupplementalLifeOfferingDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["enroll_by_date"], err = json.Marshal(a.EnrollByDate)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'enroll_by_date': %w", err)
+	}
+
+	object["future"], err = json.Marshal(a.Future)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'future': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for MemberTalkspaceEnrollmentDetails. Returns the specified
+// element and whether it was found
+func (a MemberTalkspaceEnrollmentDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for MemberTalkspaceEnrollmentDetails
+func (a *MemberTalkspaceEnrollmentDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for MemberTalkspaceEnrollmentDetails to handle AdditionalProperties
+func (a *MemberTalkspaceEnrollmentDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["benefit_description"]; found {
+		err = json.Unmarshal(raw, &a.BenefitDescription)
+		if err != nil {
+			return fmt.Errorf("error reading 'benefit_description': %w", err)
+		}
+		delete(object, "benefit_description")
+	}
+
+	if raw, found := object["membership_tier"]; found {
+		err = json.Unmarshal(raw, &a.MembershipTier)
+		if err != nil {
+			return fmt.Errorf("error reading 'membership_tier': %w", err)
+		}
+		delete(object, "membership_tier")
+	}
+
+	if raw, found := object["support_details"]; found {
+		err = json.Unmarshal(raw, &a.SupportDetails)
+		if err != nil {
+			return fmt.Errorf("error reading 'support_details': %w", err)
+		}
+		delete(object, "support_details")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for MemberTalkspaceEnrollmentDetails to handle AdditionalProperties
+func (a MemberTalkspaceEnrollmentDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.BenefitDescription != nil {
+		object["benefit_description"], err = json.Marshal(a.BenefitDescription)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'benefit_description': %w", err)
+		}
+	}
+
+	if a.MembershipTier != nil {
+		object["membership_tier"], err = json.Marshal(a.MembershipTier)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'membership_tier': %w", err)
+		}
+	}
+
+	if a.SupportDetails != nil {
+		object["support_details"], err = json.Marshal(a.SupportDetails)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'support_details': %w", err)
+		}
 	}
 
 	for fieldName, field := range a.AdditionalProperties {
@@ -7714,6 +22231,614 @@ func (a MemberTaxIDUS) MarshalJSON() ([]byte, error) {
 		if err != nil {
 			return nil, fmt.Errorf("error marshaling 'ssn': %w", err)
 		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for MemberTeladocEnrollmentDetails. Returns the specified
+// element and whether it was found
+func (a MemberTeladocEnrollmentDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for MemberTeladocEnrollmentDetails
+func (a *MemberTeladocEnrollmentDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for MemberTeladocEnrollmentDetails to handle AdditionalProperties
+func (a *MemberTeladocEnrollmentDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["benefit_description"]; found {
+		err = json.Unmarshal(raw, &a.BenefitDescription)
+		if err != nil {
+			return fmt.Errorf("error reading 'benefit_description': %w", err)
+		}
+		delete(object, "benefit_description")
+	}
+
+	if raw, found := object["membership_tier"]; found {
+		err = json.Unmarshal(raw, &a.MembershipTier)
+		if err != nil {
+			return fmt.Errorf("error reading 'membership_tier': %w", err)
+		}
+		delete(object, "membership_tier")
+	}
+
+	if raw, found := object["support_details"]; found {
+		err = json.Unmarshal(raw, &a.SupportDetails)
+		if err != nil {
+			return fmt.Errorf("error reading 'support_details': %w", err)
+		}
+		delete(object, "support_details")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for MemberTeladocEnrollmentDetails to handle AdditionalProperties
+func (a MemberTeladocEnrollmentDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.BenefitDescription != nil {
+		object["benefit_description"], err = json.Marshal(a.BenefitDescription)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'benefit_description': %w", err)
+		}
+	}
+
+	if a.MembershipTier != nil {
+		object["membership_tier"], err = json.Marshal(a.MembershipTier)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'membership_tier': %w", err)
+		}
+	}
+
+	if a.SupportDetails != nil {
+		object["support_details"], err = json.Marshal(a.SupportDetails)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'support_details': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for MemberVoluntaryLTDOfferingDetails. Returns the specified
+// element and whether it was found
+func (a MemberVoluntaryLTDOfferingDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for MemberVoluntaryLTDOfferingDetails
+func (a *MemberVoluntaryLTDOfferingDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for MemberVoluntaryLTDOfferingDetails to handle AdditionalProperties
+func (a *MemberVoluntaryLTDOfferingDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["enroll_by_date"]; found {
+		err = json.Unmarshal(raw, &a.EnrollByDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'enroll_by_date': %w", err)
+		}
+		delete(object, "enroll_by_date")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for MemberVoluntaryLTDOfferingDetails to handle AdditionalProperties
+func (a MemberVoluntaryLTDOfferingDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["enroll_by_date"], err = json.Marshal(a.EnrollByDate)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'enroll_by_date': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for MemberVoluntaryLongTermDisabilityEnrollmentDetails. Returns the specified
+// element and whether it was found
+func (a MemberVoluntaryLongTermDisabilityEnrollmentDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for MemberVoluntaryLongTermDisabilityEnrollmentDetails
+func (a *MemberVoluntaryLongTermDisabilityEnrollmentDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for MemberVoluntaryLongTermDisabilityEnrollmentDetails to handle AdditionalProperties
+func (a *MemberVoluntaryLongTermDisabilityEnrollmentDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["coverage_description"]; found {
+		err = json.Unmarshal(raw, &a.CoverageDescription)
+		if err != nil {
+			return fmt.Errorf("error reading 'coverage_description': %w", err)
+		}
+		delete(object, "coverage_description")
+	}
+
+	if raw, found := object["member_monthly_cost"]; found {
+		err = json.Unmarshal(raw, &a.MemberMonthlyCost)
+		if err != nil {
+			return fmt.Errorf("error reading 'member_monthly_cost': %w", err)
+		}
+		delete(object, "member_monthly_cost")
+	}
+
+	if raw, found := object["plan_url"]; found {
+		err = json.Unmarshal(raw, &a.PlanURL)
+		if err != nil {
+			return fmt.Errorf("error reading 'plan_url': %w", err)
+		}
+		delete(object, "plan_url")
+	}
+
+	if raw, found := object["provider"]; found {
+		err = json.Unmarshal(raw, &a.Provider)
+		if err != nil {
+			return fmt.Errorf("error reading 'provider': %w", err)
+		}
+		delete(object, "provider")
+	}
+
+	if raw, found := object["start_date"]; found {
+		err = json.Unmarshal(raw, &a.StartDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'start_date': %w", err)
+		}
+		delete(object, "start_date")
+	}
+
+	if raw, found := object["status"]; found {
+		err = json.Unmarshal(raw, &a.Status)
+		if err != nil {
+			return fmt.Errorf("error reading 'status': %w", err)
+		}
+		delete(object, "status")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for MemberVoluntaryLongTermDisabilityEnrollmentDetails to handle AdditionalProperties
+func (a MemberVoluntaryLongTermDisabilityEnrollmentDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.CoverageDescription != nil {
+		object["coverage_description"], err = json.Marshal(a.CoverageDescription)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'coverage_description': %w", err)
+		}
+	}
+
+	if a.MemberMonthlyCost != nil {
+		object["member_monthly_cost"], err = json.Marshal(a.MemberMonthlyCost)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'member_monthly_cost': %w", err)
+		}
+	}
+
+	if a.PlanURL != nil {
+		object["plan_url"], err = json.Marshal(a.PlanURL)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'plan_url': %w", err)
+		}
+	}
+
+	if a.Provider != nil {
+		object["provider"], err = json.Marshal(a.Provider)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'provider': %w", err)
+		}
+	}
+
+	if a.StartDate != nil {
+		object["start_date"], err = json.Marshal(a.StartDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'start_date': %w", err)
+		}
+	}
+
+	if a.Status != nil {
+		object["status"], err = json.Marshal(a.Status)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'status': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for MemberVoluntarySTDOfferingDetails. Returns the specified
+// element and whether it was found
+func (a MemberVoluntarySTDOfferingDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for MemberVoluntarySTDOfferingDetails
+func (a *MemberVoluntarySTDOfferingDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for MemberVoluntarySTDOfferingDetails to handle AdditionalProperties
+func (a *MemberVoluntarySTDOfferingDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["enroll_by_date"]; found {
+		err = json.Unmarshal(raw, &a.EnrollByDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'enroll_by_date': %w", err)
+		}
+		delete(object, "enroll_by_date")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for MemberVoluntarySTDOfferingDetails to handle AdditionalProperties
+func (a MemberVoluntarySTDOfferingDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["enroll_by_date"], err = json.Marshal(a.EnrollByDate)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'enroll_by_date': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for MemberVoluntaryShortTermDisabilityEnrollmentDetails. Returns the specified
+// element and whether it was found
+func (a MemberVoluntaryShortTermDisabilityEnrollmentDetails) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for MemberVoluntaryShortTermDisabilityEnrollmentDetails
+func (a *MemberVoluntaryShortTermDisabilityEnrollmentDetails) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for MemberVoluntaryShortTermDisabilityEnrollmentDetails to handle AdditionalProperties
+func (a *MemberVoluntaryShortTermDisabilityEnrollmentDetails) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["coverage_description"]; found {
+		err = json.Unmarshal(raw, &a.CoverageDescription)
+		if err != nil {
+			return fmt.Errorf("error reading 'coverage_description': %w", err)
+		}
+		delete(object, "coverage_description")
+	}
+
+	if raw, found := object["member_monthly_cost"]; found {
+		err = json.Unmarshal(raw, &a.MemberMonthlyCost)
+		if err != nil {
+			return fmt.Errorf("error reading 'member_monthly_cost': %w", err)
+		}
+		delete(object, "member_monthly_cost")
+	}
+
+	if raw, found := object["plan_url"]; found {
+		err = json.Unmarshal(raw, &a.PlanURL)
+		if err != nil {
+			return fmt.Errorf("error reading 'plan_url': %w", err)
+		}
+		delete(object, "plan_url")
+	}
+
+	if raw, found := object["provider"]; found {
+		err = json.Unmarshal(raw, &a.Provider)
+		if err != nil {
+			return fmt.Errorf("error reading 'provider': %w", err)
+		}
+		delete(object, "provider")
+	}
+
+	if raw, found := object["start_date"]; found {
+		err = json.Unmarshal(raw, &a.StartDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'start_date': %w", err)
+		}
+		delete(object, "start_date")
+	}
+
+	if raw, found := object["status"]; found {
+		err = json.Unmarshal(raw, &a.Status)
+		if err != nil {
+			return fmt.Errorf("error reading 'status': %w", err)
+		}
+		delete(object, "status")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for MemberVoluntaryShortTermDisabilityEnrollmentDetails to handle AdditionalProperties
+func (a MemberVoluntaryShortTermDisabilityEnrollmentDetails) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.CoverageDescription != nil {
+		object["coverage_description"], err = json.Marshal(a.CoverageDescription)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'coverage_description': %w", err)
+		}
+	}
+
+	if a.MemberMonthlyCost != nil {
+		object["member_monthly_cost"], err = json.Marshal(a.MemberMonthlyCost)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'member_monthly_cost': %w", err)
+		}
+	}
+
+	if a.PlanURL != nil {
+		object["plan_url"], err = json.Marshal(a.PlanURL)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'plan_url': %w", err)
+		}
+	}
+
+	if a.Provider != nil {
+		object["provider"], err = json.Marshal(a.Provider)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'provider': %w", err)
+		}
+	}
+
+	if a.StartDate != nil {
+		object["start_date"], err = json.Marshal(a.StartDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'start_date': %w", err)
+		}
+	}
+
+	if a.Status != nil {
+		object["status"], err = json.Marshal(a.Status)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'status': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for Money. Returns the specified
+// element and whether it was found
+func (a Money) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for Money
+func (a *Money) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for Money to handle AdditionalProperties
+func (a *Money) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["amount"]; found {
+		err = json.Unmarshal(raw, &a.Amount)
+		if err != nil {
+			return fmt.Errorf("error reading 'amount': %w", err)
+		}
+		delete(object, "amount")
+	}
+
+	if raw, found := object["currency"]; found {
+		err = json.Unmarshal(raw, &a.Currency)
+		if err != nil {
+			return fmt.Errorf("error reading 'currency': %w", err)
+		}
+		delete(object, "currency")
+	}
+
+	if raw, found := object["divisor"]; found {
+		err = json.Unmarshal(raw, &a.Divisor)
+		if err != nil {
+			return fmt.Errorf("error reading 'divisor': %w", err)
+		}
+		delete(object, "divisor")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for Money to handle AdditionalProperties
+func (a Money) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["amount"], err = json.Marshal(a.Amount)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'amount': %w", err)
+	}
+
+	object["currency"], err = json.Marshal(a.Currency)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'currency': %w", err)
+	}
+
+	object["divisor"], err = json.Marshal(a.Divisor)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'divisor': %w", err)
 	}
 
 	for fieldName, field := range a.AdditionalProperties {
@@ -9088,6 +24213,14 @@ func (a *PaystubDeductionsItem) UnmarshalJSON(b []byte) error {
 		delete(object, "category")
 	}
 
+	if raw, found := object["source_deduction_id"]; found {
+		err = json.Unmarshal(raw, &a.SourceDeductionID)
+		if err != nil {
+			return fmt.Errorf("error reading 'source_deduction_id': %w", err)
+		}
+		delete(object, "source_deduction_id")
+	}
+
 	if len(object) != 0 {
 		a.AdditionalProperties = make(map[string]json.RawMessage)
 		for fieldName, fieldBuf := range object {
@@ -9132,6 +24265,13 @@ func (a PaystubDeductionsItem) MarshalJSON() ([]byte, error) {
 	object["category"], err = json.Marshal(a.Category)
 	if err != nil {
 		return nil, fmt.Errorf("error marshaling 'category': %w", err)
+	}
+
+	if a.SourceDeductionID != nil {
+		object["source_deduction_id"], err = json.Marshal(a.SourceDeductionID)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'source_deduction_id': %w", err)
+		}
 	}
 
 	for fieldName, field := range a.AdditionalProperties {
@@ -9424,6 +24564,85 @@ func (a PaystubListItem) MarshalJSON() ([]byte, error) {
 	return json.Marshal(object)
 }
 
+// Getter for additional properties for Percentage. Returns the specified
+// element and whether it was found
+func (a Percentage) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for Percentage
+func (a *Percentage) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for Percentage to handle AdditionalProperties
+func (a *Percentage) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["value"]; found {
+		err = json.Unmarshal(raw, &a.Value)
+		if err != nil {
+			return fmt.Errorf("error reading 'value': %w", err)
+		}
+		delete(object, "value")
+	}
+
+	if raw, found := object["divisor"]; found {
+		err = json.Unmarshal(raw, &a.Divisor)
+		if err != nil {
+			return fmt.Errorf("error reading 'divisor': %w", err)
+		}
+		delete(object, "divisor")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for Percentage to handle AdditionalProperties
+func (a Percentage) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["value"], err = json.Marshal(a.Value)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'value': %w", err)
+	}
+
+	object["divisor"], err = json.Marshal(a.Divisor)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'divisor': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
 // Getter for additional properties for Phone. Returns the specified
 // element and whether it was found
 func (a Phone) Get(fieldName string) (value json.RawMessage, found bool) {
@@ -9595,6 +24814,915 @@ func (a Price) MarshalJSON() ([]byte, error) {
 	return json.Marshal(object)
 }
 
+// Getter for additional properties for Retirement401KAutoEnrollment. Returns the specified
+// element and whether it was found
+func (a Retirement401KAutoEnrollment) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for Retirement401KAutoEnrollment
+func (a *Retirement401KAutoEnrollment) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for Retirement401KAutoEnrollment to handle AdditionalProperties
+func (a *Retirement401KAutoEnrollment) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["enabled"]; found {
+		err = json.Unmarshal(raw, &a.Enabled)
+		if err != nil {
+			return fmt.Errorf("error reading 'enabled': %w", err)
+		}
+		delete(object, "enabled")
+	}
+
+	if raw, found := object["default_deferral_rate"]; found {
+		err = json.Unmarshal(raw, &a.DefaultDeferralRate)
+		if err != nil {
+			return fmt.Errorf("error reading 'default_deferral_rate': %w", err)
+		}
+		delete(object, "default_deferral_rate")
+	}
+
+	if raw, found := object["auto_increase"]; found {
+		err = json.Unmarshal(raw, &a.AutoIncrease)
+		if err != nil {
+			return fmt.Errorf("error reading 'auto_increase': %w", err)
+		}
+		delete(object, "auto_increase")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for Retirement401KAutoEnrollment to handle AdditionalProperties
+func (a Retirement401KAutoEnrollment) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["enabled"], err = json.Marshal(a.Enabled)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'enabled': %w", err)
+	}
+
+	if a.DefaultDeferralRate != nil {
+		object["default_deferral_rate"], err = json.Marshal(a.DefaultDeferralRate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'default_deferral_rate': %w", err)
+		}
+	}
+
+	object["auto_increase"], err = json.Marshal(a.AutoIncrease)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'auto_increase': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for Retirement401KAutoIncrease. Returns the specified
+// element and whether it was found
+func (a Retirement401KAutoIncrease) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for Retirement401KAutoIncrease
+func (a *Retirement401KAutoIncrease) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for Retirement401KAutoIncrease to handle AdditionalProperties
+func (a *Retirement401KAutoIncrease) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["enabled"]; found {
+		err = json.Unmarshal(raw, &a.Enabled)
+		if err != nil {
+			return fmt.Errorf("error reading 'enabled': %w", err)
+		}
+		delete(object, "enabled")
+	}
+
+	if raw, found := object["increase_rate"]; found {
+		err = json.Unmarshal(raw, &a.IncreaseRate)
+		if err != nil {
+			return fmt.Errorf("error reading 'increase_rate': %w", err)
+		}
+		delete(object, "increase_rate")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for Retirement401KAutoIncrease to handle AdditionalProperties
+func (a Retirement401KAutoIncrease) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["enabled"], err = json.Marshal(a.Enabled)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'enabled': %w", err)
+	}
+
+	if a.IncreaseRate != nil {
+		object["increase_rate"], err = json.Marshal(a.IncreaseRate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'increase_rate': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for Retirement401KEligibility. Returns the specified
+// element and whether it was found
+func (a Retirement401KEligibility) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for Retirement401KEligibility
+func (a *Retirement401KEligibility) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for Retirement401KEligibility to handle AdditionalProperties
+func (a *Retirement401KEligibility) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["waiting_period_months"]; found {
+		err = json.Unmarshal(raw, &a.WaitingPeriodMonths)
+		if err != nil {
+			return fmt.Errorf("error reading 'waiting_period_months': %w", err)
+		}
+		delete(object, "waiting_period_months")
+	}
+
+	if raw, found := object["waiting_period_waiver"]; found {
+		err = json.Unmarshal(raw, &a.WaitingPeriodWaiver)
+		if err != nil {
+			return fmt.Errorf("error reading 'waiting_period_waiver': %w", err)
+		}
+		delete(object, "waiting_period_waiver")
+	}
+
+	if raw, found := object["minimum_age"]; found {
+		err = json.Unmarshal(raw, &a.MinimumAge)
+		if err != nil {
+			return fmt.Errorf("error reading 'minimum_age': %w", err)
+		}
+		delete(object, "minimum_age")
+	}
+
+	if raw, found := object["entry_frequency"]; found {
+		err = json.Unmarshal(raw, &a.EntryFrequency)
+		if err != nil {
+			return fmt.Errorf("error reading 'entry_frequency': %w", err)
+		}
+		delete(object, "entry_frequency")
+	}
+
+	if raw, found := object["owner_draws_eligible"]; found {
+		err = json.Unmarshal(raw, &a.OwnerDrawsEligible)
+		if err != nil {
+			return fmt.Errorf("error reading 'owner_draws_eligible': %w", err)
+		}
+		delete(object, "owner_draws_eligible")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for Retirement401KEligibility to handle AdditionalProperties
+func (a Retirement401KEligibility) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["waiting_period_months"], err = json.Marshal(a.WaitingPeriodMonths)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'waiting_period_months': %w", err)
+	}
+
+	object["waiting_period_waiver"], err = json.Marshal(a.WaitingPeriodWaiver)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'waiting_period_waiver': %w", err)
+	}
+
+	if a.MinimumAge != nil {
+		object["minimum_age"], err = json.Marshal(a.MinimumAge)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'minimum_age': %w", err)
+		}
+	}
+
+	object["entry_frequency"], err = json.Marshal(a.EntryFrequency)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'entry_frequency': %w", err)
+	}
+
+	object["owner_draws_eligible"], err = json.Marshal(a.OwnerDrawsEligible)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'owner_draws_eligible': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for Retirement401KEmployerContributions. Returns the specified
+// element and whether it was found
+func (a Retirement401KEmployerContributions) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for Retirement401KEmployerContributions
+func (a *Retirement401KEmployerContributions) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for Retirement401KEmployerContributions to handle AdditionalProperties
+func (a *Retirement401KEmployerContributions) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["summary"]; found {
+		err = json.Unmarshal(raw, &a.Summary)
+		if err != nil {
+			return fmt.Errorf("error reading 'summary': %w", err)
+		}
+		delete(object, "summary")
+	}
+
+	if raw, found := object["match"]; found {
+		err = json.Unmarshal(raw, &a.Match)
+		if err != nil {
+			return fmt.Errorf("error reading 'match': %w", err)
+		}
+		delete(object, "match")
+	}
+
+	if raw, found := object["nonelective"]; found {
+		err = json.Unmarshal(raw, &a.Nonelective)
+		if err != nil {
+			return fmt.Errorf("error reading 'nonelective': %w", err)
+		}
+		delete(object, "nonelective")
+	}
+
+	if raw, found := object["discretionary_contributions_enabled"]; found {
+		err = json.Unmarshal(raw, &a.DiscretionaryContributionsEnabled)
+		if err != nil {
+			return fmt.Errorf("error reading 'discretionary_contributions_enabled': %w", err)
+		}
+		delete(object, "discretionary_contributions_enabled")
+	}
+
+	if raw, found := object["cadence"]; found {
+		err = json.Unmarshal(raw, &a.Cadence)
+		if err != nil {
+			return fmt.Errorf("error reading 'cadence': %w", err)
+		}
+		delete(object, "cadence")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for Retirement401KEmployerContributions to handle AdditionalProperties
+func (a Retirement401KEmployerContributions) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["summary"], err = json.Marshal(a.Summary)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'summary': %w", err)
+	}
+
+	object["match"], err = json.Marshal(a.Match)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'match': %w", err)
+	}
+
+	object["nonelective"], err = json.Marshal(a.Nonelective)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'nonelective': %w", err)
+	}
+
+	object["discretionary_contributions_enabled"], err = json.Marshal(a.DiscretionaryContributionsEnabled)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'discretionary_contributions_enabled': %w", err)
+	}
+
+	object["cadence"], err = json.Marshal(a.Cadence)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'cadence': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for Retirement401KMatch. Returns the specified
+// element and whether it was found
+func (a Retirement401KMatch) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for Retirement401KMatch
+func (a *Retirement401KMatch) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for Retirement401KMatch to handle AdditionalProperties
+func (a *Retirement401KMatch) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["type"]; found {
+		err = json.Unmarshal(raw, &a.Type)
+		if err != nil {
+			return fmt.Errorf("error reading 'type': %w", err)
+		}
+		delete(object, "type")
+	}
+
+	if raw, found := object["tiers"]; found {
+		err = json.Unmarshal(raw, &a.Tiers)
+		if err != nil {
+			return fmt.Errorf("error reading 'tiers': %w", err)
+		}
+		delete(object, "tiers")
+	}
+
+	if raw, found := object["annual_limit"]; found {
+		err = json.Unmarshal(raw, &a.AnnualLimit)
+		if err != nil {
+			return fmt.Errorf("error reading 'annual_limit': %w", err)
+		}
+		delete(object, "annual_limit")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for Retirement401KMatch to handle AdditionalProperties
+func (a Retirement401KMatch) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["type"], err = json.Marshal(a.Type)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'type': %w", err)
+	}
+
+	if a.Tiers != nil {
+		object["tiers"], err = json.Marshal(a.Tiers)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'tiers': %w", err)
+		}
+	}
+
+	if a.AnnualLimit != nil {
+		object["annual_limit"], err = json.Marshal(a.AnnualLimit)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'annual_limit': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for Retirement401KMatchTier. Returns the specified
+// element and whether it was found
+func (a Retirement401KMatchTier) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for Retirement401KMatchTier
+func (a *Retirement401KMatchTier) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for Retirement401KMatchTier to handle AdditionalProperties
+func (a *Retirement401KMatchTier) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["deferral_band"]; found {
+		err = json.Unmarshal(raw, &a.DeferralBand)
+		if err != nil {
+			return fmt.Errorf("error reading 'deferral_band': %w", err)
+		}
+		delete(object, "deferral_band")
+	}
+
+	if raw, found := object["match_rate"]; found {
+		err = json.Unmarshal(raw, &a.MatchRate)
+		if err != nil {
+			return fmt.Errorf("error reading 'match_rate': %w", err)
+		}
+		delete(object, "match_rate")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for Retirement401KMatchTier to handle AdditionalProperties
+func (a Retirement401KMatchTier) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["deferral_band"], err = json.Marshal(a.DeferralBand)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'deferral_band': %w", err)
+	}
+
+	object["match_rate"], err = json.Marshal(a.MatchRate)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'match_rate': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for Retirement401KNonelective. Returns the specified
+// element and whether it was found
+func (a Retirement401KNonelective) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for Retirement401KNonelective
+func (a *Retirement401KNonelective) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for Retirement401KNonelective to handle AdditionalProperties
+func (a *Retirement401KNonelective) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["type"]; found {
+		err = json.Unmarshal(raw, &a.Type)
+		if err != nil {
+			return fmt.Errorf("error reading 'type': %w", err)
+		}
+		delete(object, "type")
+	}
+
+	if raw, found := object["rate"]; found {
+		err = json.Unmarshal(raw, &a.Rate)
+		if err != nil {
+			return fmt.Errorf("error reading 'rate': %w", err)
+		}
+		delete(object, "rate")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for Retirement401KNonelective to handle AdditionalProperties
+func (a Retirement401KNonelective) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["type"], err = json.Marshal(a.Type)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'type': %w", err)
+	}
+
+	if a.Rate != nil {
+		object["rate"], err = json.Marshal(a.Rate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'rate': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for Retirement401KPlan. Returns the specified
+// element and whether it was found
+func (a Retirement401KPlan) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for Retirement401KPlan
+func (a *Retirement401KPlan) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for Retirement401KPlan to handle AdditionalProperties
+func (a *Retirement401KPlan) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["provider"]; found {
+		err = json.Unmarshal(raw, &a.Provider)
+		if err != nil {
+			return fmt.Errorf("error reading 'provider': %w", err)
+		}
+		delete(object, "provider")
+	}
+
+	if raw, found := object["effective_start_date"]; found {
+		err = json.Unmarshal(raw, &a.EffectiveStartDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'effective_start_date': %w", err)
+		}
+		delete(object, "effective_start_date")
+	}
+
+	if raw, found := object["effective_end_date"]; found {
+		err = json.Unmarshal(raw, &a.EffectiveEndDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'effective_end_date': %w", err)
+		}
+		delete(object, "effective_end_date")
+	}
+
+	if raw, found := object["configuration_effective_date"]; found {
+		err = json.Unmarshal(raw, &a.ConfigurationEffectiveDate)
+		if err != nil {
+			return fmt.Errorf("error reading 'configuration_effective_date': %w", err)
+		}
+		delete(object, "configuration_effective_date")
+	}
+
+	if raw, found := object["roth_allowed"]; found {
+		err = json.Unmarshal(raw, &a.RothAllowed)
+		if err != nil {
+			return fmt.Errorf("error reading 'roth_allowed': %w", err)
+		}
+		delete(object, "roth_allowed")
+	}
+
+	if raw, found := object["eligibility"]; found {
+		err = json.Unmarshal(raw, &a.Eligibility)
+		if err != nil {
+			return fmt.Errorf("error reading 'eligibility': %w", err)
+		}
+		delete(object, "eligibility")
+	}
+
+	if raw, found := object["employer_contributions"]; found {
+		err = json.Unmarshal(raw, &a.EmployerContributions)
+		if err != nil {
+			return fmt.Errorf("error reading 'employer_contributions': %w", err)
+		}
+		delete(object, "employer_contributions")
+	}
+
+	if raw, found := object["auto_enrollment"]; found {
+		err = json.Unmarshal(raw, &a.AutoEnrollment)
+		if err != nil {
+			return fmt.Errorf("error reading 'auto_enrollment': %w", err)
+		}
+		delete(object, "auto_enrollment")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for Retirement401KPlan to handle AdditionalProperties
+func (a Retirement401KPlan) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["provider"], err = json.Marshal(a.Provider)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'provider': %w", err)
+	}
+
+	object["effective_start_date"], err = json.Marshal(a.EffectiveStartDate)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'effective_start_date': %w", err)
+	}
+
+	if a.EffectiveEndDate != nil {
+		object["effective_end_date"], err = json.Marshal(a.EffectiveEndDate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'effective_end_date': %w", err)
+		}
+	}
+
+	object["configuration_effective_date"], err = json.Marshal(a.ConfigurationEffectiveDate)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'configuration_effective_date': %w", err)
+	}
+
+	object["roth_allowed"], err = json.Marshal(a.RothAllowed)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'roth_allowed': %w", err)
+	}
+
+	object["eligibility"], err = json.Marshal(a.Eligibility)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'eligibility': %w", err)
+	}
+
+	object["employer_contributions"], err = json.Marshal(a.EmployerContributions)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'employer_contributions': %w", err)
+	}
+
+	object["auto_enrollment"], err = json.Marshal(a.AutoEnrollment)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'auto_enrollment': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for Retirement401KWaitingPeriodWaiver. Returns the specified
+// element and whether it was found
+func (a Retirement401KWaitingPeriodWaiver) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for Retirement401KWaitingPeriodWaiver
+func (a *Retirement401KWaitingPeriodWaiver) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for Retirement401KWaitingPeriodWaiver to handle AdditionalProperties
+func (a *Retirement401KWaitingPeriodWaiver) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["enabled"]; found {
+		err = json.Unmarshal(raw, &a.Enabled)
+		if err != nil {
+			return fmt.Errorf("error reading 'enabled': %w", err)
+		}
+		delete(object, "enabled")
+	}
+
+	if raw, found := object["applies_on_or_before"]; found {
+		err = json.Unmarshal(raw, &a.AppliesOnOrBefore)
+		if err != nil {
+			return fmt.Errorf("error reading 'applies_on_or_before': %w", err)
+		}
+		delete(object, "applies_on_or_before")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for Retirement401KWaitingPeriodWaiver to handle AdditionalProperties
+func (a Retirement401KWaitingPeriodWaiver) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["enabled"], err = json.Marshal(a.Enabled)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'enabled': %w", err)
+	}
+
+	if a.AppliesOnOrBefore != nil {
+		object["applies_on_or_before"], err = json.Marshal(a.AppliesOnOrBefore)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'applies_on_or_before': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
 // Getter for additional properties for RevokeOAuthTokenRequest. Returns the specified
 // element and whether it was found
 func (a RevokeOAuthTokenRequest) Get(fieldName string) (value json.RawMessage, found bool) {
@@ -9692,6 +25820,254 @@ func (a RevokeOAuthTokenRequest) MarshalJSON() ([]byte, error) {
 		object["token_type_hint"], err = json.Marshal(a.TokenTypeHint)
 		if err != nil {
 			return nil, fmt.Errorf("error marshaling 'token_type_hint': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for SimulateWebhookByIDRequest. Returns the specified
+// element and whether it was found
+func (a SimulateWebhookByIDRequest) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for SimulateWebhookByIDRequest
+func (a *SimulateWebhookByIDRequest) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for SimulateWebhookByIDRequest to handle AdditionalProperties
+func (a *SimulateWebhookByIDRequest) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["url_override"]; found {
+		err = json.Unmarshal(raw, &a.URLOverride)
+		if err != nil {
+			return fmt.Errorf("error reading 'url_override': %w", err)
+		}
+		delete(object, "url_override")
+	}
+
+	if raw, found := object["payload_override"]; found {
+		err = json.Unmarshal(raw, &a.PayloadOverride)
+		if err != nil {
+			return fmt.Errorf("error reading 'payload_override': %w", err)
+		}
+		delete(object, "payload_override")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for SimulateWebhookByIDRequest to handle AdditionalProperties
+func (a SimulateWebhookByIDRequest) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.URLOverride != nil {
+		object["url_override"], err = json.Marshal(a.URLOverride)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'url_override': %w", err)
+		}
+	}
+
+	if a.PayloadOverride != nil {
+		object["payload_override"], err = json.Marshal(a.PayloadOverride)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'payload_override': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for SimulateWebhookByIDResponse. Returns the specified
+// element and whether it was found
+func (a SimulateWebhookByIDResponse) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for SimulateWebhookByIDResponse
+func (a *SimulateWebhookByIDResponse) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for SimulateWebhookByIDResponse to handle AdditionalProperties
+func (a *SimulateWebhookByIDResponse) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["status_code"]; found {
+		err = json.Unmarshal(raw, &a.StatusCode)
+		if err != nil {
+			return fmt.Errorf("error reading 'status_code': %w", err)
+		}
+		delete(object, "status_code")
+	}
+
+	if raw, found := object["url"]; found {
+		err = json.Unmarshal(raw, &a.URL)
+		if err != nil {
+			return fmt.Errorf("error reading 'url': %w", err)
+		}
+		delete(object, "url")
+	}
+
+	if raw, found := object["request_body"]; found {
+		err = json.Unmarshal(raw, &a.RequestBody)
+		if err != nil {
+			return fmt.Errorf("error reading 'request_body': %w", err)
+		}
+		delete(object, "request_body")
+	}
+
+	if raw, found := object["sent_at"]; found {
+		err = json.Unmarshal(raw, &a.SentAt)
+		if err != nil {
+			return fmt.Errorf("error reading 'sent_at': %w", err)
+		}
+		delete(object, "sent_at")
+	}
+
+	if raw, found := object["duration_ms"]; found {
+		err = json.Unmarshal(raw, &a.DurationMs)
+		if err != nil {
+			return fmt.Errorf("error reading 'duration_ms': %w", err)
+		}
+		delete(object, "duration_ms")
+	}
+
+	if raw, found := object["request_headers"]; found {
+		err = json.Unmarshal(raw, &a.RequestHeaders)
+		if err != nil {
+			return fmt.Errorf("error reading 'request_headers': %w", err)
+		}
+		delete(object, "request_headers")
+	}
+
+	if raw, found := object["error_message"]; found {
+		err = json.Unmarshal(raw, &a.ErrorMessage)
+		if err != nil {
+			return fmt.Errorf("error reading 'error_message': %w", err)
+		}
+		delete(object, "error_message")
+	}
+
+	if raw, found := object["response_body"]; found {
+		err = json.Unmarshal(raw, &a.ResponseBody)
+		if err != nil {
+			return fmt.Errorf("error reading 'response_body': %w", err)
+		}
+		delete(object, "response_body")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for SimulateWebhookByIDResponse to handle AdditionalProperties
+func (a SimulateWebhookByIDResponse) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["status_code"], err = json.Marshal(a.StatusCode)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'status_code': %w", err)
+	}
+
+	object["url"], err = json.Marshal(a.URL)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'url': %w", err)
+	}
+
+	if a.RequestBody != nil {
+		object["request_body"], err = json.Marshal(a.RequestBody)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'request_body': %w", err)
+		}
+	}
+
+	object["sent_at"], err = json.Marshal(a.SentAt)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'sent_at': %w", err)
+	}
+
+	object["duration_ms"], err = json.Marshal(a.DurationMs)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'duration_ms': %w", err)
+	}
+
+	if a.RequestHeaders != nil {
+		object["request_headers"], err = json.Marshal(a.RequestHeaders)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'request_headers': %w", err)
+		}
+	}
+
+	if a.ErrorMessage != nil {
+		object["error_message"], err = json.Marshal(a.ErrorMessage)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'error_message': %w", err)
+		}
+	}
+
+	if a.ResponseBody != nil {
+		object["response_body"], err = json.Marshal(a.ResponseBody)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'response_body': %w", err)
 		}
 	}
 
@@ -9882,25 +26258,25 @@ func (a Subscription) MarshalJSON() ([]byte, error) {
 	return json.Marshal(object)
 }
 
-// Getter for additional properties for TimeOffBalance. Returns the specified
+// Getter for additional properties for TimeOffBalanceReport. Returns the specified
 // element and whether it was found
-func (a TimeOffBalance) Get(fieldName string) (value json.RawMessage, found bool) {
+func (a TimeOffBalanceReport) Get(fieldName string) (value json.RawMessage, found bool) {
 	if a.AdditionalProperties != nil {
 		value, found = a.AdditionalProperties[fieldName]
 	}
 	return
 }
 
-// Setter for additional properties for TimeOffBalance
-func (a *TimeOffBalance) Set(fieldName string, value json.RawMessage) {
+// Setter for additional properties for TimeOffBalanceReport
+func (a *TimeOffBalanceReport) Set(fieldName string, value json.RawMessage) {
 	if a.AdditionalProperties == nil {
 		a.AdditionalProperties = make(map[string]json.RawMessage)
 	}
 	a.AdditionalProperties[fieldName] = value
 }
 
-// Override default JSON handling for TimeOffBalance to handle AdditionalProperties
-func (a *TimeOffBalance) UnmarshalJSON(b []byte) error {
+// Override default JSON handling for TimeOffBalanceReport to handle AdditionalProperties
+func (a *TimeOffBalanceReport) UnmarshalJSON(b []byte) error {
 	object := make(map[string]json.RawMessage)
 	err := json.Unmarshal(b, &object)
 	if err != nil {
@@ -9961,8 +26337,8 @@ func (a *TimeOffBalance) UnmarshalJSON(b []byte) error {
 	return nil
 }
 
-// Override default JSON handling for TimeOffBalance to handle AdditionalProperties
-func (a TimeOffBalance) MarshalJSON() ([]byte, error) {
+// Override default JSON handling for TimeOffBalanceReport to handle AdditionalProperties
+func (a TimeOffBalanceReport) MarshalJSON() ([]byte, error) {
 	var err error
 	object := make(map[string]json.RawMessage)
 
@@ -10000,25 +26376,25 @@ func (a TimeOffBalance) MarshalJSON() ([]byte, error) {
 	return json.Marshal(object)
 }
 
-// Getter for additional properties for TimeOffPolicy. Returns the specified
+// Getter for additional properties for TimeOffPolicyListItem. Returns the specified
 // element and whether it was found
-func (a TimeOffPolicy) Get(fieldName string) (value json.RawMessage, found bool) {
+func (a TimeOffPolicyListItem) Get(fieldName string) (value json.RawMessage, found bool) {
 	if a.AdditionalProperties != nil {
 		value, found = a.AdditionalProperties[fieldName]
 	}
 	return
 }
 
-// Setter for additional properties for TimeOffPolicy
-func (a *TimeOffPolicy) Set(fieldName string, value json.RawMessage) {
+// Setter for additional properties for TimeOffPolicyListItem
+func (a *TimeOffPolicyListItem) Set(fieldName string, value json.RawMessage) {
 	if a.AdditionalProperties == nil {
 		a.AdditionalProperties = make(map[string]json.RawMessage)
 	}
 	a.AdditionalProperties[fieldName] = value
 }
 
-// Override default JSON handling for TimeOffPolicy to handle AdditionalProperties
-func (a *TimeOffPolicy) UnmarshalJSON(b []byte) error {
+// Override default JSON handling for TimeOffPolicyListItem to handle AdditionalProperties
+func (a *TimeOffPolicyListItem) UnmarshalJSON(b []byte) error {
 	object := make(map[string]json.RawMessage)
 	err := json.Unmarshal(b, &object)
 	if err != nil {
@@ -10041,20 +26417,20 @@ func (a *TimeOffPolicy) UnmarshalJSON(b []byte) error {
 		delete(object, "name")
 	}
 
-	if raw, found := object["status"]; found {
-		err = json.Unmarshal(raw, &a.Status)
-		if err != nil {
-			return fmt.Errorf("error reading 'status': %w", err)
-		}
-		delete(object, "status")
-	}
-
 	if raw, found := object["type"]; found {
 		err = json.Unmarshal(raw, &a.Type)
 		if err != nil {
 			return fmt.Errorf("error reading 'type': %w", err)
 		}
 		delete(object, "type")
+	}
+
+	if raw, found := object["status"]; found {
+		err = json.Unmarshal(raw, &a.Status)
+		if err != nil {
+			return fmt.Errorf("error reading 'status': %w", err)
+		}
+		delete(object, "status")
 	}
 
 	if raw, found := object["effective_date"]; found {
@@ -10087,8 +26463,8 @@ func (a *TimeOffPolicy) UnmarshalJSON(b []byte) error {
 	return nil
 }
 
-// Override default JSON handling for TimeOffPolicy to handle AdditionalProperties
-func (a TimeOffPolicy) MarshalJSON() ([]byte, error) {
+// Override default JSON handling for TimeOffPolicyListItem to handle AdditionalProperties
+func (a TimeOffPolicyListItem) MarshalJSON() ([]byte, error) {
 	var err error
 	object := make(map[string]json.RawMessage)
 
@@ -10102,14 +26478,14 @@ func (a TimeOffPolicy) MarshalJSON() ([]byte, error) {
 		return nil, fmt.Errorf("error marshaling 'name': %w", err)
 	}
 
-	object["status"], err = json.Marshal(a.Status)
-	if err != nil {
-		return nil, fmt.Errorf("error marshaling 'status': %w", err)
-	}
-
 	object["type"], err = json.Marshal(a.Type)
 	if err != nil {
 		return nil, fmt.Errorf("error marshaling 'type': %w", err)
+	}
+
+	object["status"], err = json.Marshal(a.Status)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'status': %w", err)
 	}
 
 	object["effective_date"], err = json.Marshal(a.EffectiveDate)
@@ -10166,6 +26542,14 @@ func (a *TimeOffRequest) UnmarshalJSON(b []byte) error {
 		delete(object, "id")
 	}
 
+	if raw, found := object["policy_id"]; found {
+		err = json.Unmarshal(raw, &a.PolicyID)
+		if err != nil {
+			return fmt.Errorf("error reading 'policy_id': %w", err)
+		}
+		delete(object, "policy_id")
+	}
+
 	if raw, found := object["member_id"]; found {
 		err = json.Unmarshal(raw, &a.MemberID)
 		if err != nil {
@@ -10174,12 +26558,28 @@ func (a *TimeOffRequest) UnmarshalJSON(b []byte) error {
 		delete(object, "member_id")
 	}
 
-	if raw, found := object["policy_id"]; found {
-		err = json.Unmarshal(raw, &a.PolicyID)
+	if raw, found := object["amount"]; found {
+		err = json.Unmarshal(raw, &a.Amount)
 		if err != nil {
-			return fmt.Errorf("error reading 'policy_id': %w", err)
+			return fmt.Errorf("error reading 'amount': %w", err)
 		}
-		delete(object, "policy_id")
+		delete(object, "amount")
+	}
+
+	if raw, found := object["unit_type"]; found {
+		err = json.Unmarshal(raw, &a.UnitType)
+		if err != nil {
+			return fmt.Errorf("error reading 'unit_type': %w", err)
+		}
+		delete(object, "unit_type")
+	}
+
+	if raw, found := object["notes"]; found {
+		err = json.Unmarshal(raw, &a.Notes)
+		if err != nil {
+			return fmt.Errorf("error reading 'notes': %w", err)
+		}
+		delete(object, "notes")
 	}
 
 	if raw, found := object["start_date"]; found {
@@ -10198,52 +26598,12 @@ func (a *TimeOffRequest) UnmarshalJSON(b []byte) error {
 		delete(object, "end_date")
 	}
 
-	if raw, found := object["unit_type"]; found {
-		err = json.Unmarshal(raw, &a.UnitType)
-		if err != nil {
-			return fmt.Errorf("error reading 'unit_type': %w", err)
-		}
-		delete(object, "unit_type")
-	}
-
-	if raw, found := object["amount"]; found {
-		err = json.Unmarshal(raw, &a.Amount)
-		if err != nil {
-			return fmt.Errorf("error reading 'amount': %w", err)
-		}
-		delete(object, "amount")
-	}
-
 	if raw, found := object["status"]; found {
 		err = json.Unmarshal(raw, &a.Status)
 		if err != nil {
 			return fmt.Errorf("error reading 'status': %w", err)
 		}
 		delete(object, "status")
-	}
-
-	if raw, found := object["notes"]; found {
-		err = json.Unmarshal(raw, &a.Notes)
-		if err != nil {
-			return fmt.Errorf("error reading 'notes': %w", err)
-		}
-		delete(object, "notes")
-	}
-
-	if raw, found := object["created_at"]; found {
-		err = json.Unmarshal(raw, &a.CreatedAt)
-		if err != nil {
-			return fmt.Errorf("error reading 'created_at': %w", err)
-		}
-		delete(object, "created_at")
-	}
-
-	if raw, found := object["updated_at"]; found {
-		err = json.Unmarshal(raw, &a.UpdatedAt)
-		if err != nil {
-			return fmt.Errorf("error reading 'updated_at': %w", err)
-		}
-		delete(object, "updated_at")
 	}
 
 	if raw, found := object["review_note"]; found {
@@ -10260,6 +26620,22 @@ func (a *TimeOffRequest) UnmarshalJSON(b []byte) error {
 			return fmt.Errorf("error reading 'private_review_note': %w", err)
 		}
 		delete(object, "private_review_note")
+	}
+
+	if raw, found := object["created_at"]; found {
+		err = json.Unmarshal(raw, &a.CreatedAt)
+		if err != nil {
+			return fmt.Errorf("error reading 'created_at': %w", err)
+		}
+		delete(object, "created_at")
+	}
+
+	if raw, found := object["updated_at"]; found {
+		err = json.Unmarshal(raw, &a.UpdatedAt)
+		if err != nil {
+			return fmt.Errorf("error reading 'updated_at': %w", err)
+		}
+		delete(object, "updated_at")
 	}
 
 	if len(object) != 0 {
@@ -10286,14 +26662,31 @@ func (a TimeOffRequest) MarshalJSON() ([]byte, error) {
 		return nil, fmt.Errorf("error marshaling 'id': %w", err)
 	}
 
+	object["policy_id"], err = json.Marshal(a.PolicyID)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'policy_id': %w", err)
+	}
+
 	object["member_id"], err = json.Marshal(a.MemberID)
 	if err != nil {
 		return nil, fmt.Errorf("error marshaling 'member_id': %w", err)
 	}
 
-	object["policy_id"], err = json.Marshal(a.PolicyID)
+	object["amount"], err = json.Marshal(a.Amount)
 	if err != nil {
-		return nil, fmt.Errorf("error marshaling 'policy_id': %w", err)
+		return nil, fmt.Errorf("error marshaling 'amount': %w", err)
+	}
+
+	object["unit_type"], err = json.Marshal(a.UnitType)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'unit_type': %w", err)
+	}
+
+	if a.Notes != nil {
+		object["notes"], err = json.Marshal(a.Notes)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'notes': %w", err)
+		}
 	}
 
 	object["start_date"], err = json.Marshal(a.StartDate)
@@ -10306,25 +26699,22 @@ func (a TimeOffRequest) MarshalJSON() ([]byte, error) {
 		return nil, fmt.Errorf("error marshaling 'end_date': %w", err)
 	}
 
-	object["unit_type"], err = json.Marshal(a.UnitType)
-	if err != nil {
-		return nil, fmt.Errorf("error marshaling 'unit_type': %w", err)
-	}
-
-	object["amount"], err = json.Marshal(a.Amount)
-	if err != nil {
-		return nil, fmt.Errorf("error marshaling 'amount': %w", err)
-	}
-
 	object["status"], err = json.Marshal(a.Status)
 	if err != nil {
 		return nil, fmt.Errorf("error marshaling 'status': %w", err)
 	}
 
-	if a.Notes != nil {
-		object["notes"], err = json.Marshal(a.Notes)
+	if a.ReviewNote != nil {
+		object["review_note"], err = json.Marshal(a.ReviewNote)
 		if err != nil {
-			return nil, fmt.Errorf("error marshaling 'notes': %w", err)
+			return nil, fmt.Errorf("error marshaling 'review_note': %w", err)
+		}
+	}
+
+	if a.PrivateReviewNote != nil {
+		object["private_review_note"], err = json.Marshal(a.PrivateReviewNote)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'private_review_note': %w", err)
 		}
 	}
 
@@ -10340,18 +26730,83 @@ func (a TimeOffRequest) MarshalJSON() ([]byte, error) {
 		return nil, fmt.Errorf("error marshaling 'updated_at': %w", err)
 	}
 
-	if a.ReviewNote != nil {
-		object["review_note"], err = json.Marshal(a.ReviewNote)
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
 		if err != nil {
-			return nil, fmt.Errorf("error marshaling 'review_note': %w", err)
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
 		}
 	}
+	return json.Marshal(object)
+}
 
-	if a.PrivateReviewNote != nil {
-		object["private_review_note"], err = json.Marshal(a.PrivateReviewNote)
+// Getter for additional properties for TimeOffRequestDayInput. Returns the specified
+// element and whether it was found
+func (a TimeOffRequestDayInput) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for TimeOffRequestDayInput
+func (a *TimeOffRequestDayInput) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for TimeOffRequestDayInput to handle AdditionalProperties
+func (a *TimeOffRequestDayInput) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["date"]; found {
+		err = json.Unmarshal(raw, &a.Date)
 		if err != nil {
-			return nil, fmt.Errorf("error marshaling 'private_review_note': %w", err)
+			return fmt.Errorf("error reading 'date': %w", err)
 		}
+		delete(object, "date")
+	}
+
+	if raw, found := object["minutes"]; found {
+		err = json.Unmarshal(raw, &a.Minutes)
+		if err != nil {
+			return fmt.Errorf("error reading 'minutes': %w", err)
+		}
+		delete(object, "minutes")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for TimeOffRequestDayInput to handle AdditionalProperties
+func (a TimeOffRequestDayInput) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["date"], err = json.Marshal(a.Date)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'date': %w", err)
+	}
+
+	object["minutes"], err = json.Marshal(a.Minutes)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'minutes': %w", err)
 	}
 
 	for fieldName, field := range a.AdditionalProperties {
@@ -10856,6 +27311,30 @@ func (a *UpdateMemberByIDRequest) UnmarshalJSON(b []byte) error {
 		delete(object, "manager_id")
 	}
 
+	if raw, found := object["preferred_name"]; found {
+		err = json.Unmarshal(raw, &a.PreferredName)
+		if err != nil {
+			return fmt.Errorf("error reading 'preferred_name': %w", err)
+		}
+		delete(object, "preferred_name")
+	}
+
+	if raw, found := object["pronouns"]; found {
+		err = json.Unmarshal(raw, &a.Pronouns)
+		if err != nil {
+			return fmt.Errorf("error reading 'pronouns': %w", err)
+		}
+		delete(object, "pronouns")
+	}
+
+	if raw, found := object["date_of_birth"]; found {
+		err = json.Unmarshal(raw, &a.DateOfBirth)
+		if err != nil {
+			return fmt.Errorf("error reading 'date_of_birth': %w", err)
+		}
+		delete(object, "date_of_birth")
+	}
+
 	if len(object) != 0 {
 		a.AdditionalProperties = make(map[string]json.RawMessage)
 		for fieldName, fieldBuf := range object {
@@ -10896,6 +27375,27 @@ func (a UpdateMemberByIDRequest) MarshalJSON() ([]byte, error) {
 		}
 	}
 
+	if a.PreferredName != nil {
+		object["preferred_name"], err = json.Marshal(a.PreferredName)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'preferred_name': %w", err)
+		}
+	}
+
+	if a.Pronouns != nil {
+		object["pronouns"], err = json.Marshal(a.Pronouns)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'pronouns': %w", err)
+		}
+	}
+
+	if a.DateOfBirth != nil {
+		object["date_of_birth"], err = json.Marshal(a.DateOfBirth)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'date_of_birth': %w", err)
+		}
+	}
+
 	for fieldName, field := range a.AdditionalProperties {
 		object[fieldName], err = json.Marshal(field)
 		if err != nil {
@@ -10903,6 +27403,471 @@ func (a UpdateMemberByIDRequest) MarshalJSON() ([]byte, error) {
 		}
 	}
 	return json.Marshal(object)
+}
+
+// Getter for additional properties for UpdateTimeOffRequestByIDRequest. Returns the specified
+// element and whether it was found
+func (a UpdateTimeOffRequestByIDRequest) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for UpdateTimeOffRequestByIDRequest
+func (a *UpdateTimeOffRequestByIDRequest) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for UpdateTimeOffRequestByIDRequest to handle AdditionalProperties
+func (a *UpdateTimeOffRequestByIDRequest) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["policy_id"]; found {
+		err = json.Unmarshal(raw, &a.PolicyID)
+		if err != nil {
+			return fmt.Errorf("error reading 'policy_id': %w", err)
+		}
+		delete(object, "policy_id")
+	}
+
+	if raw, found := object["days"]; found {
+		err = json.Unmarshal(raw, &a.Days)
+		if err != nil {
+			return fmt.Errorf("error reading 'days': %w", err)
+		}
+		delete(object, "days")
+	}
+
+	if raw, found := object["notes"]; found {
+		err = json.Unmarshal(raw, &a.Notes)
+		if err != nil {
+			return fmt.Errorf("error reading 'notes': %w", err)
+		}
+		delete(object, "notes")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for UpdateTimeOffRequestByIDRequest to handle AdditionalProperties
+func (a UpdateTimeOffRequestByIDRequest) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.PolicyID != nil {
+		object["policy_id"], err = json.Marshal(a.PolicyID)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'policy_id': %w", err)
+		}
+	}
+
+	if a.Days != nil {
+		object["days"], err = json.Marshal(a.Days)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'days': %w", err)
+		}
+	}
+
+	if a.Notes != nil {
+		object["notes"], err = json.Marshal(a.Notes)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'notes': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for Webhook. Returns the specified
+// element and whether it was found
+func (a Webhook) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for Webhook
+func (a *Webhook) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for Webhook to handle AdditionalProperties
+func (a *Webhook) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["id"]; found {
+		err = json.Unmarshal(raw, &a.ID)
+		if err != nil {
+			return fmt.Errorf("error reading 'id': %w", err)
+		}
+		delete(object, "id")
+	}
+
+	if raw, found := object["application_id"]; found {
+		err = json.Unmarshal(raw, &a.ApplicationID)
+		if err != nil {
+			return fmt.Errorf("error reading 'application_id': %w", err)
+		}
+		delete(object, "application_id")
+	}
+
+	if raw, found := object["url"]; found {
+		err = json.Unmarshal(raw, &a.URL)
+		if err != nil {
+			return fmt.Errorf("error reading 'url': %w", err)
+		}
+		delete(object, "url")
+	}
+
+	if raw, found := object["status"]; found {
+		err = json.Unmarshal(raw, &a.Status)
+		if err != nil {
+			return fmt.Errorf("error reading 'status': %w", err)
+		}
+		delete(object, "status")
+	}
+
+	if raw, found := object["created_at"]; found {
+		err = json.Unmarshal(raw, &a.CreatedAt)
+		if err != nil {
+			return fmt.Errorf("error reading 'created_at': %w", err)
+		}
+		delete(object, "created_at")
+	}
+
+	if raw, found := object["updated_at"]; found {
+		err = json.Unmarshal(raw, &a.UpdatedAt)
+		if err != nil {
+			return fmt.Errorf("error reading 'updated_at': %w", err)
+		}
+		delete(object, "updated_at")
+	}
+
+	if raw, found := object["deleted_at"]; found {
+		err = json.Unmarshal(raw, &a.DeletedAt)
+		if err != nil {
+			return fmt.Errorf("error reading 'deleted_at': %w", err)
+		}
+		delete(object, "deleted_at")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for Webhook to handle AdditionalProperties
+func (a Webhook) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["id"], err = json.Marshal(a.ID)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'id': %w", err)
+	}
+
+	object["application_id"], err = json.Marshal(a.ApplicationID)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'application_id': %w", err)
+	}
+
+	object["url"], err = json.Marshal(a.URL)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'url': %w", err)
+	}
+
+	object["status"], err = json.Marshal(a.Status)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'status': %w", err)
+	}
+
+	object["created_at"], err = json.Marshal(a.CreatedAt)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'created_at': %w", err)
+	}
+
+	object["updated_at"], err = json.Marshal(a.UpdatedAt)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'updated_at': %w", err)
+	}
+
+	if a.DeletedAt != nil {
+		object["deleted_at"], err = json.Marshal(a.DeletedAt)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'deleted_at': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for WebhookPayload. Returns the specified
+// element and whether it was found
+func (a WebhookPayload) Get(fieldName string) (value json.RawMessage, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for WebhookPayload
+func (a *WebhookPayload) Set(fieldName string, value json.RawMessage) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for WebhookPayload to handle AdditionalProperties
+func (a *WebhookPayload) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["id"]; found {
+		err = json.Unmarshal(raw, &a.ID)
+		if err != nil {
+			return fmt.Errorf("error reading 'id': %w", err)
+		}
+		delete(object, "id")
+	}
+
+	if raw, found := object["event_type"]; found {
+		err = json.Unmarshal(raw, &a.EventType)
+		if err != nil {
+			return fmt.Errorf("error reading 'event_type': %w", err)
+		}
+		delete(object, "event_type")
+	}
+
+	if raw, found := object["event_created_at"]; found {
+		err = json.Unmarshal(raw, &a.EventCreatedAt)
+		if err != nil {
+			return fmt.Errorf("error reading 'event_created_at': %w", err)
+		}
+		delete(object, "event_created_at")
+	}
+
+	if raw, found := object["event_delivered_at"]; found {
+		err = json.Unmarshal(raw, &a.EventDeliveredAt)
+		if err != nil {
+			return fmt.Errorf("error reading 'event_delivered_at': %w", err)
+		}
+		delete(object, "event_delivered_at")
+	}
+
+	if raw, found := object["data"]; found {
+		err = json.Unmarshal(raw, &a.Data)
+		if err != nil {
+			return fmt.Errorf("error reading 'data': %w", err)
+		}
+		delete(object, "data")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]json.RawMessage)
+		for fieldName, fieldBuf := range object {
+			var fieldVal json.RawMessage
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for WebhookPayload to handle AdditionalProperties
+func (a WebhookPayload) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["id"], err = json.Marshal(a.ID)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'id': %w", err)
+	}
+
+	object["event_type"], err = json.Marshal(a.EventType)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'event_type': %w", err)
+	}
+
+	object["event_created_at"], err = json.Marshal(a.EventCreatedAt)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'event_created_at': %w", err)
+	}
+
+	object["event_delivered_at"], err = json.Marshal(a.EventDeliveredAt)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'event_delivered_at': %w", err)
+	}
+
+	if a.Data != nil {
+		object["data"], err = json.Marshal(a.Data)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'data': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// AsCreateEmployeeFullTime returns the union data inside the CreateMemberRequest as a CreateEmployeeFullTime
+func (t CreateMemberRequest) AsCreateEmployeeFullTime() (CreateEmployeeFullTime, error) {
+	var body CreateEmployeeFullTime
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCreateEmployeeFullTime overwrites any union data inside the CreateMemberRequest as the provided CreateEmployeeFullTime
+func (t *CreateMemberRequest) FromCreateEmployeeFullTime(v CreateEmployeeFullTime) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"member_type":"employee_full_time"}`))
+	t.union = b
+	return err
+}
+
+// MergeCreateEmployeeFullTime performs a merge with any union data inside the CreateMemberRequest, using the provided CreateEmployeeFullTime
+func (t *CreateMemberRequest) MergeCreateEmployeeFullTime(v CreateEmployeeFullTime) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"member_type":"employee_full_time"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsCreateContractor returns the union data inside the CreateMemberRequest as a CreateContractor
+func (t CreateMemberRequest) AsCreateContractor() (CreateContractor, error) {
+	var body CreateContractor
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCreateContractor overwrites any union data inside the CreateMemberRequest as the provided CreateContractor
+func (t *CreateMemberRequest) FromCreateContractor(v CreateContractor) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"member_type":"contractor"}`))
+	t.union = b
+	return err
+}
+
+// MergeCreateContractor performs a merge with any union data inside the CreateMemberRequest, using the provided CreateContractor
+func (t *CreateMemberRequest) MergeCreateContractor(v CreateContractor) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"member_type":"contractor"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t CreateMemberRequest) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"member_type"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t CreateMemberRequest) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "contractor":
+		return t.AsCreateContractor()
+	case "employee_full_time":
+		return t.AsCreateEmployeeFullTime()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t CreateMemberRequest) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *CreateMemberRequest) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
 }
 
 func (OAuthTokenRequest) String() string   { return "OAuthTokenRequest{redacted}" }

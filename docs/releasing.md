@@ -6,17 +6,14 @@ separate registry upload. Go proxies and checksum services can retain fetched
 versions indefinitely. The v1 import path has no suffix; a breaking v2 requires
 `/v2` in the module/import paths and matching tags.
 
-## Current release
+## Current release preparation
 
-`v1.0.0` establishes the first stable Go API against Public API **1.39.1**. The
-repository remains internal to Justworks. Apache-2.0 covers owned SDK code/examples;
-public distribution still needs the named approvals in SOL-22.
-Company API keys are fixture-tested until backend availability is confirmed.
-
-While internal, set `GOPRIVATE=github.com/justworkshr/*` and authenticated Git
-before fetching. Pin a full reviewed commit with `go get <module>@<commit>`;
-Go resolves it to a pseudo-version. Do not query public proxies or pkg.go.dev for
-the private path.
+`v1.1.0` adds support for Public API **1.103.0**, preserving the v1.0.0 Go API.
+The repository and published releases are public. Install a published version with
+`go get github.com/justworkshr/justworks-go-sdk@latest` (or pin an existing tag).
+No GitHub authentication or `GOPRIVATE` setting is needed for module consumption.
+Apache-2.0 covers owned SDK code/examples. Release approvals remain required below.
+Company API keys and webhook receiving retain their documented acceptance limitations.
 
 ## CI and candidate delivery
 
@@ -204,8 +201,7 @@ Go proxy/checksum service, inspect the resulting version/sums/license metadata,
 and run the examples outside this checkout. Record the tag/SHA, candidate digest,
 approvals and installation result in the release record. Local/mock publication
 tests do not establish a successful live release or consumer installation; only
-recorded results from the first actual publication do. This private preparation
-does not make any public proxy requests.
+recorded results from the first actual publication do. Candidate preparation does not query the public module proxy.
 
 Never rewrite a published tag. Fix defects with a new immutable version; use a
 later go.mod `retract` directive when needed. Retractions do not recall source

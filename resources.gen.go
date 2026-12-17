@@ -23,6 +23,315 @@ func (s *OAuthService) Token(ctx context.Context, body OAuthTokenRequest) (*Resp
 	return call[OAuthTokenResponse](ctx, s.client, "POST", "/oauth/token", nil, encoded, false, false, []int{200})
 }
 
+// BenefitsService provides the public Benefits operations.
+type BenefitsService struct{ client *Client }
+
+// CompanyEnrollments calls List Company Benefit Enrollments (GET /v1/benefits/company-enrollments).
+func (s *BenefitsService) CompanyEnrollments(ctx context.Context, params *ListCompanyBenefitEnrollmentsParams) (*Response[ListCompanyBenefitEnrollmentsResponse], error) {
+	query, err := queryValues(params)
+	if err != nil {
+		return nil, err
+	}
+	return call[ListCompanyBenefitEnrollmentsResponse](ctx, s.client, "GET", "/v1/benefits/company-enrollments", query, nil, true, false, []int{200})
+}
+
+// IterCompanyEnrollments lazily fetches pages and stops when the consumer stops.
+func (s *BenefitsService) IterCompanyEnrollments(ctx context.Context, params *ListCompanyBenefitEnrollmentsParams) iter.Seq2[CompanyBenefitEnrollment, error] {
+	return func(yield func(CompanyBenefitEnrollment, error) bool) {
+		var zero CompanyBenefitEnrollment
+		copyParams := ListCompanyBenefitEnrollmentsParams{}
+		if params != nil {
+			copyParams = *params
+		}
+		pageParams := &copyParams
+		seen := map[string]bool{}
+		if pageParams.Cursor != nil {
+			seen[*pageParams.Cursor] = true
+		}
+		for {
+			page, err := s.CompanyEnrollments(ctx, pageParams)
+			if err != nil {
+				yield(zero, err)
+				return
+			}
+			for _, item := range page.Data.Items {
+				if err := ctx.Err(); err != nil {
+					yield(zero, err)
+					return
+				}
+				if !yield(item, nil) {
+					return
+				}
+			}
+			next := page.Data.NextCursor
+			if next == nil || *next == "" {
+				return
+			}
+			if seen[*next] {
+				yield(zero, &ResponseError{Message: "API returned a repeated pagination cursor"})
+				return
+			}
+			seen[*next] = true
+			pageParams.Cursor = next
+		}
+	}
+}
+
+// Enrollments calls List Benefit Enrollments (GET /v1/benefits/enrollments).
+func (s *BenefitsService) Enrollments(ctx context.Context, params *ListBenefitEnrollmentsParams) (*Response[ListBenefitEnrollmentsResponse], error) {
+	query, err := queryValues(params)
+	if err != nil {
+		return nil, err
+	}
+	return call[ListBenefitEnrollmentsResponse](ctx, s.client, "GET", "/v1/benefits/enrollments", query, nil, true, false, []int{200})
+}
+
+// IterEnrollments lazily fetches pages and stops when the consumer stops.
+func (s *BenefitsService) IterEnrollments(ctx context.Context, params *ListBenefitEnrollmentsParams) iter.Seq2[CompanyMemberBenefitEnrollment, error] {
+	return func(yield func(CompanyMemberBenefitEnrollment, error) bool) {
+		var zero CompanyMemberBenefitEnrollment
+		copyParams := ListBenefitEnrollmentsParams{}
+		if params != nil {
+			copyParams = *params
+		}
+		pageParams := &copyParams
+		seen := map[string]bool{}
+		if pageParams.Cursor != nil {
+			seen[*pageParams.Cursor] = true
+		}
+		for {
+			page, err := s.Enrollments(ctx, pageParams)
+			if err != nil {
+				yield(zero, err)
+				return
+			}
+			for _, item := range page.Data.Items {
+				if err := ctx.Err(); err != nil {
+					yield(zero, err)
+					return
+				}
+				if !yield(item, nil) {
+					return
+				}
+			}
+			next := page.Data.NextCursor
+			if next == nil || *next == "" {
+				return
+			}
+			if seen[*next] {
+				yield(zero, &ResponseError{Message: "API returned a repeated pagination cursor"})
+				return
+			}
+			seen[*next] = true
+			pageParams.Cursor = next
+		}
+	}
+}
+
+// FlexibleSpendingAccountPlans calls List Flexible Spending Account Plans (GET /v1/benefits/flexible-spending-account-plans).
+func (s *BenefitsService) FlexibleSpendingAccountPlans(ctx context.Context, params *ListFlexibleSpendingAccountPlansParams) (*Response[ListFlexibleSpendingAccountPlansResponse], error) {
+	query, err := queryValues(params)
+	if err != nil {
+		return nil, err
+	}
+	return call[ListFlexibleSpendingAccountPlansResponse](ctx, s.client, "GET", "/v1/benefits/flexible-spending-account-plans", query, nil, true, false, []int{200})
+}
+
+// IterFlexibleSpendingAccountPlans lazily fetches pages and stops when the consumer stops.
+func (s *BenefitsService) IterFlexibleSpendingAccountPlans(ctx context.Context, params *ListFlexibleSpendingAccountPlansParams) iter.Seq2[FlexibleSpendingAccountPlan, error] {
+	return func(yield func(FlexibleSpendingAccountPlan, error) bool) {
+		var zero FlexibleSpendingAccountPlan
+		copyParams := ListFlexibleSpendingAccountPlansParams{}
+		if params != nil {
+			copyParams = *params
+		}
+		pageParams := &copyParams
+		seen := map[string]bool{}
+		if pageParams.Cursor != nil {
+			seen[*pageParams.Cursor] = true
+		}
+		for {
+			page, err := s.FlexibleSpendingAccountPlans(ctx, pageParams)
+			if err != nil {
+				yield(zero, err)
+				return
+			}
+			for _, item := range page.Data.Items {
+				if err := ctx.Err(); err != nil {
+					yield(zero, err)
+					return
+				}
+				if !yield(item, nil) {
+					return
+				}
+			}
+			next := page.Data.NextCursor
+			if next == nil || *next == "" {
+				return
+			}
+			if seen[*next] {
+				yield(zero, &ResponseError{Message: "API returned a repeated pagination cursor"})
+				return
+			}
+			seen[*next] = true
+			pageParams.Cursor = next
+		}
+	}
+}
+
+// HealthSavingsAccountPlans calls List Health Savings Account Plans (GET /v1/benefits/health-savings-account-plans).
+func (s *BenefitsService) HealthSavingsAccountPlans(ctx context.Context, params *ListHealthSavingsAccountPlansParams) (*Response[ListHealthSavingsAccountPlansResponse], error) {
+	query, err := queryValues(params)
+	if err != nil {
+		return nil, err
+	}
+	return call[ListHealthSavingsAccountPlansResponse](ctx, s.client, "GET", "/v1/benefits/health-savings-account-plans", query, nil, true, false, []int{200})
+}
+
+// IterHealthSavingsAccountPlans lazily fetches pages and stops when the consumer stops.
+func (s *BenefitsService) IterHealthSavingsAccountPlans(ctx context.Context, params *ListHealthSavingsAccountPlansParams) iter.Seq2[HealthSavingsAccountPlan, error] {
+	return func(yield func(HealthSavingsAccountPlan, error) bool) {
+		var zero HealthSavingsAccountPlan
+		copyParams := ListHealthSavingsAccountPlansParams{}
+		if params != nil {
+			copyParams = *params
+		}
+		pageParams := &copyParams
+		seen := map[string]bool{}
+		if pageParams.Cursor != nil {
+			seen[*pageParams.Cursor] = true
+		}
+		for {
+			page, err := s.HealthSavingsAccountPlans(ctx, pageParams)
+			if err != nil {
+				yield(zero, err)
+				return
+			}
+			for _, item := range page.Data.Items {
+				if err := ctx.Err(); err != nil {
+					yield(zero, err)
+					return
+				}
+				if !yield(item, nil) {
+					return
+				}
+			}
+			next := page.Data.NextCursor
+			if next == nil || *next == "" {
+				return
+			}
+			if seen[*next] {
+				yield(zero, &ResponseError{Message: "API returned a repeated pagination cursor"})
+				return
+			}
+			seen[*next] = true
+			pageParams.Cursor = next
+		}
+	}
+}
+
+// Offerings calls List Benefit Offerings (GET /v1/benefits/offerings).
+func (s *BenefitsService) Offerings(ctx context.Context, params *ListBenefitOfferingsParams) (*Response[ListBenefitOfferingsResponse], error) {
+	query, err := queryValues(params)
+	if err != nil {
+		return nil, err
+	}
+	return call[ListBenefitOfferingsResponse](ctx, s.client, "GET", "/v1/benefits/offerings", query, nil, true, false, []int{200})
+}
+
+// IterOfferings lazily fetches pages and stops when the consumer stops.
+func (s *BenefitsService) IterOfferings(ctx context.Context, params *ListBenefitOfferingsParams) iter.Seq2[BenefitOffering, error] {
+	return func(yield func(BenefitOffering, error) bool) {
+		var zero BenefitOffering
+		copyParams := ListBenefitOfferingsParams{}
+		if params != nil {
+			copyParams = *params
+		}
+		pageParams := &copyParams
+		seen := map[string]bool{}
+		if pageParams.Cursor != nil {
+			seen[*pageParams.Cursor] = true
+		}
+		for {
+			page, err := s.Offerings(ctx, pageParams)
+			if err != nil {
+				yield(zero, err)
+				return
+			}
+			for _, item := range page.Data.Items {
+				if err := ctx.Err(); err != nil {
+					yield(zero, err)
+					return
+				}
+				if !yield(item, nil) {
+					return
+				}
+			}
+			next := page.Data.NextCursor
+			if next == nil || *next == "" {
+				return
+			}
+			if seen[*next] {
+				yield(zero, &ResponseError{Message: "API returned a repeated pagination cursor"})
+				return
+			}
+			seen[*next] = true
+			pageParams.Cursor = next
+		}
+	}
+}
+
+// Retirement401KPlans calls List 401(k) Plans (GET /v1/benefits/retirement-401k-plans).
+func (s *BenefitsService) Retirement401KPlans(ctx context.Context, params *ListRetirement401KPlansParams) (*Response[ListRetirement401KPlansResponse], error) {
+	query, err := queryValues(params)
+	if err != nil {
+		return nil, err
+	}
+	return call[ListRetirement401KPlansResponse](ctx, s.client, "GET", "/v1/benefits/retirement-401k-plans", query, nil, true, false, []int{200})
+}
+
+// IterRetirement401KPlans lazily fetches pages and stops when the consumer stops.
+func (s *BenefitsService) IterRetirement401KPlans(ctx context.Context, params *ListRetirement401KPlansParams) iter.Seq2[Retirement401KPlan, error] {
+	return func(yield func(Retirement401KPlan, error) bool) {
+		var zero Retirement401KPlan
+		copyParams := ListRetirement401KPlansParams{}
+		if params != nil {
+			copyParams = *params
+		}
+		pageParams := &copyParams
+		seen := map[string]bool{}
+		if pageParams.Cursor != nil {
+			seen[*pageParams.Cursor] = true
+		}
+		for {
+			page, err := s.Retirement401KPlans(ctx, pageParams)
+			if err != nil {
+				yield(zero, err)
+				return
+			}
+			for _, item := range page.Data.Items {
+				if err := ctx.Err(); err != nil {
+					yield(zero, err)
+					return
+				}
+				if !yield(item, nil) {
+					return
+				}
+			}
+			next := page.Data.NextCursor
+			if next == nil || *next == "" {
+				return
+			}
+			if seen[*next] {
+				yield(zero, &ResponseError{Message: "API returned a repeated pagination cursor"})
+				return
+			}
+			seen[*next] = true
+			pageParams.Cursor = next
+		}
+	}
+}
+
 // CompanyService provides the public Company operations.
 type CompanyService struct{ client *Client }
 
@@ -174,14 +483,121 @@ func (s *MembersService) All(ctx context.Context, params *ListMembersParams) ite
 	}
 }
 
+// Create calls Create Member (POST /v1/members).
+func (s *MembersService) Create(ctx context.Context, body CreateMemberRequest) (*Response[Member], error) {
+	return call[Member](ctx, s.client, "POST", "/v1/members", nil, body, true, false, []int{201})
+}
+
 // Get calls Get Member By ID (GET /v1/members/{member_id}).
 func (s *MembersService) Get(ctx context.Context, memberID string) (*Response[Member], error) {
 	return call[Member](ctx, s.client, "GET", replacePath("/v1/members/{member_id}", "member_id", memberID), nil, nil, true, false, []int{200})
 }
 
-// Update calls Update Member By ID (PATCH /v1/members/{member_id}).
-func (s *MembersService) Update(ctx context.Context, memberID string, body UpdateMemberByIDRequest) (*Response[struct{}], error) {
-	return call[struct{}](ctx, s.client, "PATCH", replacePath("/v1/members/{member_id}", "member_id", memberID), nil, body, true, false, []int{204})
+// UpdateAndGet calls Update Member By ID (PATCH /v1/members/{member_id}).
+func (s *MembersService) UpdateAndGet(ctx context.Context, memberID string, body UpdateMemberByIDRequest) (*Response[Member], error) {
+	return call[Member](ctx, s.client, "PATCH", replacePath("/v1/members/{member_id}", "member_id", memberID), nil, body, true, false, []int{200})
+}
+
+// BenefitEnrollments calls List Member Benefit Enrollments (GET /v1/members/{member_id}/benefits/enrollments).
+func (s *MembersService) BenefitEnrollments(ctx context.Context, memberID string, params *ListMemberBenefitEnrollmentsParams) (*Response[ListMemberBenefitEnrollmentsResponse], error) {
+	query, err := queryValues(params)
+	if err != nil {
+		return nil, err
+	}
+	return call[ListMemberBenefitEnrollmentsResponse](ctx, s.client, "GET", replacePath("/v1/members/{member_id}/benefits/enrollments", "member_id", memberID), query, nil, true, false, []int{200})
+}
+
+// IterBenefitEnrollments lazily fetches pages and stops when the consumer stops.
+func (s *MembersService) IterBenefitEnrollments(ctx context.Context, memberID string, params *ListMemberBenefitEnrollmentsParams) iter.Seq2[MemberBenefitEnrollment, error] {
+	return func(yield func(MemberBenefitEnrollment, error) bool) {
+		var zero MemberBenefitEnrollment
+		copyParams := ListMemberBenefitEnrollmentsParams{}
+		if params != nil {
+			copyParams = *params
+		}
+		pageParams := &copyParams
+		seen := map[string]bool{}
+		if pageParams.Cursor != nil {
+			seen[*pageParams.Cursor] = true
+		}
+		for {
+			page, err := s.BenefitEnrollments(ctx, memberID, pageParams)
+			if err != nil {
+				yield(zero, err)
+				return
+			}
+			for _, item := range page.Data.Items {
+				if err := ctx.Err(); err != nil {
+					yield(zero, err)
+					return
+				}
+				if !yield(item, nil) {
+					return
+				}
+			}
+			next := page.Data.NextCursor
+			if next == nil || *next == "" {
+				return
+			}
+			if seen[*next] {
+				yield(zero, &ResponseError{Message: "API returned a repeated pagination cursor"})
+				return
+			}
+			seen[*next] = true
+			pageParams.Cursor = next
+		}
+	}
+}
+
+// BenefitOfferings calls List Member Benefit Offerings (GET /v1/members/{member_id}/benefits/offerings).
+func (s *MembersService) BenefitOfferings(ctx context.Context, memberID string, params *ListMemberBenefitOfferingsParams) (*Response[ListMemberBenefitOfferingsResponse], error) {
+	query, err := queryValues(params)
+	if err != nil {
+		return nil, err
+	}
+	return call[ListMemberBenefitOfferingsResponse](ctx, s.client, "GET", replacePath("/v1/members/{member_id}/benefits/offerings", "member_id", memberID), query, nil, true, false, []int{200})
+}
+
+// IterBenefitOfferings lazily fetches pages and stops when the consumer stops.
+func (s *MembersService) IterBenefitOfferings(ctx context.Context, memberID string, params *ListMemberBenefitOfferingsParams) iter.Seq2[MemberBenefitOffering, error] {
+	return func(yield func(MemberBenefitOffering, error) bool) {
+		var zero MemberBenefitOffering
+		copyParams := ListMemberBenefitOfferingsParams{}
+		if params != nil {
+			copyParams = *params
+		}
+		pageParams := &copyParams
+		seen := map[string]bool{}
+		if pageParams.Cursor != nil {
+			seen[*pageParams.Cursor] = true
+		}
+		for {
+			page, err := s.BenefitOfferings(ctx, memberID, pageParams)
+			if err != nil {
+				yield(zero, err)
+				return
+			}
+			for _, item := range page.Data.Items {
+				if err := ctx.Err(); err != nil {
+					yield(zero, err)
+					return
+				}
+				if !yield(item, nil) {
+					return
+				}
+			}
+			next := page.Data.NextCursor
+			if next == nil || *next == "" {
+				return
+			}
+			if seen[*next] {
+				yield(zero, &ResponseError{Message: "API returned a repeated pagination cursor"})
+				return
+			}
+			seen[*next] = true
+			pageParams.Cursor = next
+		}
+	}
 }
 
 // CustomFieldValues calls List Custom Field Values By Member ID (GET /v1/members/{member_id}/custom-field-values).
@@ -387,9 +803,55 @@ func (s *TimeOffService) CreateBalancesReport(ctx context.Context, body CreateTi
 	return call[CreateTimeOffBalancesReportResponse](ctx, s.client, "POST", "/v1/time-off/balances", nil, body, true, false, []int{200})
 }
 
-// BalancesReport calls Get Time Off Balances Report (GET /v1/time-off/balances/{report_id}).
-func (s *TimeOffService) BalancesReport(ctx context.Context, reportID string) (*Response[GetTimeOffBalancesReportResponse], error) {
-	return call[GetTimeOffBalancesReportResponse](ctx, s.client, "GET", replacePath("/v1/time-off/balances/{report_id}", "report_id", reportID), nil, nil, true, false, []int{200})
+// BalancesReportPage calls Get Time Off Balances Report (GET /v1/time-off/balances/{report_id}).
+func (s *TimeOffService) BalancesReportPage(ctx context.Context, reportID string, params *GetTimeOffBalancesReportByIDParams) (*Response[GetTimeOffBalancesReportResponse], error) {
+	query, err := queryValues(params)
+	if err != nil {
+		return nil, err
+	}
+	return call[GetTimeOffBalancesReportResponse](ctx, s.client, "GET", replacePath("/v1/time-off/balances/{report_id}", "report_id", reportID), query, nil, true, false, []int{200})
+}
+
+// IterBalancesReportPage lazily fetches pages and stops when the consumer stops.
+func (s *TimeOffService) IterBalancesReportPage(ctx context.Context, reportID string, params *GetTimeOffBalancesReportByIDParams) iter.Seq2[TimeOffBalanceReport, error] {
+	return func(yield func(TimeOffBalanceReport, error) bool) {
+		var zero TimeOffBalanceReport
+		copyParams := GetTimeOffBalancesReportByIDParams{}
+		if params != nil {
+			copyParams = *params
+		}
+		pageParams := &copyParams
+		seen := map[string]bool{}
+		if pageParams.Cursor != nil {
+			seen[*pageParams.Cursor] = true
+		}
+		for {
+			page, err := s.BalancesReportPage(ctx, reportID, pageParams)
+			if err != nil {
+				yield(zero, err)
+				return
+			}
+			for _, item := range page.Data.Items {
+				if err := ctx.Err(); err != nil {
+					yield(zero, err)
+					return
+				}
+				if !yield(item, nil) {
+					return
+				}
+			}
+			next := page.Data.NextCursor
+			if next == nil || *next == "" {
+				return
+			}
+			if seen[*next] {
+				yield(zero, &ResponseError{Message: "API returned a repeated pagination cursor"})
+				return
+			}
+			seen[*next] = true
+			pageParams.Cursor = next
+		}
+	}
 }
 
 // Policies calls List Time Off Policies (GET /v1/time-off/policies).
@@ -402,9 +864,9 @@ func (s *TimeOffService) Policies(ctx context.Context, params *ListTimeOffPolici
 }
 
 // IterPolicies lazily fetches pages and stops when the consumer stops.
-func (s *TimeOffService) IterPolicies(ctx context.Context, params *ListTimeOffPoliciesParams) iter.Seq2[TimeOffPolicy, error] {
-	return func(yield func(TimeOffPolicy, error) bool) {
-		var zero TimeOffPolicy
+func (s *TimeOffService) IterPolicies(ctx context.Context, params *ListTimeOffPoliciesParams) iter.Seq2[TimeOffPolicyListItem, error] {
+	return func(yield func(TimeOffPolicyListItem, error) bool) {
+		var zero TimeOffPolicyListItem
 		copyParams := ListTimeOffPoliciesParams{}
 		if params != nil {
 			copyParams = *params
@@ -494,12 +956,49 @@ func (s *TimeOffService) IterRequests(ctx context.Context, params *ListTimeOffRe
 	}
 }
 
-// Approve calls Approve Time Off Request By ID (POST /v1/time-off/requests/{request_id}/approve).
-func (s *TimeOffService) Approve(ctx context.Context, requestID string, body *ApproveTimeOffRequestByIDRequest) (*Response[TimeOffRequest], error) {
-	return call[TimeOffRequest](ctx, s.client, "POST", replacePath("/v1/time-off/requests/{request_id}/approve", "request_id", requestID), nil, body, true, false, []int{200})
+// Request calls Get Time Off Request By ID (GET /v1/time-off/requests/{request_id}).
+func (s *TimeOffService) Request(ctx context.Context, requestID string) (*Response[TimeOffRequest], error) {
+	return call[TimeOffRequest](ctx, s.client, "GET", replacePath("/v1/time-off/requests/{request_id}", "request_id", requestID), nil, nil, true, false, []int{200})
 }
 
-// Decline calls Decline Time Off Request By ID (POST /v1/time-off/requests/{request_id}/decline).
+// UpdateRequest calls Update Time Off Request By ID (PATCH /v1/time-off/requests/{request_id}).
+func (s *TimeOffService) UpdateRequest(ctx context.Context, requestID string, body UpdateTimeOffRequestByIDRequest) (*Response[TimeOffRequest], error) {
+	return call[TimeOffRequest](ctx, s.client, "PATCH", replacePath("/v1/time-off/requests/{request_id}", "request_id", requestID), nil, body, true, false, []int{200})
+}
+
+// Approve calls Approve Time Off Request By ID (POST /v1/time-off/requests/{request_id}:approve).
+func (s *TimeOffService) Approve(ctx context.Context, requestID string, body *ApproveTimeOffRequestByIDRequest) (*Response[TimeOffRequest], error) {
+	return call[TimeOffRequest](ctx, s.client, "POST", replacePath("/v1/time-off/requests/{request_id}:approve", "request_id", requestID), nil, body, true, false, []int{200})
+}
+
+// CancelRequest calls Cancel Time Off Request By ID (POST /v1/time-off/requests/{request_id}:cancel).
+func (s *TimeOffService) CancelRequest(ctx context.Context, requestID string) (*Response[TimeOffRequest], error) {
+	return call[TimeOffRequest](ctx, s.client, "POST", replacePath("/v1/time-off/requests/{request_id}:cancel", "request_id", requestID), nil, nil, true, false, []int{200})
+}
+
+// Decline calls Decline Time Off Request By ID (POST /v1/time-off/requests/{request_id}:decline).
 func (s *TimeOffService) Decline(ctx context.Context, requestID string, body *DeclineTimeOffRequestByIDRequest) (*Response[TimeOffRequest], error) {
-	return call[TimeOffRequest](ctx, s.client, "POST", replacePath("/v1/time-off/requests/{request_id}/decline", "request_id", requestID), nil, body, true, false, []int{200})
+	return call[TimeOffRequest](ctx, s.client, "POST", replacePath("/v1/time-off/requests/{request_id}:decline", "request_id", requestID), nil, body, true, false, []int{200})
+}
+
+// WebhooksService provides the public Webhooks operations.
+type WebhooksService struct{ client *Client }
+
+// List calls List Webhooks (GET /v1/webhooks).
+func (s *WebhooksService) List(ctx context.Context, params *ListWebhooksParams) (*Response[[]Webhook], error) {
+	query, err := queryValues(params)
+	if err != nil {
+		return nil, err
+	}
+	return call[[]Webhook](ctx, s.client, "GET", "/v1/webhooks", query, nil, true, false, []int{200})
+}
+
+// Resume calls Resume Webhook By ID (POST /v1/webhooks/{webhook_id}:resume).
+func (s *WebhooksService) Resume(ctx context.Context, webhookID string) (*Response[Webhook], error) {
+	return call[Webhook](ctx, s.client, "POST", replacePath("/v1/webhooks/{webhook_id}:resume", "webhook_id", webhookID), nil, nil, true, false, []int{200})
+}
+
+// Simulate calls Simulate Webhook By ID (POST /v1/webhooks/{webhook_id}:simulate).
+func (s *WebhooksService) Simulate(ctx context.Context, webhookID string, body *SimulateWebhookByIDRequest) (*Response[SimulateWebhookByIDResponse], error) {
+	return call[SimulateWebhookByIDResponse](ctx, s.client, "POST", replacePath("/v1/webhooks/{webhook_id}:simulate", "webhook_id", webhookID), nil, body, true, false, []int{200})
 }

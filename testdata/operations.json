@@ -33,6 +33,189 @@
     "Status": 200
   },
   {
+    "ID": "listCompanyBenefitEnrollments",
+    "Method": "GET",
+    "MethodName": "CompanyEnrollments",
+    "Path": "/v1/benefits/company-enrollments",
+    "PathNames": [],
+    "Query": {
+      "benefit_type": "fixture",
+      "cursor": "fixture",
+      "limit": 1
+    },
+    "Response": {
+      "items": [
+        {
+          "benefit_type": "fixture"
+        }
+      ]
+    },
+    "Service": "Benefits",
+    "Status": 200
+  },
+  {
+    "ID": "listBenefitEnrollments",
+    "Method": "GET",
+    "MethodName": "Enrollments",
+    "Path": "/v1/benefits/enrollments",
+    "PathNames": [],
+    "Query": {
+      "benefit_type": "fixture",
+      "cursor": "fixture",
+      "limit": 1,
+      "member_id": "fixture"
+    },
+    "Response": {
+      "items": [
+        {
+          "benefit_type": "fixture",
+          "member_id": "fixture"
+        }
+      ]
+    },
+    "Service": "Benefits",
+    "Status": 200
+  },
+  {
+    "ID": "listFlexibleSpendingAccountPlans",
+    "Method": "GET",
+    "MethodName": "FlexibleSpendingAccountPlans",
+    "Path": "/v1/benefits/flexible-spending-account-plans",
+    "PathNames": [],
+    "Query": {
+      "as_of": "2026-11-01",
+      "cursor": "fixture",
+      "limit": 1
+    },
+    "Response": {
+      "items": [
+        {
+          "accounts": [
+            {
+              "type": "fixture"
+            }
+          ],
+          "configuration_effective_date": "2026-11-01",
+          "effective_start_date": "2026-11-01",
+          "election_changes": {
+            "change_effective": "fixture",
+            "policy": "fixture"
+          },
+          "plan_year_end_date": "2026-11-01",
+          "plan_year_start_date": "2026-11-01",
+          "provider": "fixture"
+        }
+      ]
+    },
+    "Service": "Benefits",
+    "Status": 200
+  },
+  {
+    "ID": "listHealthSavingsAccountPlans",
+    "Method": "GET",
+    "MethodName": "HealthSavingsAccountPlans",
+    "Path": "/v1/benefits/health-savings-account-plans",
+    "PathNames": [],
+    "Query": {
+      "as_of": "2026-11-01",
+      "cursor": "fixture",
+      "limit": 1
+    },
+    "Response": {
+      "items": [
+        {
+          "configuration_effective_date": "2026-11-01",
+          "effective_start_date": "2026-11-01",
+          "election_changes": {
+            "change_effective": "fixture",
+            "policy": "fixture"
+          },
+          "eligibility_requirements": [
+            "fixture"
+          ],
+          "employer_contribution": {
+            "cadence": "fixture"
+          },
+          "provider": "fixture"
+        }
+      ]
+    },
+    "Service": "Benefits",
+    "Status": 200
+  },
+  {
+    "ID": "listBenefitOfferings",
+    "Method": "GET",
+    "MethodName": "Offerings",
+    "Path": "/v1/benefits/offerings",
+    "PathNames": [],
+    "Query": {
+      "benefit_type": "fixture",
+      "cursor": "fixture",
+      "limit": 1
+    },
+    "Response": {
+      "items": [
+        {
+          "benefit_type": "fixture",
+          "status": "fixture"
+        }
+      ]
+    },
+    "Service": "Benefits",
+    "Status": 200
+  },
+  {
+    "ID": "listRetirement401kPlans",
+    "Method": "GET",
+    "MethodName": "Retirement401KPlans",
+    "Path": "/v1/benefits/retirement-401k-plans",
+    "PathNames": [],
+    "Query": {
+      "as_of": "2026-11-01",
+      "cursor": "fixture",
+      "limit": 1
+    },
+    "Response": {
+      "items": [
+        {
+          "auto_enrollment": {
+            "auto_increase": {
+              "enabled": false
+            },
+            "enabled": false
+          },
+          "configuration_effective_date": "2026-11-01",
+          "effective_start_date": "2026-11-01",
+          "eligibility": {
+            "entry_frequency": "fixture",
+            "owner_draws_eligible": false,
+            "waiting_period_months": 0,
+            "waiting_period_waiver": {
+              "enabled": false
+            }
+          },
+          "employer_contributions": {
+            "cadence": "fixture",
+            "discretionary_contributions_enabled": false,
+            "match": {
+              "tiers": [],
+              "type": "fixture"
+            },
+            "nonelective": {
+              "type": "fixture"
+            },
+            "summary": "fixture"
+          },
+          "provider": "fixture",
+          "roth_allowed": false
+        }
+      ]
+    },
+    "Service": "Benefits",
+    "Status": 200
+  },
+  {
     "ID": "getCompany",
     "Method": "GET",
     "MethodName": "Get",
@@ -295,6 +478,57 @@
     "Status": 200
   },
   {
+    "Body": {
+      "compensation_amount": 1,
+      "compensation_type": "salary",
+      "exemption_status": "exempt",
+      "first_name": "fixture",
+      "job_title": "fixture",
+      "last_name": "fixture",
+      "member_type": "employee_full_time",
+      "recipient_email": "work_email",
+      "send_now": false,
+      "start_date": "2026-11-01",
+      "work_days": [
+        "sunday"
+      ],
+      "work_email": "fixture",
+      "worker_type": "manual"
+    },
+    "ContentType": "application/json",
+    "ID": "createMember",
+    "Method": "POST",
+    "MethodName": "Create",
+    "Path": "/v1/members",
+    "PathNames": [],
+    "Response": {
+      "active": false,
+      "company_id": "fixture",
+      "created_at": "2026-11-01T00:00:00Z",
+      "emails": [
+        {
+          "email": "fixture",
+          "type": "home"
+        }
+      ],
+      "employment_history": [
+        {
+          "effective_date": "2026-11-01"
+        }
+      ],
+      "id": "fixture",
+      "name": {
+        "family_name": "fixture",
+        "full_preferred_name": "fixture",
+        "given_name": "fixture"
+      },
+      "partner_settings": {},
+      "updated_at": "2026-11-01T00:00:00Z"
+    },
+    "Service": "Members",
+    "Status": 201
+  },
+  {
     "ID": "getMemberByID",
     "Method": "GET",
     "MethodName": "Get",
@@ -334,13 +568,83 @@
     "ContentType": "application/json",
     "ID": "updateMemberByID",
     "Method": "PATCH",
-    "MethodName": "Update",
+    "MethodName": "UpdateAndGet",
     "Path": "/v1/members/{member_id}",
     "PathNames": [
       "member_id"
     ],
+    "Response": {
+      "active": false,
+      "company_id": "fixture",
+      "created_at": "2026-11-01T00:00:00Z",
+      "emails": [
+        {
+          "email": "fixture",
+          "type": "home"
+        }
+      ],
+      "employment_history": [
+        {
+          "effective_date": "2026-11-01"
+        }
+      ],
+      "id": "fixture",
+      "name": {
+        "family_name": "fixture",
+        "full_preferred_name": "fixture",
+        "given_name": "fixture"
+      },
+      "partner_settings": {},
+      "updated_at": "2026-11-01T00:00:00Z"
+    },
     "Service": "Members",
-    "Status": 204
+    "Status": 200
+  },
+  {
+    "ID": "listMemberBenefitEnrollments",
+    "Method": "GET",
+    "MethodName": "BenefitEnrollments",
+    "Path": "/v1/members/{member_id}/benefits/enrollments",
+    "PathNames": [
+      "member_id"
+    ],
+    "Query": {
+      "benefit_type": "fixture",
+      "cursor": "fixture",
+      "limit": 1
+    },
+    "Response": {
+      "items": [
+        {
+          "benefit_type": "fixture"
+        }
+      ]
+    },
+    "Service": "Members",
+    "Status": 200
+  },
+  {
+    "ID": "listMemberBenefitOfferings",
+    "Method": "GET",
+    "MethodName": "BenefitOfferings",
+    "Path": "/v1/members/{member_id}/benefits/offerings",
+    "PathNames": [
+      "member_id"
+    ],
+    "Query": {
+      "benefit_type": "fixture",
+      "cursor": "fixture",
+      "limit": 1
+    },
+    "Response": {
+      "items": [
+        {
+          "benefit_type": "fixture"
+        }
+      ]
+    },
+    "Service": "Members",
+    "Status": 200
   },
   {
     "ID": "listCustomFieldValuesByMemberID",
@@ -397,16 +701,16 @@
     "PathNames": [],
     "Query": {
       "cursor": "fixture",
-      "end_date": "fixture",
+      "end_date": "2026-11-01",
       "limit": 1,
-      "start_date": "fixture"
+      "start_date": "2026-11-01"
     },
     "Response": {
       "items": [
         {
           "company_debit": -2147483648,
           "currency": "fixture",
-          "debit_date": "fixture",
+          "debit_date": "2026-11-01",
           "employee_taxes": 0,
           "employer_taxes": 0,
           "gross_pay": 0,
@@ -461,7 +765,7 @@
           "gross_pay": 0,
           "member_id": "fixture",
           "net_pay": 0,
-          "pay_date": "fixture",
+          "pay_date": "2026-11-01",
           "paystub_id": "fixture"
         }
       ]
@@ -506,7 +810,7 @@
       "gross_pay": 0,
       "member_id": "fixture",
       "net_pay": 0,
-      "pay_date": "fixture",
+      "pay_date": "2026-11-01",
       "paystub_id": "fixture"
     },
     "Service": "Paystubs",
@@ -534,7 +838,7 @@
                   "id": "fixture",
                   "prices": [],
                   "product_name": "fixture",
-                  "start_date": "fixture",
+                  "start_date": "2026-11-01T00:00:00Z",
                   "status": "fixture"
                 }
               ],
@@ -545,7 +849,7 @@
                   "id": "fixture",
                   "name": "fixture",
                   "rule_type": "fixture",
-                  "start_date": "fixture",
+                  "start_date": "2026-11-01T00:00:00Z",
                   "strategy": "fixture"
                 }
               ],
@@ -558,7 +862,7 @@
                 }
               ],
               "product_name": "fixture",
-              "start_date": "fixture",
+              "start_date": "2026-11-01T00:00:00Z",
               "status": "fixture"
             }
           ],
@@ -569,7 +873,7 @@
               "id": "fixture",
               "name": "fixture",
               "rule_type": "fixture",
-              "start_date": "fixture",
+              "start_date": "2026-11-01T00:00:00Z",
               "strategy": "fixture"
             }
           ],
@@ -582,7 +886,7 @@
             }
           ],
           "product_name": "fixture",
-          "start_date": "fixture",
+          "start_date": "2026-11-01T00:00:00Z",
           "status": "fixture"
         }
       ]
@@ -607,11 +911,15 @@
   {
     "ID": "getTimeOffBalancesReportByID",
     "Method": "GET",
-    "MethodName": "BalancesReport",
+    "MethodName": "BalancesReportPage",
     "Path": "/v1/time-off/balances/{report_id}",
     "PathNames": [
       "report_id"
     ],
+    "Query": {
+      "cursor": "fixture",
+      "limit": 1
+    },
     "Response": {
       "items": [
         {
@@ -660,11 +968,11 @@
     "PathNames": [],
     "Query": {
       "cursor": "fixture",
-      "end_date": "fixture",
+      "end_date": "2026-11-01",
       "limit": 1,
       "member_id": "fixture",
       "policy_id": "fixture",
-      "start_date": "fixture",
+      "start_date": "2026-11-01",
       "status": "requested"
     },
     "Response": {
@@ -686,12 +994,80 @@
     "Status": 200
   },
   {
+    "ID": "getTimeOffRequestByID",
+    "Method": "GET",
+    "MethodName": "Request",
+    "Path": "/v1/time-off/requests/{request_id}",
+    "PathNames": [
+      "request_id"
+    ],
+    "Response": {
+      "amount": 1,
+      "end_date": "2026-11-01",
+      "id": "fixture",
+      "member_id": "fixture",
+      "policy_id": "fixture",
+      "start_date": "2026-11-01",
+      "status": "requested",
+      "unit_type": "minutes",
+      "updated_at": "2026-11-01T00:00:00Z"
+    },
+    "Service": "TimeOff",
+    "Status": 200
+  },
+  {
+    "Body": {},
+    "ContentType": "application/json",
+    "ID": "updateTimeOffRequestByID",
+    "Method": "PATCH",
+    "MethodName": "UpdateRequest",
+    "Path": "/v1/time-off/requests/{request_id}",
+    "PathNames": [
+      "request_id"
+    ],
+    "Response": {
+      "amount": 1,
+      "end_date": "2026-11-01",
+      "id": "fixture",
+      "member_id": "fixture",
+      "policy_id": "fixture",
+      "start_date": "2026-11-01",
+      "status": "requested",
+      "unit_type": "minutes",
+      "updated_at": "2026-11-01T00:00:00Z"
+    },
+    "Service": "TimeOff",
+    "Status": 200
+  },
+  {
     "Body": {},
     "ContentType": "application/json",
     "ID": "approveTimeOffRequestByID",
     "Method": "POST",
     "MethodName": "Approve",
-    "Path": "/v1/time-off/requests/{request_id}/approve",
+    "Path": "/v1/time-off/requests/{request_id}:approve",
+    "PathNames": [
+      "request_id"
+    ],
+    "Response": {
+      "amount": 1,
+      "end_date": "2026-11-01",
+      "id": "fixture",
+      "member_id": "fixture",
+      "policy_id": "fixture",
+      "start_date": "2026-11-01",
+      "status": "requested",
+      "unit_type": "minutes",
+      "updated_at": "2026-11-01T00:00:00Z"
+    },
+    "Service": "TimeOff",
+    "Status": 200
+  },
+  {
+    "ID": "cancelTimeOffRequestByID",
+    "Method": "POST",
+    "MethodName": "CancelRequest",
+    "Path": "/v1/time-off/requests/{request_id}:cancel",
     "PathNames": [
       "request_id"
     ],
@@ -715,7 +1091,7 @@
     "ID": "declineTimeOffRequestByID",
     "Method": "POST",
     "MethodName": "Decline",
-    "Path": "/v1/time-off/requests/{request_id}/decline",
+    "Path": "/v1/time-off/requests/{request_id}:decline",
     "PathNames": [
       "request_id"
     ],
@@ -731,6 +1107,67 @@
       "updated_at": "2026-11-01T00:00:00Z"
     },
     "Service": "TimeOff",
+    "Status": 200
+  },
+  {
+    "ID": "listWebhooks",
+    "Method": "GET",
+    "MethodName": "List",
+    "Path": "/v1/webhooks",
+    "PathNames": [],
+    "Query": {
+      "status": "opened"
+    },
+    "Response": [
+      {
+        "application_id": "fixture",
+        "created_at": "2026-11-01T00:00:00Z",
+        "id": "fixture",
+        "status": "opened",
+        "updated_at": "2026-11-01T00:00:00Z",
+        "url": "fixture"
+      }
+    ],
+    "Service": "Webhooks",
+    "Status": 200
+  },
+  {
+    "ID": "resumeWebhookByID",
+    "Method": "POST",
+    "MethodName": "Resume",
+    "Path": "/v1/webhooks/{webhook_id}:resume",
+    "PathNames": [
+      "webhook_id"
+    ],
+    "Response": {
+      "application_id": "fixture",
+      "created_at": "2026-11-01T00:00:00Z",
+      "id": "fixture",
+      "status": "opened",
+      "updated_at": "2026-11-01T00:00:00Z",
+      "url": "fixture"
+    },
+    "Service": "Webhooks",
+    "Status": 200
+  },
+  {
+    "Body": {},
+    "ContentType": "application/json",
+    "ID": "simulateWebhookByID",
+    "Method": "POST",
+    "MethodName": "Simulate",
+    "Path": "/v1/webhooks/{webhook_id}:simulate",
+    "PathNames": [
+      "webhook_id"
+    ],
+    "Response": {
+      "duration_ms": 0,
+      "request_headers": {},
+      "sent_at": "2026-11-01T00:00:00Z",
+      "status_code": 100,
+      "url": "fixture"
+    },
+    "Service": "Webhooks",
     "Status": 200
   }
 ]
