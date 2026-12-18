@@ -5,7 +5,7 @@ go 1.26.11
 require (
 	github.com/gofrs/flock v0.13.2
 	github.com/oapi-codegen/nullable v1.2.0
-	github.com/zalando/go-keyring v0.2.8
+	github.com/zalando/go-keyring v0.2.9
 )
 
 require (
